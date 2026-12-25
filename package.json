@@ -1,0 +1,43 @@
+{
+  "name": "nightshift-port-meridian",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "NIGHTSHIFT: PORT MERIDIAN - an original photorealistic browser street-racing game built with Blender 5.3.1 assets, strict TypeScript, Three.js and WebGL2.",
+  "license": "MIT",
+  "author": "Devayan Mandal (devtechedge)",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4317 --strictPort",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "pretest:e2e": "bun run --bun build",
+    "test:e2e": "playwright test",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
+    "validate:data": "tsx scripts/validate-data.ts",
+    "blender:cars": "python blender/vehicles/generate_cars.py",
+    "blender:city": "python blender/world/generate_city.py",
+    "blender:renders": "python blender/renders/render_hero.py",
+    "qa:screenshots": "node scripts/capture-screenshots.mjs",
+    "qa:perf": "node scripts/measure-perf.mjs",
+    "qa:verify-production": "node scripts/verify-production.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.2.0",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.15.0",
+    "@types/three": "0.186.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.0",
+    "vitest": "^4.0.15"
+  }
+}
