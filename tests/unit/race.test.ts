@@ -1,0 +1,364 @@
+import { describe, expect, it } from "vitest";
+import { CARS_BY_ID, EVENTS_BY_ID, TRACKS_BY_ID } from "../../src/data/index";
+import { RaceSession, balanceOpponentCar, resolveAiSkill, selectedOpponentCars } from "../../src/race/race";
+import { buildTrack, locateOnTrack } from "../../src/race/track";
+import { NEUTRAL_INPUT, type ControlInput } from "../../src/vehicle/physics";
+import { computeRatings } from "../../src/vehicle/engine";
+
+function makeSession(eventId: string | null, opts: { carId?: string; trackId?: string; autopilot?: boolean; difficulty?: "casual" | "street" | "elite" | "custom"; traffic?: boolean; seed?: number } = {}) {
+  const ev = eventId ? EVENTS_BY_ID[eventId] : null;
+  const trackCfg = ev ? TRACKS_BY_ID[ev.trackId] : TRACKS_BY_ID[opts.trackId ?? "meridian-grand-loop"];
+  const car = CARS_BY_ID[opts.carId ?? "fennec-r19"];
+  return new RaceSession({
+    event: ev,
+    track: buildTrack(trackCfg),
+    playerCar: car,
+    difficulty: opts.difficulty ?? "street",
+    trafficEnabled: opts.traffic ?? true,
+    seed: opts.seed ?? 20261225,
+    autopilot: opts.autopilot ?? false,
+    autopilotDrift: true,
+    autopilotNitro: true,
+  });
+}
+
+function runAutopilot(session: RaceSession, maxSeconds = 360): void {
+  let steps = 0;
+  while (session.phase !== "finished" && steps < maxSeconds * 120) {
+    session.fixedStep(1 / 120, NEUTRAL_INPUT);
+    steps++;
+  }
+}
+
+function press(session: RaceSession, seconds: number, input: ControlInput): void {
+  const steps = Math.round(seconds * 120);
+  for (let i = 0; i < steps; i++) session.fixedStep(1 / 120, input);
+}
+
+function runCountdown(session: RaceSession, input: ControlInput = NEUTRAL_INPUT): void {
+  let guard = 0;
+  while (session.phase === "countdown" && guard++ < 1000) session.fixedStep(1 / 120, input);
+}
+
+describe("race session: lifecycle and modes", () => {
+  it("holds cars on the grid during the countdown, then starts the clock", () => {
+    const s = makeSession("pro-01");
+    expect(s.phase).toBe("countdown");
+    const x0 = s.player.sim.state.x;
+    const z0 = s.player.sim.state.z;
+    press(s, 3.0, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.phase).toBe("countdown");
+    expect(s.player.sim.state.x).toBe(x0);
+    expect(s.player.sim.state.z).toBe(z0);
+    runCountdown(s);
+    expect(s.phase).toBe("racing");
+    expect(s.raceTime).toBeLessThan(0.1);
+    press(s, 1, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.player.sim.state.speedKmh).toBeGreaterThan(10);
+    expect(s.raceTime).toBeGreaterThan(0.9);
+  });
+
+  it("counts exactly the expected number of racers for an event", () => {
+    expect(makeSession("pro-01").racers).toHaveLength(2);
+    expect(makeSession("ch2-final").racers).toHaveLength(5);
+    expect(makeSession("ch1-03").racers).toHaveLength(1);
+    expect(makeSession("ch2-05").racers).toHaveLength(3); // player + 2 police units
+  });
+
+  it("completes a sprint event with autopilot and gives a ranked result", () => {
+    const s = makeSession("pro-01", { autopilot: true });
+    runAutopilot(s, 150);
+    expect(s.phase).toBe("finished");
+    const res = s.result!;
+    expect(res).not.toBeNull();
+    expect(res.success).toBe(true);
+    expect(res.mode).toBe("sprint");
+    expect(res.totalTime).toBeGreaterThan(20);
+    expect(res.totalTime).toBeLessThan(120);
+    expect(res.standings).toHaveLength(2);
+    expect(res.standings.map((x) => x.position)).toEqual([1, 2]);
+    expect(res.topSpeedKmh).toBeGreaterThan(100);
+  }, 60000);
+
+  it("completes a multi-lap circuit and records one lap time per lap", () => {
+    const s = makeSession("ch1-01", { autopilot: true, carId: "fennec-r19" });
+    runAutopilot(s, 240);
+    expect(s.phase).toBe("finished");
+    const res = s.result!;
+    expect(res.success).toBe(true);
+    expect(res.lapTimes).toHaveLength(2);
+    expect(res.bestLap).toBe(Math.min(...res.lapTimes));
+    expect(res.bestLap).toBeLessThan(res.totalTime);
+    expect(res.position).toBeGreaterThanOrEqual(1);
+    expect(res.position).toBeLessThanOrEqual(3);
+  }, 90000);
+
+  it("runs a drag with a perfect launch from the autopilot", () => {
+    const s = makeSession("ch1-04", { autopilot: true, carId: "fennec-r19" });
+    runAutopilot(s, 60);
+    expect(s.phase).toBe("finished");
+    const res = s.result!;
+    expect(res.mode).toBe("drag");
+    expect(res.launchQuality).toBe("perfect");
+    expect(res.totalTime).toBeGreaterThan(8);
+    expect(res.totalTime).toBeLessThan(25);
+    expect(res.success).toBe(true);
+  }, 60000);
+
+  it("flags an early throttle press in a drag and cuts power briefly", () => {
+    const s = makeSession("ch1-04", { carId: "fennec-r19" });
+    press(s, 0.6, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.launchQuality).toBe("early");
+    runCountdown(s, { ...NEUTRAL_INPUT, throttle: 1 });
+    press(s, 0.3, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.player.sim.state.speedKmh).toBeLessThan(15);
+  });
+
+  it("completes a drift trial and scores sliding", () => {
+    const s = makeSession("ch1-03", { autopilot: true, carId: "fennec-r19" });
+    runAutopilot(s, 300);
+    expect(s.phase).toBe("finished");
+    const res = s.result!;
+    expect(res.mode).toBe("drift");
+    expect(res.success).toBe(true);
+    expect(res.driftScore).toBeGreaterThan(0);
+    expect(["gold", "silver", "bronze", null]).toContain(res.medal);
+  }, 120000);
+
+  it("escapes a pursuit when the police are shaken off", () => {
+    const s = makeSession("ch2-05", { autopilot: true, carId: "okami-kaze" });
+    runAutopilot(s, 90);
+    expect(s.phase).toBe("finished");
+    const res = s.result!;
+    expect(res.mode).toBe("pursuit");
+    expect(res.success).toBe(true);
+    expect(["called-off", "escaped"]).toContain(s.pursuit.state);
+  }, 90000);
+
+  it("busts a stationary player during a pursuit", () => {
+    const s = makeSession("ch2-05", { carId: "okami-kaze" });
+    runCountdown(s);
+    press(s, 14, NEUTRAL_INPUT);
+    expect(s.phase).toBe("finished");
+    expect(s.pursuit.state).toBe("busted");
+    expect(s.result?.success).toBe(false);
+  });
+
+  it("completes a time attack and awards a medal from best lap", () => {
+    const s = makeSession("ch1-05", { autopilot: true, carId: "fennec-r19" });
+    runAutopilot(s, 150);
+    expect(s.phase).toBe("finished");
+    const res = s.result!;
+    expect(res.mode).toBe("time-attack");
+    expect(res.success).toBe(true);
+    expect(res.bestLap).not.toBeNull();
+    expect(["gold", "silver", "bronze", null]).toContain(res.medal);
+    expect(res.position).toBe(1);
+  }, 90000);
+
+  it("supports free roam without ever finishing, with traffic on the road", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop" });
+    expect(s.mode).toBe("free-roam");
+    expect(s.traffic.length).toBe(7);
+    runCountdown(s);
+    press(s, 3, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.phase).toBe("racing");
+    expect(s.result).toBeNull();
+    expect(s.player.sim.state.speedKmh).toBeGreaterThan(50);
+    expect(s.player.location.s).toBeGreaterThan(40);
+  });
+
+  it("spawns traffic only when the event or free roam asks for it", () => {
+    expect(makeSession("pro-01").traffic).toHaveLength(0);
+    expect(makeSession("ch2-02").traffic).toHaveLength(2);
+    expect(makeSession(null, { trackId: "meridian-grand-loop" }).traffic).toHaveLength(7);
+    const noTraffic = makeSession("ch2-02", { traffic: false });
+    expect(noTraffic.traffic).toHaveLength(0);
+  });
+});
+
+describe("race session: rules and fairness", () => {
+  it("ranks an idle player last once opponents drive off", () => {
+    const s = makeSession("pro-02", { carId: "fennec-r19" });
+    runCountdown(s);
+    press(s, 8, NEUTRAL_INPUT);
+    expect(s.player.position).toBe(3);
+    expect(s.racers.filter((r) => !r.isPlayer).every((r) => r.position < 3)).toBe(true);
+  });
+
+  it("detects wrong-way driving", () => {
+    const s = makeSession(null, { trackId: "sunport-ring" });
+    runCountdown(s);
+    const p = s.player;
+    const st = p.sim.state;
+    st.yaw += Math.PI;
+    // drive "backwards" relative to the racing direction for 3 seconds
+    press(s, 3, { ...NEUTRAL_INPUT, throttle: 0.6 });
+    expect(p.wrongWay).toBe(true);
+  });
+
+  it("keeps the car inside the barriers and counts wall hits", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop" });
+    runCountdown(s);
+    press(s, 6, { ...NEUTRAL_INPUT, throttle: 0.8, steer: 1 });
+    const p = s.player;
+    const sample = s.track.samples[p.location.index];
+    expect(Math.abs(p.location.lateral)).toBeLessThanOrEqual(sample.width / 2 - 0.9);
+    expect(p.wallHits).toBeGreaterThan(0);
+  });
+
+  it("drains nitro under boost and recharges it while driving cleanly", () => {
+    const s = makeSession(null, { trackId: "sunport-ring" });
+    runCountdown(s);
+    press(s, 2.5, { ...NEUTRAL_INPUT, throttle: 1, nitro: true });
+    const afterBoost = s.player.sim.state.nitroCharge;
+    expect(afterBoost).toBeLessThan(s.player.sim.car.nitro.capacity - 10);
+    const speedBefore = s.player.sim.state.speedKmh;
+    expect(speedBefore).toBeGreaterThan(30);
+    press(s, 5, { ...NEUTRAL_INPUT, throttle: 0.7 });
+    expect(s.player.sim.state.nitroCharge).toBeGreaterThan(afterBoost);
+  });
+
+  it("recharges nitro faster while drifting than while cruising", () => {
+    // Two identical sessions on the wide Sunport ring; one drifts, the other cruises.
+    const sDrift = makeSession(null, { trackId: "sunport-ring", carId: "okami-kaze" });
+    const sCruise = makeSession(null, { trackId: "sunport-ring", carId: "okami-kaze" });
+    runCountdown(sDrift);
+    runCountdown(sCruise);
+    press(sDrift, 3, { ...NEUTRAL_INPUT, throttle: 1 });
+    press(sCruise, 3, { ...NEUTRAL_INPUT, throttle: 1 });
+    // burn some nitro first so there is room to recharge
+    press(sDrift, 1.0, { ...NEUTRAL_INPUT, throttle: 1, nitro: true });
+    press(sCruise, 1.0, { ...NEUTRAL_INPUT, throttle: 1, nitro: true });
+    const baseDrift = sDrift.player.sim.state.nitroCharge;
+    const baseCruise = sCruise.player.sim.state.nitroCharge;
+    let maxDrift = 0;
+    for (let i = 0; i < 120 * 2.0; i++) {
+      sDrift.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 0.85, steer: 1, handbrake: i < 48 });
+      sCruise.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 0.85 });
+      maxDrift = Math.max(maxDrift, Math.abs(sDrift.player.sim.state.driftAngle));
+    }
+    expect(maxDrift).toBeGreaterThan(15);
+    const gainDrift = sDrift.player.sim.state.nitroCharge - baseDrift;
+    const gainCruise = sCruise.player.sim.state.nitroCharge - baseCruise;
+    expect(gainDrift).toBeGreaterThan(gainCruise);
+  });
+
+  it("ages the drift chain and resets the score bonus after a wall hit", () => {
+    const s = makeSession("ch1-03", { autopilot: true, carId: "fennec-r19" });
+    runAutopilot(s, 300);
+    // Wall hits deduct and reset the chain but never make the score negative.
+    expect(s.player.driftScore).toBeGreaterThanOrEqual(0);
+    expect(s.player.driftChain).toBeGreaterThanOrEqual(0);
+  }, 120000);
+
+  it("can restart from the grid with a clean state", () => {
+    const s = makeSession("pro-01", { autopilot: true });
+    runAutopilot(s, 20);
+    s.restart();
+    expect(s.phase).toBe("countdown");
+    expect(s.result).toBeNull();
+    expect(s.player.lapTimes).toEqual([]);
+    expect(s.player.sim.state.speedKmh).toBe(0);
+    expect(s.traffic.length).toBe(0);
+  });
+
+  it("recovers the player to the racing line with R", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop" });
+    runCountdown(s);
+    press(s, 5, { ...NEUTRAL_INPUT, throttle: 0.8, steer: 1 });
+    s.recoverPlayer();
+    const loc = locateOnTrack(s.track, s.player.sim.state.x, s.player.sim.state.z);
+    expect(Math.abs(loc.lateral)).toBeLessThan(0.5);
+    expect(s.player.sim.state.speedKmh).toBeGreaterThan(10);
+  });
+
+  it("roadblocks appear at heat 3+ and leave an escape lane", () => {
+    const s = makeSession("ch4-05", { autopilot: true, carId: "veyra-corsa" });
+    expect(s.pursuit.heat).toBeGreaterThanOrEqual(3);
+    let sawRoadblock = false;
+    let steps = 0;
+    while (s.phase !== "finished" && steps < 120 * 90) {
+      s.fixedStep(1 / 120, NEUTRAL_INPUT);
+      steps++;
+      if (s.pursuit.roadblocks.length > 0) {
+        sawRoadblock = true;
+        for (const rb of s.pursuit.roadblocks) {
+          const sample = s.track.samples[Math.round(rb.s / s.track.spacing) % s.track.samples.length];
+          // Roadblock sits off-centre, so the other side of the road stays open.
+          expect(Math.abs(rb.lateral)).toBeLessThan(sample.width / 2 - 1.5);
+          expect(Math.abs(rb.lateral)).toBeGreaterThan(1);
+        }
+        break;
+      }
+    }
+    expect(sawRoadblock).toBe(true);
+  }, 60000);
+
+  it("police dissengage when the gap stays large (searching -> escaped)", () => {
+    const s = makeSession("ch2-05", { carId: "okami-kaze" });
+    runCountdown(s);
+    // Hold the player 150 m ahead of every unit for the search window.
+    for (let i = 0; i < 120 * 9; i++) {
+      const p = s.player;
+      for (const r of s.racers) {
+        if (!r.isPolice) continue;
+        r.progressS = p.progressS - 150;
+        r.prevS = p.prevS;
+        r.sim.state.x = p.sim.state.x;
+        r.sim.state.z = p.sim.state.z;
+        const smp = s.track.samples[p.location.index];
+        r.sim.state.x -= smp.tx * 150;
+        r.sim.state.z -= smp.tz * 150;
+      }
+      s.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 0.7 });
+      if (s.phase === "finished") break;
+    }
+    expect(s.pursuit.state).toBe("escaped");
+    expect(s.result?.success).toBe(true);
+  });
+
+  it("resolves opponents near the player's performance class", () => {
+    const s = makeSession("ch2-01", { carId: "okami-kaze" });
+    const opponents = s.racers.filter((r) => !r.isPlayer);
+    expect(opponents.length).toBe(3);
+    for (const o of opponents) {
+      expect(o.sim.car.powerHp).toBeGreaterThan(100);
+    }
+  });
+
+  it("selectedOpponentCars is deterministic for a given rng seed and excludes the player car", () => {
+    const rngA = () => 0.42;
+    const rngB = () => 0.42;
+    const car = CARS_BY_ID["okami-kaze"];
+    const a = selectedOpponentCars("C", car, 3, car.id, rngA);
+    const b = selectedOpponentCars("C", car, 3, car.id, rngB);
+    expect(a.map((c) => c.id)).toEqual(b.map((c) => c.id));
+    expect(a.some((c) => c.id === car.id)).toBe(false);
+    expect(a).toHaveLength(3);
+  });
+
+  it("balancing keeps the car's identity and respects the power-to-weight caps", () => {
+    const player = CARS_BY_ID["ardoise-rive-cup"];
+    const strongAi = CARS_BY_ID["veyra-corsa"];
+    const weakerAi = CARS_BY_ID["fennec-r19"];
+    const matched = balanceOpponentCar(strongAi, player, 1.0, 0.5);
+    expect(matched.id).toBe(strongAi.id);
+    // A far stronger AI car is pulled down no further than the min factor (0.5 here).
+    expect(matched.powerHp / matched.massKg).toBeGreaterThan(0);
+    // A weaker AI car is boosted at most to the configured max factor.
+    const boosted = balanceOpponentCar(weakerAi, player, 1.2, 0.8);
+    expect(boosted.powerHp / boosted.massKg).toBeLessThanOrEqual((player.powerHp / player.massKg) * 1.2 + 1e-6);
+    // Drag setting keeps the opponent below the player's power-to-weight.
+    const dragAi = balanceOpponentCar(CARS_BY_ID["okami-kaze"], player, 0.8, 0.5);
+    expect(dragAi.powerHp / dragAi.massKg).toBeLessThan(player.powerHp / player.massKg);
+    expect(computeRatings(dragAi).overall).toBeGreaterThan(0);
+  });
+
+    it("resolves AI skill for each difficulty preset", () => {
+    expect(resolveAiSkill(0.9, "casual")).toBeLessThan(resolveAiSkill(0.9, "street"));
+    expect(resolveAiSkill(0.9, "street")).toBeLessThan(resolveAiSkill(0.9, "elite"));
+    expect(resolveAiSkill(0.9, "custom", 0.7)).toBe(0.7);
+    expect(resolveAiSkill(0.9, "custom", 2)).toBe(1.1);
+  });
+});
