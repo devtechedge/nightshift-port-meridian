@@ -87,6 +87,7 @@ export class Game {
   private rafId = 0;
   private resultHandled = false;
   private entryFeePaidFor: string | null = null;
+  private attemptSeeds = new Map<string, number>();
   private bootError: string | null = null;
   private fpsAccum = 0;
   private lastSnapshotPush = 0;
@@ -395,6 +396,11 @@ export class Game {
     const conditions = event ? event.conditions : { timeOfDay: trackCfg.timeOfDay, weather: trackCfg.weather, traffic: 6 };
     const district = DISTRICTS_BY_ID[trackCfg.district] ?? DISTRICTS_BY_ID["meridian-core"];
     const env = environmentFor(conditions.timeOfDay, conditions.weather, district);
+    // Every attempt of the same route gets its own grid seed, so a retry is not a replay of
+    // the race that was just lost (rival cars, personalities and grid order all shift).
+    const seedKey = event ? event.id : `free:${trackId}`;
+    const attempt = this.attemptSeeds.get(seedKey) ?? 0;
+    this.attemptSeeds.set(seedKey, attempt + 1);
     const raceOpts: RaceOptions = {
       event,
       track,
@@ -403,7 +409,7 @@ export class Game {
       difficulty: this.save.settings.difficulty,
       customAiSkill: this.save.settings.customAiSkill,
       trafficEnabled: this.save.settings.trafficEnabled,
-      seed: 20261225,
+      seed: 20261225 + attempt * 7919,
       autopilot: opts.autopilot ?? false,
       autopilotDrift: opts.autopilotDrift ?? true,
       autopilotNitro: opts.autopilotNitro ?? true,
