@@ -3,14 +3,15 @@
 import type { CareerSave } from "../data/index";
 import { CHAPTERS, EVENTS } from "../data/index";
 
-/** The first chapter that still has an unfinished, unlocked event. */
+/**
+ * The first chapter (in campaign order) that still has an unfinished event and
+ * is reachable by reputation. Falls back to the first chapter with unfinished
+ * events, then to the last chapter when the whole career is complete.
+ */
 export function firstOpenChapter(save: CareerSave): string {
-  for (const ch of [...CHAPTERS].sort((a, b) => a.order - b.order)) {
-    const evs = EVENTS.filter((e) => e.chapter === ch.id);
-    if (evs.some((e) => !save.completedEvents.includes(e.id))) {
-      // Only return chapters that are actually reachable (rep/prereqs).
-      if (save.rep >= ch.repRequired || ch.repRequired === 0) return ch.id;
-    }
-  }
-  return "prologue";
+  const ordered = [...CHAPTERS].sort((a, b) => a.order - b.order);
+  const unfinished = ordered.filter((ch) => EVENTS.some((e) => e.chapter === ch.id && !save.completedEvents.includes(e.id)));
+  if (unfinished.length === 0) return ordered[ordered.length - 1]?.id ?? "prologue";
+  const reachable = unfinished.find((ch) => save.rep >= ch.repRequired);
+  return (reachable ?? unfinished[0]).id;
 }
