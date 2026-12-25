@@ -384,6 +384,11 @@ export class Game {
       saveCareer(this.save, this.storage);
     }
     if (event) this.entryFeePaidFor = event.id;
+    if (!event && !this.save.discoveredDistricts.includes(trackCfg.district)) {
+      // Free roam counts as visiting a district, so the world map marks it discovered.
+      this.save.discoveredDistricts.push(trackCfg.district);
+      saveCareer(this.save, this.storage);
+    }
 
     const car = effectiveCarForSave(this.save, carId);
     const track = buildTrack(trackCfg);
