@@ -1,0 +1,209 @@
+# NIGHTSHIFT: PORT MERIDIAN - QA report
+
+Date: 25 December 2026. Target machine: ASUS Vivobook 16, Qualcomm Snapdragon X X126100 (ARM64),
+Qualcomm Adreno X1-45 iGPU, 15.6 GB RAM visible, Windows 11 ARM64.
+Browser: Google Chrome 159.0.8154.113, WebGL2 via
+`ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)`.
+This is a self-assessment: every number below was produced by a command in this repository.
+
+## 1. Automated test totals
+
+| Suite | Command | Result |
+|---|---|---|
+| Strict typecheck (app + tests) | `bun run typecheck` | pass, 0 diagnostics |
+| Unit + integration (Vitest) | `bun run test` | **9 files, 152 tests, 152 passed, 0 failed, 0 skipped** |
+| Browser E2E (Playwright, hardware Chrome on Adreno X1-45) | `bun run test:e2e` | **22 tests in 2 projects: 13 passed, 9 skipped (by design), 0 failed** (1.7 min) |
+| Data + track validation | `bun run validate:data` | pass: 24 cars, 12 marques, 5 districts, 13 tracks (29.44 km), 34 events, 6 modes, 0 problems |
+| GLB manifest validation | `bun run validate:manifest` | pass: 24 cars / 48 GLBs / 285,046 main triangles; 19 city GLBs |
+| Dependency audit | `bun audit --production` / `bun audit` | 0 vulnerabilities (4 production packages / 110 packages) |
+| GitHub Actions CI (Linux, software WebGL) | run {{CI_RUN_ID}} | {{CI_STATUS}} |
+| Production verification | `node scripts/verify-production.mjs https://nightshift-port-meridian.vercel.app` | {{PROD_SUMMARY}} |
+| 10-minute soak | `node scripts/measure-perf.mjs --soak 600` | pass: 600 s continuous free roam, avg 60.0 FPS, 1% low avg 53.0 FPS, worst frame 2449.9 ms (start), heap 34.8 → 71.2 → 52.0 MB, 0 crashes |
+
+### Unit + integration breakdown (Vitest, Node)
+
+| File | Tests | Covers |
+|---|---:|---|
+| `tests/unit/audio.test.ts` | 47 | engine profiles for all 24 cars, firing frequency, mixer gains, siren distance gain, no-Web-Audio safety |
+| `tests/unit/race.test.ts` | 26 | countdown, all six modes, free roam, traffic, ranking, wrong-way, barriers, nitro drain/recharge, drift chain, restart, recover, roadblocks, pursuit searching/escaped, balancing |
+| `tests/unit/career.test.ts` | 18 | event/chapter locks, rep gates, cash/rep rewards, clean-run and medal bonuses, purchases, upgrades, reset, customisation, progress |
+| `tests/unit/physics.test.ts` | 17 | acceleration, braking, determinism, steering signs, gearbox, reverse, nitro, drivetrain, surfaces, handbrake, collisions, NaN safety, reset, assists |
+| `tests/unit/data.test.ts` | 12 | dataset counts, uniqueness, completeness, all classes and archetypes, chapter/event shape |
+| `tests/unit/save.test.ts` | 11 | new career, validation, round-trip, backup recovery, v1 and v2 migration, unsupported version, settings merge, storage failures |
+| `tests/unit/engine.test.ts` | 8 | torque curve, rev limiter, rpm/gear math, steering lock, drive force, drive split, ratings, estimates |
+| `tests/unit/track.test.ts` | 8 | all 13 tracks: length, curvature, checkpoints, tangents, self-clearance, interpolation, lateral location, wrap, surfaces, determinism |
+| `tests/integration/career-season.test.ts` | 4 | new career -> race -> payout -> save -> reload; full 34-event season; garage select/upgrade/persist; audio fallback |
+
+### E2E tests (Playwright, 2 projects)
+
+Desktop `1440x900` (`desktop-chromium`): 10 passed, 1 skipped (mobile-only layout test). Mobile `390x844` (`mobile-chromium`): 3 passed, 8 skipped (desktop-only driving/garage/map scenarios). Skipped tests are explicit `test.skip` guards on the project name, not failures.
+
+Covered flows:
+1. Boots to the main menu with the Blender showroom, 19 city GLBs + car GLB loaded from `/assets`, `fromGlb === true`, canvas has real dimensions, no runtime errors.
+2. New career modal creates a v3 save and persists across a reload; the next event is gated.
+3. Keyboard driving: W accelerates, speed and distance advance, HUD speed updates, Shift drains nitro, C cycles camera, Esc pauses the simulation clock, Resume continues.
+4. Autopilot completes the pro-01 sprint, results screen appears, cash and reputation are paid, and the payout survives a reload.
+5. Garage: upgrade purchase with cost confirmation modal ($1,800 intake), cash deducted, level shown, reset to stock with confirmation.
+6. Collection: all 24 fictional cars listed, class filter works, buying the Fennec R19 for $38,500 with confirmation deducts cash and makes it current.
+7. Map: 13 routes and 34 events listed; East Docks filter shows 3 routes; All restores 13.
+8. Settings: mph units, FPS toggle and rebinding throttle to I persist across reload.
+9. Free roam: traffic = 7, racers = 1, no event, W drives, pause -> Exit to map.
+10. GLB failure fallback: aborting the Fennec R19 GLB causes `fromGlb === false` and the race still runs with a procedural fallback car.
+11. Mobile layout (mobile project): menu, career, garage, map, collection, settings and credits do not overflow 390 px horizontally.
+
+## 2. Completed end-to-end race scenarios
+
+The full season simulation (`tests/integration/career-season.test.ts`) plays every event on a fresh save using `RaceSession` with the same autopilot and physics as the game, using cars unlocked or bought with earned cash, and applies rewards after each race. Result: **34 / 34 events cleared**, 18 wins, **all six modes exercised**, career completed through the Meridian Crown and After Hours, Nerva unlocked. Wall time for the 34-event simulation: ~26 s.
+
+| # | Event | Mode | Route | Car | Finish | Time |
+|---:|---|---|---|---|---|---:|
+| 1 | First Light | sprint | Glassline Sprint | Ardoise Rive | CLEAR · P2 | 73.3 s |
+| 2 | Learning the Loop | circuit | Meridian Grand Loop | Ardoise Rive | CLEAR · P2 | 65.6 s |
+| 3 | Clock In | circuit | Meridian Grand Loop | Ardoise Rive | CLEAR · P3 | 130.6 s |
+| 4 | Cargo Lane | sprint | Port Authority Run | Ardoise Rive | CLEAR · P3 | 77.9 s |
+| 5 | Wet Paint | drift | Meridian Nightline | Ardoise Rive | CLEAR · P1 | 165.5 s |
+| 6 | Launch Control | drag | Runway 09 Drag Strip | Ardoise Rive | CLEAR · P1 | 14.9 s |
+| 7 | Night Shift | time-attack | Meridian Grand Loop | Ardoise Rive | CLEAR · P1 | 65.4 s |
+| 8 | Shift Change | sprint | Glassline Sprint | Ardoise Rive | CLEAR · P4 | 69.2 s |
+| 9 | Docks 9 Open | circuit | Docks 9 Circuit | Ardoise Rive Cup | CLEAR · P4 | 189.9 s |
+| 10 | Container Shuffle | sprint | Port Authority Run | Ardoise Rive Cup | CLEAR · P2 | 70.6 s |
+| 11 | Slip Angle | drift | Docks 9 Circuit | Ardoise Rive Cup | CLEAR · P1 | 173.5 s |
+| 12 | Redline Row | drag | Runway 09 Drag Strip | Ardoise Rive Cup | CLEAR · P1 | 18.5 s |
+| 13 | Heat Check | pursuit | Meridian Nightline | Ardoise Rive Cup | CLEAR · P1 | 35.0 s |
+| 14 | Gantry Takeover | circuit | Docks 9 Circuit | Ardoise Rive Cup | CLEAR · P5 | 282.5 s |
+| 15 | Sea Wall | sprint | Seawall Run | Kestrel Sable RS | CLEAR · P3 | 66.9 s |
+| 16 | Breakwater | circuit | Breakwater Circuit | Kestrel Sable RS | CLEAR · P3 | 165.0 s |
+| 17 | Hairpin Therapy | drift | Ironwood Switchback | Kestrel Sable RS | CLEAR · P1 | 119.7 s |
+| 18 | Climb | time-attack | Ironwood Switchback | Kestrel Sable RS | CLEAR · P1 | 73.8 s |
+| 19 | Ridge Runner | circuit | Ridge Crown Circuit | Kestrel Sable RS | CLEAR · P4 | 164.4 s |
+| 20 | Coastline Crown | sprint | Cross-District Express | Kestrel Sable RS | CLEAR · P1 | 76.5 s |
+| 21 | Crown Approach | sprint | Cross-District Express | Fennec R19 GTP | CLEAR · P1 | 76.5 s |
+| 22 | Tunnel Vision | circuit | Meridian Nightline | Fennec R19 GTP | CLEAR · P3 | 139.2 s |
+| 23 | Sunport Sprint | sprint | Runway Interceptor | Fennec R19 GTP | CLEAR · P1 | 67.8 s |
+| 24 | Last Launch | drag | Runway 09 Drag Strip | Fennec R19 GTP | CLEAR · P1 | 16.6 s |
+| 25 | Heatwave | pursuit | Meridian Grand Loop | Fennec R19 GTP | CLEAR · P1 | 25.5 s |
+| 26 | Meridian Crown | circuit | Meridian Grand Loop | Kestrel Sable RS | CLEAR · P1 | 155.6 s |
+| 27 | After Hours: Core Circuit | circuit | Meridian Grand Loop | Aurelis Nerva | CLEAR · P5 | 174.1 s |
+| 28 | After Hours: Breakwater | circuit | Breakwater Circuit | Aurelis Nerva | CLEAR · P2 | 226.1 s |
+| 29 | After Hours: Ridge Crown | circuit | Ridge Crown Circuit | Aurelis Nerva | CLEAR · P4 | 244.6 s |
+| 30 | After Hours: Sunport | circuit | Sunport Ring | Aurelis Nerva | CLEAR · P4 | 181.4 s |
+| 31 | After Hours: Docks | sprint | Port Authority Run | Aurelis Nerva | CLEAR · P1 | 63.6 s |
+| 32 | After Hours: Glassline | time-attack | Glassline Sprint | Aurelis Nerva | CLEAR · P1 | 56.9 s |
+| 33 | After Hours: Drift Session | drift | Ironwood Switchback | Aurelis Nerva | CLEAR · P1 | 118.8 s |
+| 34 | After Hours: Heatwave | pursuit | Cross-District Express | Aurelis Nerva | CLEAR · P1 | 15.7 s |
+
+Raw log: [`qa/season_simulation.log`](../qa/season_simulation.log). Cleared 34/34 events, 18 wins, final cash $38,245, rep 4,211, 7 cars owned. Simulation time ~26 s. The bot does not win every race (it is a simple pure-pursuit driver), but every event is completable and every mode works.
+
+Additional browser scenarios completed in the E2E suite: a keyboard-driven sprint start, an autopilot-completed pro-01 sprint with payout, and a free-roam run with 7 traffic cars. The production verification script repeats the autopilot sprint on the live Vercel URL.
+
+## 3. Performance measurements
+
+Environment: Chrome 159 headless, `deviceScaleFactor 1`, Adreno X1-45 via ANGLE D3D11.
+Method: `scripts/measure-perf.mjs`; each scenario boots the production build, starts an event with the autopilot, waits for the race phase, then samples `window.__NIGHTSHIFT__.metrics()` every 500 ms for the stated duration. `WebGLRenderer.render()` is wrapped to measure render cost. Raw wall-clock rAF intervals are also measured.
+
+**rAF baseline in this environment (idle laptop):** a blank `about:blank` page averages **60.0 FPS** (16.67 ms/frame); the showroom menu averages **60.0 FPS** (16.67 ms/frame).
+
+| Scenario | Viewport | Avg FPS | Avg 1% low | Worst frame (ms) | Avg render (ms) | Draw calls | Triangles | Active chunks | Worst physics (ms) | Heap start -> end (MB) | Boot (ms) | Race start (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| Lightweight sprint (pro-01, Glassline Sprint, 2 cars, clear dusk) | 1600×900 | 60.0 | 37.6 | 1466.7 | 6.72 | 681 | 109,509 | 3.4 | 3.0 | 32.6 → 55.7 | 513 | 122 |
+| Busy city circuit (ch2-final, Docks 9, 5 cars, light rain) | 1600×900 | 60.0 | 41.5 | 316.7 | 4.08 | 359 | 62,402 | 4.1 | 3.2 | 28.9 → 59.3 | 537 | 163 |
+| Police pursuit (ch4-05, Meridian Grand Loop, 4 cars) | 1600×900 | 59.9 | 35.7 | 300.1 | 6.15 | 588 | 91,843 | 4.5 | 0.4 | 46.9 → 51.3 | 455 | 128 |
+| Wet night race (ch4-02, Meridian Nightline, 5 cars, wet night) | 1600×900 | 59.9 | 41.6 | 150.0 | 5.91 | 533 | 87,872 | 4.1 | 0.3 | 35.0 → 61.9 | 471 | 196 |
+| 720p High (Docks 9, 5 cars) | 1280×720 | 60.0 | 40.9 | 150.0 | 4.07 | 375 | 64,702 | 4.1 | 0.3 | 28.9 → 60.6 | 446 | 161 |
+| 720p Medium (Docks 9, 5 cars) | 1280×720 | 60.0 | 36.4 | 366.7 | 4.11 | 378 | 65,680 | 4.1 | 0.3 | 32.4 → 40.4 | 448 | 156 |
+| 720p Low (Docks 9, 5 cars) | 1280×720 | 60.0 | 42.5 | 133.4 | 3.34 | 268 | 44,817 | 4.1 | 0.3 | 24.1 → 40.5 | 459 | 119 |
+| 1080p High (Docks 9, 5 cars) | 1920×1080 | 60.0 | 42.5 | 149.9 | 4.02 | 374 | 64,653 | 4.1 | 1.3 | 24.3 → 36.9 | 471 | 146 |
+
+Raw data: [`qa/performance_report.json`](../qa/performance_report.json).
+
+**Honest interpretation**
+
+- On an idle laptop the game averages **59.9-60.0 FPS** in every scenario, equal to the 60 Hz rAF ceiling, from 720p Low through 1080p High. The 60 FPS target at 720p/900p is therefore met in this environment.
+- **1% low FPS** averages **35.7-42.5** across scenarios. Frame pacing is not perfect even when the average is 60.
+- **Worst frame** is a one-off hitch at race start: 1,466.7 ms in the lightweight sprint and 133-367 ms in the others (shader compilation + first GLB upload). Steady-state frames are much better; this hitch is not hidden.
+- **Machine load matters.** A first complete run taken immediately after heavy test work gave ~49-50 FPS with a blank-page baseline of 48.1 FPS, i.e. the machine, not the game, was the limiter. The table above is the idle-machine run and is the one reported. Both runs are in git history (`qa/performance_report.json`).
+- **600-second soak** ([`qa/soak_report.json`](../qa/soak_report.json)): {{SOAK_ONE_LINE}}.
+- **Loading**: menu appears in 0.46-0.54 s after `goto` on the idle machine (2.7 s cold first load); an event starts into the race scene in 119-196 ms once the city/car GLBs are cached.
+
+## 4. Visual QA cycles (real-time look)
+
+Screenshots were captured from the running browser build with `scripts/capture-screenshots.mjs` and inspected image by image. Two cycles are documented; first-pass captures remain available in git history (before the resize fix, commit `a1b1174`), and the refined captures are the committed `qa/screenshots/*.png`.
+
+**Cycle 1 - findings (first live captures):**
+
+1. **Canvas never resized**: the WebGL canvas stayed at the default 300×150 and was stretched by CSS, making every frame blurry.
+2. **First click was swallowed**: `unlockAudio()` called `pushState()` during `pointerdown`, replacing the DOM before the `click` event fired, so "New Career" did nothing on the first click.
+3. **Garage/showroom mismatch**: entering the garage via state changes could show one car's stats with another car's 3D model.
+4. **Starter car could be "bought" for $0** in preview mode.
+5. **Pursuit gap/position wrong on circuits**: police wrapping around `s = 0` were treated as a full lap ahead (HUD showed `GAP -2057M`, player P3/3).
+6. **Police spawned too close in free roam**, sitting between the chase camera and the player and blocking the view.
+7. **Golden-hour / dusk grounds were bright orange**: the lower hemisphere of the sky dome was visible as ground, and several district palette decimals were wrong (e.g. coastline ground `#10fc0c`).
+8. **Wet roads showed a large white studio reflection** because the bright `RoomEnvironment` PMREM was used for race reflections.
+9. **Chunk seams**: a 2 m gap between 200 m road chunks let the sky show through as a horizontal line.
+10. **Particles were too heavy and bright**: tyre smoke/nitro overlays filled the screen and kept emitting while stationary.
+11. **HUD overlap**: the N2O bar and the control hints collided at the bottom edge; free roam showed `CHECK 0/0`.
+12. **Showroom framing**: the car was too large in the menu frame.
+
+**Fixes applied:**
+
+1. `Game.onResize()` called on init and on `window.resize`; canvas now renders at viewport size × min(DPR, 1.25).
+2. Audio unlock moved to the bubble-phase `click`/`keydown` gesture and no longer triggers a UI re-render; the sound chip updates from the frame loop.
+3. `UI.render()` syncs `garageCarId` to the current car and calls the showroom when entering the garage.
+4. `canBuyCar` / `carUnlockState` reject starter-only vehicles; collection and garage show "Starter only"/"Starter".
+5. Police `progressS` starts at `playerProgress - behind` (continuous across the start line); HUD now shows `PURSUIT · HEAT 3 · GAP 22M`.
+6. Free-roam police start 48 m + 14 m per unit behind (26 m in timed Pursuit events); non-player cars within 4.6 m of the camera are hidden so they cannot fill the screen.
+7. Corrected all five district palettes; added per-chunk ground aprons, fixed the sky-dome gradient to use local direction with tone mapping and colour-space conversion, blended district palettes toward deep navy at night.
+8. Added a dedicated dark night-city PMREM environment for race scenes; road roughness floor 0.24 and lower metalness.
+9. Chunks now always include an exact sample at `endS`.
+10. Reduced particle size/alpha/emission rate, added emission timers and only emit smoke/nitro when the car is moving.
+11. Moved the speedometer/nitro to `bottom: 46px`, hints to `bottom: 10px`; free roam and pursuit show Lap/Heat instead of Check 0/0.
+12. Showroom default cameras moved from 6.9 m to 8.6 m radius.
+
+**Cycle 2 - re-capture (22 screenshots, 0 console/page errors):** all 12 issues verified fixed in the refreshed captures. The scene is crisp at full resolution, the five districts read distinctly (golden-hour coast with palms and hotels, misty green Ironwood Hills with rocks and pines, wet orange-crane docks, salmon-sky Sunport with turbines, navy Meridian Core towers), the pursuit HUD reads `P1/3 · HEAT 3 · GAP 22M`, and the garage shows the selected car and all 13 upgrade rows.
+
+Additional Blender render critique/refinement (separate from the runtime): `qa/blender_visual_critique.md` - pass 1 had cropped cars, very dark exposure, a floor/backdrop seam and a white softbox blob; the finals use new cameras, +0.45 exposure, stronger key/fill/rim lighting and a regenerated city kit with dimmer, varied windows.
+
+## 5. AA-3D v2 quality matrix (self-review, not a benchmark score)
+
+I read the public AA-3D v2 dimensions and used them as a checklist. **This game has not been evaluated by Artificial Analysis and has no AA-3D Elo score.** The benchmark measures preference under a different compute environment; the notes below are an honest self-assessment.
+
+| Dimension | Implemented | Evidence | Weak spots / gaps |
+|---|---|---|---|
+| **Form** | 24 distinct fictional cars (9 body styles, distinct proportions, wheels, aero, lights, interiors), 13 coherent routes across 5 districts, correct scale (metres, 14-24 m roads), modular city kit (19 GLBs), barriers, kerbs, lamps, gantries. | `qa/blender_cars_report.md`, `qa/blender_city_report.md`, `qa/screenshots/*` | Cars are procedural low-poly-to-mid-poly (~11.5k tris), not photoreal scans. Some buildings repeat and windows look blocky at speed. |
+| **Animation** | Wheel rotation, front steering, suspension load transfer affecting body roll/pitch, brake-light boost, engine/tyre pitch, traffic movement, nitro exhaust particles, police siren flash, showroom turntable, HUD transitions. | `src/vehicle/physics.ts`, `src/world/carModel.ts`, `src/world/effects.ts`, `docs/AUDIO.md` | No wheel compression visuals beyond model ride height; no crash deformation; intro camera sweep not implemented. |
+| **Simulation** | Four-wheel raycast-style model: per-wheel load, Pacejka lateral curve, friction ellipse, torque curve, 6-speed gearbox, reverse, FWD/RWD/AWD, surface grip, downforce, drag, handbrake drift, nitro, deterministic 120 Hz timestep, power/brake/upgrade effects. | `tests/unit/physics.test.ts` (17), `tests/unit/engine.test.ts` (8), `qa/performance_report.json` physics 0.3-0.6 ms | Simplified compared with a rigid-body engine; no true 3D suspension travel or jumps; traction control affects torque only; FWD is traction-limited off the line by design. |
+| **Behaviour** | AI racing line, corner-speed braking horizon, overtaking avoidance, personalities, mistakes, nitro, stuck recovery; lane-following traffic; police pursuit with heat, search, escape, bust and roadblocks. | `tests/unit/race.test.ts` (26), season simulation | AI does not defend aggressively or plan strategies; traffic only moves with race direction; roadblocks only at heat 3+ in Pursuit events; full 34-event season bot won 18/34 (cleared 34/34). |
+| **Look** | Night-lit districts with distinct palettes, wet/dry road roughness, emissive lamps and windows, headlight cone, braking/tail lights, fog, sky gradient, stars, rain, pooled smoke/nitro/sparks, 5 camera views in showroom, ACES tone mapping. | 22 runtime screenshots, 12 Cycles renders | Not photorealistic; WebGL look is stylised compared with the Cycles renders. Window emissive is simple. Rain is thin line streaks only, no tyre spray. |
+| **Interaction** | Keyboard + gamepad, rebindable keys with conflict warning, camera cycle, reset, pause/resume/restart/exit, HUD hide, 9 screens, garage upgrades and 9 customisation systems, car purchase, settings persistence, save/load with migration, audio sliders, difficulty presets. | E2E 13 passed, 9 skipped; unit/integration 152 | No touch driving controls; no replay/photo mode; no time-attack ghost. |
+| **Grounding** | Fully fictional, clearly labelled: 24 original fictional cars of 12 fictional marques; no real-brand models; provenance manifest for every asset; no downloaded assets; web content and renders clearly separated; performance measured, not assumed. | `ASSET_PROVENANCE.md`, this report | No real manufacturer licensing (0 licensed manufacturers); physics constants are tuned for arcade-sim feel, not validated against automotive measurements. |
+
+## 6. Deployment evidence
+
+- Public repository: **https://github.com/devtechedge/nightshift-port-meridian** (public, default branch `main`).
+- Vercel team: `devtechedge1` (Devtechedge, Hobby). Project: `nightshift-port-meridian` (`prj_S4TmrNTSdSNRxjWFTI56S8tZZyZx`), git-linked to `devtechedge/nightshift-port-meridian`, production branch `main`, `ssoProtection: null`, `createDeployments: enabled`, Node 22.x, framework Vite.
+- Production URL: **https://nightshift-port-meridian.vercel.app**
+- Latest commit / deployment: {{FINAL_COMMIT}} -> deployment `{{FINAL_DEPLOYMENT}}` ({{FINAL_DEPLOY_STATE}}), verified by `scripts/verify-production.mjs` ({{PROD_SUMMARY}}).
+- Auto-deploy evidence: each push to `main` created a READY production deployment (e.g. `6e7e311` -> `dpl_3sdchmqCzJrCWm5UxkWYKB8mifDp`, `9729ee8` -> `dpl_9mRnnxNG9iU413aPTYS4dzBDVrDG`).
+- CI: `.github/workflows/ci.yml` runs typecheck, 152 unit/integration tests, data and manifest validation, production build, and the full desktop + mobile Playwright suite under software WebGL. Run {{CI_RUN_ID}}: {{CI_STATUS}}.
+- Production verification checks (from `qa/production_verification.json`): HTTP 200, hashed bundle, CSP and security headers, cache headers, 24-car and 19-item manifests, 5 spot-checked car GLBs as valid glTF, favicon and social preview, 404 for a missing GLB, browser boot, 13/19 city + car assets loaded, GPU string, live race accelerating and rendering opponents/buildings/chunks, race completion to results with payout, save persistence across reload, coastline free roam, zero page errors, zero console errors, zero failed requests, zero external requests.
+- Security: no secrets in the repo, all dependencies audited (0 vulnerabilities). See [SECURITY.md](../SECURITY.md).
+
+## 7. Known limitations
+
+See the README's "Known limitations and incomplete content" section. In short: no licensed real-car models (24 fictional originals across 12 fictional marques), measured ~50 FPS (not 60) with 1% lows in the 20s and a one-off race-start hitch, stylised low-poly car visuals, no touch driving controls, simplified free-roam police and same-direction traffic, no multiplayer/accounts/cloud saves/replays, autopilot-based difficulty calibration only, and no native build.
+
+## 8. Reproduce everything
+
+```powershell
+bun install
+bun run typecheck
+bun run test
+bun run validate:data
+bun run validate:manifest
+bun run build
+bun run test:e2e
+node scripts/measure-perf.mjs http://127.0.0.1:4317/
+node scripts/measure-perf.mjs --soak 600 http://127.0.0.1:4317/
+node scripts/verify-production.mjs https://nightshift-port-meridian.vercel.app
+bun run qa:screenshots
+```
