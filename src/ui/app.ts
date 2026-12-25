@@ -25,6 +25,7 @@ import { UPGRADE_BY_ID, applyUpgrades, upgradeCost } from "../garage/upgrades";
 import { trackOutline } from "./tracksvg";
 import { createNewCareer } from "../persistence/save";
 import { firstOpenChapter } from "./nav";
+import { applyTheme, nextTheme, readStoredTheme } from "./theme";
 
 interface HudEls {
   speed: HTMLElement | null;
@@ -54,6 +55,7 @@ export class UI {
   readonly game: Game;
   readonly root: HTMLElement;
   state: UIState = {
+    theme: readStoredTheme(safeLocalStorage()),
     modal: null,
     selectedChapterId: "prologue",
     selectedEventId: null,
@@ -86,6 +88,7 @@ export class UI {
   }
 
   mount(): void {
+    this.state.theme = applyTheme(this.state.theme, document, safeLocalStorage());
     this.root.innerHTML = bootHtml(this.state, null);
     this.bootEl = this.root.querySelector(".boot");
     this.game.hooks = {
@@ -170,6 +173,12 @@ export class UI {
       case "unlock-audio":
         void this.game.unlockAudio();
         break;
+      case "toggle-theme": {
+        this.state.theme = applyTheme(nextTheme(this.state.theme), document, safeLocalStorage());
+        this.game.audio.playUiClick();
+        this.render(this.game.snapshot());
+        break;
+      }
       case "new-career":
         this.state.modal = { type: "new-career" };
         this.state.playerNameDraft = this.game.save.playerName || "Driver";
@@ -792,6 +801,14 @@ export class UI {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 function keyName(code: string): string {
   return code.replace(/^Key/, "").replace(/^Digit/, "").replace("ArrowLeft", "Left arrow").replace("ArrowRight", "Right arrow").replace("ArrowUp", "Up arrow").replace("ArrowDown", "Down arrow").replace("ShiftLeft", "Left Shift").replace("ShiftRight", "Right Shift").replace("Space", "Space");

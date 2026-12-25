@@ -31,6 +31,7 @@ function fatalBoot(canvas: HTMLCanvasElement, message: string): void {
   if (root) {
     root.innerHTML = bootHtml(
       {
+        theme: "dark",
         modal: null,
         selectedChapterId: "prologue",
         selectedEventId: null,
