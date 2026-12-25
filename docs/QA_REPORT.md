@@ -6,6 +6,8 @@ Browser: Google Chrome 159.0.8154.113, WebGL2 via
 `ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)`.
 This is a self-assessment: every number below was produced by a command in this repository.
 
+**Blender environment (probed on this machine):** Blender 5.3.1, build hash `6dba84d904e6`, built 2026-12-08, native Windows ARM64; bundled Python **3.13.13**; Cycles devices available: **CPU only** (`Snapdragon(R) X - X126100 - Qualcomm(R) Oryon(TM) CPU`), no CUDA/OptiX/HIP/oneAPI/Metal device. All 12 offline renders used Cycles CPU + OpenImageDenoise; EEVEE was not used for any deliverable, so no EEVEE backend claim is made.
+
 ## 1. Automated test totals
 
 | Suite | Command | Result |

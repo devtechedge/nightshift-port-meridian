@@ -180,7 +180,8 @@ Progression: events unlock through prerequisites and reputation; chapters unlock
 
 Blender is the authoring DCC and the source of truth for the 3D assets; the browser is the real-time runtime. Blender does not run inside Vercel and is not the game engine.
 
-- Executable: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` - **Blender 5.3.1**, build hash `6dba84d904e6`, native Windows ARM64.
+- Executable: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` - **Blender 5.3.1**, build hash `6dba84d904e6`, native Windows ARM64, bundled Python 3.13.13.
+- Cycles devices on this machine: **CPU only** (`Snapdragon(R) X - X126100 - Qualcomm(R) Oryon(TM) CPU`); no CUDA, OptiX, HIP, oneAPI or Metal device. All offline renders are Cycles CPU + OpenImageDenoise. EEVEE was not used for any deliverable.
 - Vehicle generator: `blender/vehicles/generate_cars.py` + `car_shapes.py` read `data/cars.json` and write 24 main GLBs + 24 LOD GLBs, `public/assets/cars/manifest.json`, and `project/nightshift_cars.blend`.
 - City kit generator: `blender/world/generate_city.py` writes 19 GLBs (`public/assets/city/`), `public/assets/city/manifest.json`, and `project/nightshift_city.blend`.
 - Renders: `blender/renders/render_hero.py` + `studio.py`, Cycles CPU + OIDN, AgX colour management. Draft / Standard / Hero quality profiles (64 / 112 / 128 samples at the sizes used). 6 first-pass plates, a documented visual critique (`qa/blender_visual_critique.md`), then 6 refined finals. All measured in `qa/blender_renders_report.json` (total 839.57 s).
