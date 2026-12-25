@@ -3,7 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "NIGHTSHIFT: PORT MERIDIAN - an original photorealistic browser street-racing game built with Blender 5.3.1 assets, strict TypeScript, Three.js and WebGL2.",
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "NIGHTSHIFT: PORT MERIDIAN - an original browser street-racing game built with Blender 5.3.1 assets, strict TypeScript, Three.js and WebGL2.",
   "license": "MIT",
   "author": "Devayan Mandal (devtechedge)",
   "scripts": {
@@ -17,6 +21,7 @@
     "pretest:e2e": "bun run --bun build",
     "test:e2e": "playwright test",
     "validate:manifest": "node scripts/validate-manifest.mjs",
+    "validate:docs": "node scripts/validate-docs.mjs",
     "validate:data": "tsx scripts/validate-data.ts",
     "blender:cars": "python blender/vehicles/generate_cars.py",
     "blender:city": "python blender/world/generate_city.py",
