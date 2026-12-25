@@ -1,9 +1,9 @@
 {
-  "verifiedAt": "2026-12-25T13:41:50.483Z",
+  "verifiedAt": "2026-12-25T14:06:05.475Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "955932ff4e7f2f1da135ddba9789631b81e863eb",
-  "bootMs": 8047,
-  "raceStartMs": 334,
+  "deployedCommit": "dc9e374c95f7fd208a83521822466324a77b78ff",
+  "bootMs": 11568,
+  "raceStartMs": 436,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 69,
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-D_xBBnDe.js"
+      "detail": "/static/index-COHHaaUL.js"
     },
     {
       "name": "CSP header present",
@@ -101,12 +101,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "8047 ms"
+      "detail": "11568 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "955932ff4e7f2f1da135ddba9789631b81e863eb"
+      "detail": "dc9e374c95f7fd208a83521822466324a77b78ff"
     },
     {
       "name": "boot screen is the menu",
@@ -143,25 +143,25 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "334 ms to start"
+      "detail": "436 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
       "ok": true,
       "detail": {
-        "kmh": 30.136970054213652,
-        "progress": 22.854387992359666,
-        "fps": 60
+        "kmh": 30.25443169506814,
+        "progress": 22.923325293181605,
+        "fps": 45.5
       }
     },
     {
       "name": "3D race renders with buildings, chunks and opponents",
       "ok": true,
       "detail": {
-        "kmh": 51.650936434895335,
-        "progress": 40.191329613094126,
+        "kmh": 51.76787647175654,
+        "progress": 40.31112502750275,
         "pos": 1,
-        "fps": 60,
+        "fps": 44,
         "draws": 756,
         "chunks": 3
       }
@@ -226,8 +226,8 @@
       "detail": {
         "mode": "free-roam",
         "district": "coastline",
-        "kmh": 89.05809060674379,
-        "fps": 60,
+        "kmh": 91.3172374618397,
+        "fps": 47.7,
         "draws": 701,
         "chunks": 3
       }
@@ -267,24 +267,24 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "955932ff4e7f2f1da135ddba9789631b81e863eb"
+    "commit": "dc9e374c95f7fd208a83521822466324a77b78ff"
   },
   "race": {
     "start": {
-      "ms": 334,
+      "ms": 436,
       "screen": "race",
       "phase": "countdown"
     },
     "moving": {
-      "kmh": 30.136970054213652,
-      "progress": 22.854387992359666,
-      "fps": 60
+      "kmh": 30.25443169506814,
+      "progress": 22.923325293181605,
+      "fps": 45.5
     },
     "mid": {
-      "kmh": 51.650936434895335,
-      "progress": 40.191329613094126,
+      "kmh": 51.76787647175654,
+      "progress": 40.31112502750275,
       "pos": 1,
-      "fps": 60,
+      "fps": 44,
       "draws": 756,
       "chunks": 3
     },
@@ -321,8 +321,8 @@
     "districtInfo": {
       "mode": "free-roam",
       "district": "coastline",
-      "kmh": 89.05809060674379,
-      "fps": 60,
+      "kmh": 91.3172374618397,
+      "fps": 47.7,
       "draws": 701,
       "chunks": 3
     }
