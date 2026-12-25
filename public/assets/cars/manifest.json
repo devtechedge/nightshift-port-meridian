@@ -1,0 +1,3319 @@
+{
+  "generator": "blender/vehicles/generate_cars.py (procedural bpy; shape library blender/vehicles/car_shapes.py)",
+  "blenderVersion": "5.3.1",
+  "blenderBuildHash": "6dba84d904e6",
+  "coordinateSystem": "glTF 2.0 right-handed, +Y up, +Z forward (car nose), +X driver's left; metres. Origin at ground level on the centreline midway between the axles. Wheel_* node origins are at the wheel centres (tyre contact at y=0). Blender source is Z-up with the nose toward -Y (export_yup=True maps Blender (x,y,z) -> glTF (x,z,-y)).",
+  "units": "metres",
+  "source": "data/cars.json",
+  "sourceSha256": "8028fb813eb6dfca9b284890183594ba6be3e3e5e5c2bf8413b0f3b91f8acaab",
+  "count": 24,
+  "totalTriangles": 285046,
+  "totalLodTriangles": 64330,
+  "totalBytes": 8207244,
+  "totalLodBytes": 2261532,
+  "nodeContract": [
+    "Body",
+    "Glass",
+    "Interior",
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR",
+    "BrakeDiscs",
+    "Calipers",
+    "Headlights",
+    "Taillights",
+    "Plate_Front",
+    "Plate_Rear"
+  ],
+  "wheelNodes": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "materialContract": [
+    "Paint",
+    "PaintAccent",
+    "Glass",
+    "Trim",
+    "Tyre",
+    "Rim",
+    "Caliper",
+    "Headlight",
+    "Taillight",
+    "Interior",
+    "BrakeDisc",
+    "Chrome"
+  ],
+  "extraMaterials": [
+    "Plate",
+    "Screen"
+  ],
+  "cars": [
+    {
+      "id": "ardoise-rive",
+      "manufacturer": "Ardoise",
+      "model": "Rive",
+      "country": "France",
+      "vehicleClass": "D",
+      "bodyStyle": "hatch",
+      "file": "ardoise-rive.glb",
+      "path": "public/assets/cars/ardoise-rive.glb",
+      "url": "/assets/cars/ardoise-rive.glb",
+      "bytes": 326704,
+      "triangles": 11354,
+      "vertices": 10488,
+      "sha256": "1139bdc8cef78a151a1accdc157e4bd8c2eae16c3fde58086a1ba2e1bcaf5353",
+      "lodFile": "ardoise-rive-lod.glb",
+      "lodPath": "public/assets/cars/ardoise-rive-lod.glb",
+      "lodUrl": "/assets/cars/ardoise-rive-lod.glb",
+      "lodBytes": 91016,
+      "lodTriangles": 2587,
+      "lodSha256": "32d5d91a66ff25cdab5c35bd6ce6b34e98d8f697e599d6d95da2b333d8feb092",
+      "lodRatio": 0.2278,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "PaintAccent",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.9,
+          0.0,
+          -2.04
+        ],
+        "max": [
+          0.9,
+          1.418,
+          2.14
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.90171,
+          -0.00017,
+          -2.04
+        ],
+        "max": [
+          0.9013,
+          1.42004,
+          2.14
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.78,
+          0.32,
+          1.31
+        ],
+        "Wheel_FR": [
+          0.78,
+          0.32,
+          1.31
+        ],
+        "Wheel_RL": [
+          -0.77,
+          0.32,
+          -1.31
+        ],
+        "Wheel_RR": [
+          0.77,
+          0.32,
+          -1.31
+        ]
+      },
+      "dimensions": {
+        "length": 4.18,
+        "width": 1.8,
+        "height": 1.42,
+        "wheelbase": 2.62,
+        "trackFront": 1.56,
+        "trackRear": 1.54,
+        "wheelRadius": 0.32,
+        "wheelWidth": 0.22,
+        "groundClearance": 0.13
+      },
+      "paint": "#d7dde2",
+      "accent": "#ff7a1a",
+      "caliper": "#ff7a1a",
+      "rim": "#23262b",
+      "design": {
+        "bodyStyle": "hatch",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "roof_lip",
+        "vent": "none",
+        "grille": "trapezoid",
+        "headlight": "swept",
+        "taillight": "pods",
+        "exhaust": "single",
+        "doors": 4,
+        "stripes": false,
+        "frontOverhang": 0.83,
+        "rearOverhang": 0.73,
+        "rimRatio": 0.64
+      }
+    },
+    {
+      "id": "fennec-r19",
+      "manufacturer": "Fennec",
+      "model": "R19",
+      "country": "Germany",
+      "vehicleClass": "D",
+      "bodyStyle": "sports",
+      "file": "fennec-r19.glb",
+      "path": "public/assets/cars/fennec-r19.glb",
+      "url": "/assets/cars/fennec-r19.glb",
+      "bytes": 319372,
+      "triangles": 11384,
+      "vertices": 10177,
+      "sha256": "6a980f9ead3dfdb29e0d8f05d4d7f598e20df8701b6d94d5c5429aff9298ed41",
+      "lodFile": "fennec-r19-lod.glb",
+      "lodPath": "public/assets/cars/fennec-r19-lod.glb",
+      "lodUrl": "/assets/cars/fennec-r19-lod.glb",
+      "lodBytes": 91588,
+      "lodTriangles": 2600,
+      "lodSha256": "6ca6b5088629a24d7e3f9a9f0efe9b68d47fde9ad87447055d0d19c3d8a536d7",
+      "lodRatio": 0.2284,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "PaintAccent",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.91,
+          0.0,
+          -2.165
+        ],
+        "max": [
+          0.91,
+          1.298,
+          2.155
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.91231,
+          0.00292,
+          -2.165
+        ],
+        "max": [
+          0.91501,
+          1.29952,
+          2.155
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.79,
+          0.33,
+          1.275
+        ],
+        "Wheel_FR": [
+          0.79,
+          0.33,
+          1.275
+        ],
+        "Wheel_RL": [
+          -0.78,
+          0.33,
+          -1.275
+        ],
+        "Wheel_RR": [
+          0.78,
+          0.33,
+          -1.275
+        ]
+      },
+      "dimensions": {
+        "length": 4.32,
+        "width": 1.82,
+        "height": 1.3,
+        "wheelbase": 2.55,
+        "trackFront": 1.58,
+        "trackRear": 1.56,
+        "wheelRadius": 0.33,
+        "wheelWidth": 0.23,
+        "groundClearance": 0.12
+      },
+      "paint": "#c1121f",
+      "accent": "#f2f2f2",
+      "caliper": "#f2c230",
+      "rim": "#2c2f36",
+      "design": {
+        "bodyStyle": "sports",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "lip",
+        "vent": "none",
+        "grille": "oval",
+        "headlight": "swept",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.88,
+        "rearOverhang": 0.89,
+        "rimRatio": 0.68
+      }
+    },
+    {
+      "id": "okami-kaze",
+      "manufacturer": "Okami",
+      "model": "Kaze",
+      "country": "Japan",
+      "vehicleClass": "C",
+      "bodyStyle": "tuner",
+      "file": "okami-kaze.glb",
+      "path": "public/assets/cars/okami-kaze.glb",
+      "url": "/assets/cars/okami-kaze.glb",
+      "bytes": 360864,
+      "triangles": 12164,
+      "vertices": 11729,
+      "sha256": "2c54f65bbc08334bf5bbb60d53339056340feb02533e79811e6316f47858b028",
+      "lodFile": "okami-kaze-lod.glb",
+      "lodPath": "public/assets/cars/okami-kaze-lod.glb",
+      "lodUrl": "/assets/cars/okami-kaze-lod.glb",
+      "lodBytes": 96208,
+      "lodTriangles": 2712,
+      "lodSha256": "faf62c366a5fa03897ed620175c2df2cf4f63f4985f530ef6a6a412a19ed846b",
+      "lodRatio": 0.223,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.9,
+          0.0,
+          -2.27
+        ],
+        "max": [
+          0.9,
+          1.318,
+          2.19
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.90498,
+          0.00258,
+          -2.27
+        ],
+        "max": [
+          0.90236,
+          1.31965,
+          2.19
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.78,
+          0.33,
+          1.31
+        ],
+        "Wheel_FR": [
+          0.78,
+          0.33,
+          1.31
+        ],
+        "Wheel_RL": [
+          -0.775,
+          0.33,
+          -1.31
+        ],
+        "Wheel_RR": [
+          0.775,
+          0.33,
+          -1.31
+        ]
+      },
+      "dimensions": {
+        "length": 4.46,
+        "width": 1.79,
+        "height": 1.32,
+        "wheelbase": 2.62,
+        "trackFront": 1.56,
+        "trackRear": 1.55,
+        "wheelRadius": 0.33,
+        "wheelWidth": 0.24,
+        "groundClearance": 0.11
+      },
+      "paint": "#1b3b6f",
+      "accent": "#f4d35e",
+      "caliper": "#d62828",
+      "rim": "#b08d57",
+      "design": {
+        "bodyStyle": "tuner",
+        "trim": "base",
+        "wheelDesign": "mesh",
+        "spoiler": "wing",
+        "vent": "side_scoop",
+        "grille": "intercooler",
+        "headlight": "angular",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 0.88,
+        "rearOverhang": 0.96,
+        "rimRatio": 0.69
+      }
+    },
+    {
+      "id": "solis-tempest",
+      "manufacturer": "Solis",
+      "model": "Tempest",
+      "country": "USA",
+      "vehicleClass": "C",
+      "bodyStyle": "muscle",
+      "file": "solis-tempest.glb",
+      "path": "public/assets/cars/solis-tempest.glb",
+      "url": "/assets/cars/solis-tempest.glb",
+      "bytes": 353792,
+      "triangles": 12288,
+      "vertices": 11410,
+      "sha256": "4d3e72b39fd89541fca6310f400784c2a31e3c642a9672e115d2e4a6a71a7706",
+      "lodFile": "solis-tempest-lod.glb",
+      "lodPath": "public/assets/cars/solis-tempest-lod.glb",
+      "lodUrl": "/assets/cars/solis-tempest-lod.glb",
+      "lodBytes": 100040,
+      "lodTriangles": 2894,
+      "lodSha256": "c51d079a0739fee99d1062c9d86ac13a8ef2d337bf0257337e67b7d55d0d6335",
+      "lodRatio": 0.2355,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.96,
+          0.0,
+          -2.51
+        ],
+        "max": [
+          0.96,
+          1.378,
+          2.35
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.96119,
+          0.00141,
+          -2.51
+        ],
+        "max": [
+          0.96119,
+          1.38058,
+          2.35
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.815,
+          0.35,
+          1.41
+        ],
+        "Wheel_FR": [
+          0.815,
+          0.35,
+          1.41
+        ],
+        "Wheel_RL": [
+          -0.82,
+          0.35,
+          -1.41
+        ],
+        "Wheel_RR": [
+          0.82,
+          0.35,
+          -1.41
+        ]
+      },
+      "dimensions": {
+        "length": 4.86,
+        "width": 1.92,
+        "height": 1.38,
+        "wheelbase": 2.82,
+        "trackFront": 1.63,
+        "trackRear": 1.64,
+        "wheelRadius": 0.35,
+        "wheelWidth": 0.27,
+        "groundClearance": 0.13
+      },
+      "paint": "#0f4c5c",
+      "accent": "#f8f9fa",
+      "caliper": "#e63946",
+      "rim": "#1c1f24",
+      "design": {
+        "bodyStyle": "muscle",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "ducktail",
+        "vent": "hood_scoop",
+        "grille": "wide_slats",
+        "headlight": "dual_round",
+        "taillight": "tri_bar",
+        "exhaust": "quad",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 0.94,
+        "rearOverhang": 1.1,
+        "rimRatio": 0.66
+      }
+    },
+    {
+      "id": "halden-k4",
+      "manufacturer": "Halden",
+      "model": "K4",
+      "country": "Germany",
+      "vehicleClass": "C",
+      "bodyStyle": "sedan",
+      "file": "halden-k4.glb",
+      "path": "public/assets/cars/halden-k4.glb",
+      "url": "/assets/cars/halden-k4.glb",
+      "bytes": 338732,
+      "triangles": 11644,
+      "vertices": 10944,
+      "sha256": "9717e7bcb987d363130707e3f810eab0138dc237682e8de7e5dd814543962790",
+      "lodFile": "halden-k4-lod.glb",
+      "lodPath": "public/assets/cars/halden-k4-lod.glb",
+      "lodUrl": "/assets/cars/halden-k4-lod.glb",
+      "lodBytes": 92024,
+      "lodTriangles": 2619,
+      "lodSha256": "909e8828d7bab594ead35f76ea0265a8215022495181a5eb793a6341217349d5",
+      "lodRatio": 0.2249,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "PaintAccent",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.93,
+          0.0,
+          -2.42
+        ],
+        "max": [
+          0.93,
+          1.428,
+          2.3
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.93124,
+          0.00124,
+          -2.42
+        ],
+        "max": [
+          0.93124,
+          1.42991,
+          2.3
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.8,
+          0.34,
+          1.4
+        ],
+        "Wheel_FR": [
+          0.8,
+          0.34,
+          1.4
+        ],
+        "Wheel_RL": [
+          -0.795,
+          0.34,
+          -1.4
+        ],
+        "Wheel_RR": [
+          0.795,
+          0.34,
+          -1.4
+        ]
+      },
+      "dimensions": {
+        "length": 4.72,
+        "width": 1.86,
+        "height": 1.43,
+        "wheelbase": 2.8,
+        "trackFront": 1.6,
+        "trackRear": 1.59,
+        "wheelRadius": 0.34,
+        "wheelWidth": 0.25,
+        "groundClearance": 0.12
+      },
+      "paint": "#3d405b",
+      "accent": "#e0e1dd",
+      "caliper": "#e07a5f",
+      "rim": "#2b2d33",
+      "design": {
+        "bodyStyle": "sedan",
+        "trim": "base",
+        "wheelDesign": "ten-spoke",
+        "spoiler": "lip",
+        "vent": "none",
+        "grille": "trapezoid",
+        "headlight": "swept",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 4,
+        "stripes": false,
+        "frontOverhang": 0.9,
+        "rearOverhang": 1.02,
+        "rimRatio": 0.66
+      }
+    },
+    {
+      "id": "ardoise-rive-cup",
+      "manufacturer": "Ardoise",
+      "model": "Rive Cup",
+      "country": "France",
+      "vehicleClass": "C",
+      "bodyStyle": "hatch",
+      "file": "ardoise-rive-cup.glb",
+      "path": "public/assets/cars/ardoise-rive-cup.glb",
+      "url": "/assets/cars/ardoise-rive-cup.glb",
+      "bytes": 344052,
+      "triangles": 11868,
+      "vertices": 11052,
+      "sha256": "d077a06304a7eabb074681a59c4cd119a3be06dbbf4fe89946ec1c10ed906a4f",
+      "lodFile": "ardoise-rive-cup-lod.glb",
+      "lodPath": "public/assets/cars/ardoise-rive-cup-lod.glb",
+      "lodUrl": "/assets/cars/ardoise-rive-cup-lod.glb",
+      "lodBytes": 94804,
+      "lodTriangles": 2706,
+      "lodSha256": "aa4f0bb4d85e0553f1abc82d5fa9b9a492a92ae9702be122732cff60e0b5a885",
+      "lodRatio": 0.228,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "PaintAccent",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.91,
+          0.0,
+          -2.07
+        ],
+        "max": [
+          0.91,
+          1.398,
+          2.13
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.91153,
+          6e-05,
+          -2.07
+        ],
+        "max": [
+          0.91153,
+          1.39999,
+          2.13
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.79,
+          0.33,
+          1.31
+        ],
+        "Wheel_FR": [
+          0.79,
+          0.33,
+          1.31
+        ],
+        "Wheel_RL": [
+          -0.78,
+          0.33,
+          -1.31
+        ],
+        "Wheel_RR": [
+          0.78,
+          0.33,
+          -1.31
+        ]
+      },
+      "dimensions": {
+        "length": 4.2,
+        "width": 1.82,
+        "height": 1.4,
+        "wheelbase": 2.62,
+        "trackFront": 1.58,
+        "trackRear": 1.56,
+        "wheelRadius": 0.33,
+        "wheelWidth": 0.24,
+        "groundClearance": 0.11
+      },
+      "paint": "#f2b705",
+      "accent": "#101418",
+      "caliper": "#101418",
+      "rim": "#3a3d44",
+      "design": {
+        "bodyStyle": "hatch",
+        "trim": "mid",
+        "wheelDesign": "five-spoke",
+        "spoiler": "roof_lip_accent",
+        "vent": "side_stripe",
+        "grille": "trapezoid",
+        "headlight": "swept",
+        "taillight": "pods",
+        "exhaust": "dual",
+        "doors": 4,
+        "stripes": true,
+        "frontOverhang": 0.82,
+        "rearOverhang": 0.76,
+        "rimRatio": 0.64
+      }
+    },
+    {
+      "id": "fennec-r19-clubsport",
+      "manufacturer": "Fennec",
+      "model": "R19 Clubsport",
+      "country": "Germany",
+      "vehicleClass": "B",
+      "bodyStyle": "sports",
+      "file": "fennec-r19-clubsport.glb",
+      "path": "public/assets/cars/fennec-r19-clubsport.glb",
+      "url": "/assets/cars/fennec-r19-clubsport.glb",
+      "bytes": 343068,
+      "triangles": 11756,
+      "vertices": 11066,
+      "sha256": "71ffafa5fa9051bca1b0875d51f3745e1be0ab05fd2d4afe6547c2aa53e222e0",
+      "lodFile": "fennec-r19-clubsport-lod.glb",
+      "lodPath": "public/assets/cars/fennec-r19-clubsport-lod.glb",
+      "lodUrl": "/assets/cars/fennec-r19-clubsport-lod.glb",
+      "lodBytes": 94608,
+      "lodTriangles": 2651,
+      "lodSha256": "e988f5f1ddb8da56ee308192c47d4c88869aea97a01930e0d4de9080e7cca7af",
+      "lodRatio": 0.2255,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.92,
+          0.0,
+          -2.185
+        ],
+        "max": [
+          0.92,
+          1.278,
+          2.155
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.92253,
+          -0.00019,
+          -2.185
+        ],
+        "max": [
+          0.92253,
+          1.27946,
+          2.155
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.795,
+          0.33,
+          1.275
+        ],
+        "Wheel_FR": [
+          0.795,
+          0.33,
+          1.275
+        ],
+        "Wheel_RL": [
+          -0.785,
+          0.33,
+          -1.275
+        ],
+        "Wheel_RR": [
+          0.785,
+          0.33,
+          -1.275
+        ]
+      },
+      "dimensions": {
+        "length": 4.34,
+        "width": 1.84,
+        "height": 1.28,
+        "wheelbase": 2.55,
+        "trackFront": 1.59,
+        "trackRear": 1.57,
+        "wheelRadius": 0.33,
+        "wheelWidth": 0.25,
+        "groundClearance": 0.1
+      },
+      "paint": "#f4f4f2",
+      "accent": "#0057b8",
+      "caliper": "#0057b8",
+      "rim": "#2a2d33",
+      "design": {
+        "bodyStyle": "sports",
+        "trim": "mid",
+        "wheelDesign": "ten-spoke",
+        "spoiler": "wing",
+        "vent": "side_intake_small",
+        "grille": "oval",
+        "headlight": "swept",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.88,
+        "rearOverhang": 0.91,
+        "rimRatio": 0.68
+      }
+    },
+    {
+      "id": "okami-raijin",
+      "manufacturer": "Okami",
+      "model": "Raijin",
+      "country": "Japan",
+      "vehicleClass": "B",
+      "bodyStyle": "tuner",
+      "file": "okami-raijin.glb",
+      "path": "public/assets/cars/okami-raijin.glb",
+      "url": "/assets/cars/okami-raijin.glb",
+      "bytes": 338392,
+      "triangles": 11732,
+      "vertices": 10847,
+      "sha256": "728b19e4b73e04a249e3209c03366dec277b69c7615507cde2baafa3fcfbf1e3",
+      "lodFile": "okami-raijin-lod.glb",
+      "lodPath": "public/assets/cars/okami-raijin-lod.glb",
+      "lodUrl": "/assets/cars/okami-raijin-lod.glb",
+      "lodBytes": 92836,
+      "lodTriangles": 2659,
+      "lodSha256": "7c490c491f6142d7e337f29d5a67ddc2766b4325827741d75bdc47ab914bbe24",
+      "lodRatio": 0.2266,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.93,
+          0.0,
+          -2.35
+        ],
+        "max": [
+          0.93,
+          1.338,
+          2.23
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.93199,
+          -0.00293,
+          -2.35
+        ],
+        "max": [
+          0.93388,
+          1.33962,
+          2.23
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.8,
+          0.34,
+          1.35
+        ],
+        "Wheel_FR": [
+          0.8,
+          0.34,
+          1.35
+        ],
+        "Wheel_RL": [
+          -0.8,
+          0.34,
+          -1.35
+        ],
+        "Wheel_RR": [
+          0.8,
+          0.34,
+          -1.35
+        ]
+      },
+      "dimensions": {
+        "length": 4.58,
+        "width": 1.86,
+        "height": 1.34,
+        "wheelbase": 2.7,
+        "trackFront": 1.6,
+        "trackRear": 1.6,
+        "wheelRadius": 0.34,
+        "wheelWidth": 0.26,
+        "groundClearance": 0.11
+      },
+      "paint": "#5b2a86",
+      "accent": "#f72585",
+      "caliper": "#f72585",
+      "rim": "#1a1a1d",
+      "design": {
+        "bodyStyle": "tuner",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "wing_big",
+        "vent": "side_scoop",
+        "grille": "intercooler",
+        "headlight": "angular",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 0.88,
+        "rearOverhang": 1.0,
+        "rimRatio": 0.69
+      }
+    },
+    {
+      "id": "lumin-arc",
+      "manufacturer": "Lumin",
+      "model": "Arc",
+      "country": "USA",
+      "vehicleClass": "B",
+      "bodyStyle": "ev",
+      "file": "lumin-arc.glb",
+      "path": "public/assets/cars/lumin-arc.glb",
+      "url": "/assets/cars/lumin-arc.glb",
+      "bytes": 365492,
+      "triangles": 12100,
+      "vertices": 12027,
+      "sha256": "1cf820052a9a38e79c62b0ac5f4506aa55c98e5fc03a5974bf88f5499937c0a3",
+      "lodFile": "lumin-arc-lod.glb",
+      "lodPath": "public/assets/cars/lumin-arc-lod.glb",
+      "lodUrl": "/assets/cars/lumin-arc-lod.glb",
+      "lodBytes": 95428,
+      "lodTriangles": 2655,
+      "lodSha256": "08ffcc90929dba338d2ba86952c770d912680e23095c47f6ad53db0608fac4ea",
+      "lodRatio": 0.2194,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "PaintAccent",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.97,
+          0.0,
+          -2.485
+        ],
+        "max": [
+          0.97,
+          1.398,
+          2.335
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.97074,
+          0.00197,
+          -2.485
+        ],
+        "max": [
+          0.97171,
+          1.39937,
+          2.335
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.825,
+          0.36,
+          1.475
+        ],
+        "Wheel_FR": [
+          0.825,
+          0.36,
+          1.475
+        ],
+        "Wheel_RL": [
+          -0.825,
+          0.36,
+          -1.475
+        ],
+        "Wheel_RR": [
+          0.825,
+          0.36,
+          -1.475
+        ]
+      },
+      "dimensions": {
+        "length": 4.82,
+        "width": 1.94,
+        "height": 1.4,
+        "wheelbase": 2.95,
+        "trackFront": 1.65,
+        "trackRear": 1.65,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.27,
+        "groundClearance": 0.13
+      },
+      "paint": "#1e3a5f",
+      "accent": "#7dd3fc",
+      "caliper": "#7dd3fc",
+      "rim": "#24272e",
+      "design": {
+        "bodyStyle": "ev",
+        "trim": "base",
+        "wheelDesign": "turbine",
+        "spoiler": "lip",
+        "vent": "none",
+        "grille": "closed",
+        "headlight": "lightbar",
+        "taillight": "lightbar",
+        "exhaust": "none",
+        "doors": 4,
+        "stripes": false,
+        "frontOverhang": 0.86,
+        "rearOverhang": 1.01,
+        "rimRatio": 0.7
+      }
+    },
+    {
+      "id": "halden-k4-touring",
+      "manufacturer": "Halden",
+      "model": "K4 Touring",
+      "country": "Germany",
+      "vehicleClass": "B",
+      "bodyStyle": "sedan",
+      "file": "halden-k4-touring.glb",
+      "path": "public/assets/cars/halden-k4-touring.glb",
+      "url": "/assets/cars/halden-k4-touring.glb",
+      "bytes": 333280,
+      "triangles": 11536,
+      "vertices": 10680,
+      "sha256": "e5444c8c52c5293b593c4a1536818c30e192ccb9123e881412e2bec2414bdc2b",
+      "lodFile": "halden-k4-touring-lod.glb",
+      "lodPath": "public/assets/cars/halden-k4-touring-lod.glb",
+      "lodUrl": "/assets/cars/halden-k4-touring-lod.glb",
+      "lodBytes": 92448,
+      "lodTriangles": 2623,
+      "lodSha256": "36c3939400792373169adeb81279cae9a72b0c7fd935354b054bf2a5a49c4865",
+      "lodRatio": 0.2274,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.935,
+          0.0,
+          -2.46
+        ],
+        "max": [
+          0.935,
+          1.418,
+          2.3
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.93748,
+          0.00231,
+          -2.46
+        ],
+        "max": [
+          0.93748,
+          1.4196,
+          2.3
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.805,
+          0.34,
+          1.4
+        ],
+        "Wheel_FR": [
+          0.805,
+          0.34,
+          1.4
+        ],
+        "Wheel_RL": [
+          -0.8,
+          0.34,
+          -1.4
+        ],
+        "Wheel_RR": [
+          0.8,
+          0.34,
+          -1.4
+        ]
+      },
+      "dimensions": {
+        "length": 4.76,
+        "width": 1.87,
+        "height": 1.42,
+        "wheelbase": 2.8,
+        "trackFront": 1.61,
+        "trackRear": 1.6,
+        "wheelRadius": 0.34,
+        "wheelWidth": 0.26,
+        "groundClearance": 0.12
+      },
+      "paint": "#2f4f3f",
+      "accent": "#d4af37",
+      "caliper": "#d4af37",
+      "rim": "#2b2d33",
+      "design": {
+        "bodyStyle": "sedan",
+        "trim": "mid",
+        "wheelDesign": "five-spoke",
+        "spoiler": "lip_accent",
+        "vent": "side_gill",
+        "grille": "trapezoid",
+        "headlight": "swept",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 4,
+        "stripes": false,
+        "frontOverhang": 0.9,
+        "rearOverhang": 1.06,
+        "rimRatio": 0.66
+      }
+    },
+    {
+      "id": "kestrel-sable-gt",
+      "manufacturer": "Kestrel",
+      "model": "Sable GT",
+      "country": "United Kingdom",
+      "vehicleClass": "B",
+      "bodyStyle": "gt",
+      "file": "kestrel-sable-gt.glb",
+      "path": "public/assets/cars/kestrel-sable-gt.glb",
+      "url": "/assets/cars/kestrel-sable-gt.glb",
+      "bytes": 345196,
+      "triangles": 11856,
+      "vertices": 11143,
+      "sha256": "4c4ced5647e6e6eeac3278134d7e2e4246bd5768cdea083b902ec5b634e3c407",
+      "lodFile": "kestrel-sable-gt-lod.glb",
+      "lodPath": "public/assets/cars/kestrel-sable-gt-lod.glb",
+      "lodUrl": "/assets/cars/kestrel-sable-gt-lod.glb",
+      "lodBytes": 94364,
+      "lodTriangles": 2706,
+      "lodSha256": "9da33bcea1a55a57b34947abf00e35eefcdc61e9b88182677391d72b72dd93f4",
+      "lodRatio": 0.2282,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.96,
+          0.0,
+          -2.4
+        ],
+        "max": [
+          0.96,
+          1.318,
+          2.32
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.96149,
+          0.00093,
+          -2.4
+        ],
+        "max": [
+          0.96171,
+          1.31949,
+          2.32
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.82,
+          0.35,
+          1.39
+        ],
+        "Wheel_FR": [
+          0.82,
+          0.35,
+          1.39
+        ],
+        "Wheel_RL": [
+          -0.815,
+          0.35,
+          -1.39
+        ],
+        "Wheel_RR": [
+          0.815,
+          0.35,
+          -1.39
+        ]
+      },
+      "dimensions": {
+        "length": 4.72,
+        "width": 1.92,
+        "height": 1.32,
+        "wheelbase": 2.78,
+        "trackFront": 1.64,
+        "trackRear": 1.63,
+        "wheelRadius": 0.35,
+        "wheelWidth": 0.27,
+        "groundClearance": 0.11
+      },
+      "paint": "#1f4d46",
+      "accent": "#e9c46a",
+      "caliper": "#e9c46a",
+      "rim": "#2c2f36",
+      "design": {
+        "bodyStyle": "gt",
+        "trim": "mid",
+        "wheelDesign": "twin-five",
+        "spoiler": "ducktail_accent",
+        "vent": "side_gill",
+        "grille": "slats",
+        "headlight": "teardrop",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.93,
+        "rearOverhang": 1.01,
+        "rimRatio": 0.68
+      }
+    },
+    {
+      "id": "solis-tempest-gt",
+      "manufacturer": "Solis",
+      "model": "Tempest GT",
+      "country": "USA",
+      "vehicleClass": "B",
+      "bodyStyle": "muscle",
+      "file": "solis-tempest-gt.glb",
+      "path": "public/assets/cars/solis-tempest-gt.glb",
+      "url": "/assets/cars/solis-tempest-gt.glb",
+      "bytes": 362148,
+      "triangles": 12540,
+      "vertices": 11722,
+      "sha256": "54436dddf5d3d8abe039b9f9f46b9c132fca13a362456768cab5cf0b91a4cc6f",
+      "lodFile": "solis-tempest-gt-lod.glb",
+      "lodPath": "public/assets/cars/solis-tempest-gt-lod.glb",
+      "lodUrl": "/assets/cars/solis-tempest-gt-lod.glb",
+      "lodBytes": 100032,
+      "lodTriangles": 2921,
+      "lodSha256": "59a49d9357f80ad107e40c708766b23f68b460f93ae000a7a40aff9cea5aa28d",
+      "lodRatio": 0.2329,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.97,
+          0.0,
+          -2.53
+        ],
+        "max": [
+          0.97,
+          1.358,
+          2.35
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.97358,
+          0.00112,
+          -2.53
+        ],
+        "max": [
+          0.97501,
+          1.36062,
+          2.35
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.825,
+          0.35,
+          1.41
+        ],
+        "Wheel_FR": [
+          0.825,
+          0.35,
+          1.41
+        ],
+        "Wheel_RL": [
+          -0.83,
+          0.35,
+          -1.41
+        ],
+        "Wheel_RR": [
+          0.83,
+          0.35,
+          -1.41
+        ]
+      },
+      "dimensions": {
+        "length": 4.88,
+        "width": 1.94,
+        "height": 1.36,
+        "wheelbase": 2.82,
+        "trackFront": 1.65,
+        "trackRear": 1.66,
+        "wheelRadius": 0.35,
+        "wheelWidth": 0.28,
+        "groundClearance": 0.12
+      },
+      "paint": "#111111",
+      "accent": "#f4a261",
+      "caliper": "#f4a261",
+      "rim": "#15171b",
+      "design": {
+        "bodyStyle": "muscle",
+        "trim": "mid",
+        "wheelDesign": "twin-five",
+        "spoiler": "ducktail_accent",
+        "vent": "hood_scoop_big",
+        "grille": "wide_slats",
+        "headlight": "dual_round",
+        "taillight": "tri_bar",
+        "exhaust": "quad",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 0.94,
+        "rearOverhang": 1.12,
+        "rimRatio": 0.66
+      }
+    },
+    {
+      "id": "marinelli-tessa",
+      "manufacturer": "Marinelli",
+      "model": "Tessa",
+      "country": "Italy",
+      "vehicleClass": "A",
+      "bodyStyle": "supercar",
+      "file": "marinelli-tessa.glb",
+      "path": "public/assets/cars/marinelli-tessa.glb",
+      "url": "/assets/cars/marinelli-tessa.glb",
+      "bytes": 324820,
+      "triangles": 11472,
+      "vertices": 10364,
+      "sha256": "bf87b9b4819b0de63a9947403de842f3590a677f410fdba5c16b15ea7d68ac1f",
+      "lodFile": "marinelli-tessa-lod.glb",
+      "lodPath": "public/assets/cars/marinelli-tessa-lod.glb",
+      "lodUrl": "/assets/cars/marinelli-tessa-lod.glb",
+      "lodBytes": 91632,
+      "lodTriangles": 2583,
+      "lodSha256": "3a07693c9c7d80b4854a45abf817d16f810b15a966a14f856bdd23cfc077b2ee",
+      "lodRatio": 0.2252,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.975,
+          0.0,
+          -2.29
+        ],
+        "max": [
+          0.975,
+          1.197,
+          2.29
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.97687,
+          0.00361,
+          -2.29
+        ],
+        "max": [
+          0.97888,
+          1.197,
+          2.29
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.835,
+          0.35,
+          1.34
+        ],
+        "Wheel_FR": [
+          0.835,
+          0.35,
+          1.34
+        ],
+        "Wheel_RL": [
+          -0.825,
+          0.35,
+          -1.34
+        ],
+        "Wheel_RR": [
+          0.825,
+          0.35,
+          -1.34
+        ]
+      },
+      "dimensions": {
+        "length": 4.58,
+        "width": 1.94,
+        "height": 1.2,
+        "wheelbase": 2.68,
+        "trackFront": 1.67,
+        "trackRear": 1.65,
+        "wheelRadius": 0.35,
+        "wheelWidth": 0.28,
+        "groundClearance": 0.1
+      },
+      "paint": "#b3001b",
+      "accent": "#ffffff",
+      "caliper": "#ffd60a",
+      "rim": "#2a2d33",
+      "design": {
+        "bodyStyle": "supercar",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "lip",
+        "vent": "side_intake",
+        "grille": "splitter_mouth",
+        "headlight": "slash",
+        "taillight": "slash",
+        "exhaust": "quad_center",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.95,
+        "rearOverhang": 0.95,
+        "rimRatio": 0.71
+      }
+    },
+    {
+      "id": "kestrel-sable-rs",
+      "manufacturer": "Kestrel",
+      "model": "Sable RS",
+      "country": "United Kingdom",
+      "vehicleClass": "A",
+      "bodyStyle": "sports",
+      "file": "kestrel-sable-rs.glb",
+      "path": "public/assets/cars/kestrel-sable-rs.glb",
+      "url": "/assets/cars/kestrel-sable-rs.glb",
+      "bytes": 337976,
+      "triangles": 11756,
+      "vertices": 10851,
+      "sha256": "1d5f709150fcfbcd800543b0426d432ddd22cb081d3ef8c366d480d2cc8fcd51",
+      "lodFile": "kestrel-sable-rs-lod.glb",
+      "lodPath": "public/assets/cars/kestrel-sable-rs-lod.glb",
+      "lodUrl": "/assets/cars/kestrel-sable-rs-lod.glb",
+      "lodBytes": 93228,
+      "lodTriangles": 2645,
+      "lodSha256": "d7104fc44cf0d652270744e85703f6d3b0e928723ec2062ba9338647cd305a33",
+      "lodRatio": 0.225,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.97,
+          0.0,
+          -2.42
+        ],
+        "max": [
+          0.97,
+          1.278,
+          2.26
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.97456,
+          -0.00113,
+          -2.42
+        ],
+        "max": [
+          0.97199,
+          1.2794,
+          2.26
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.83,
+          0.35,
+          1.38
+        ],
+        "Wheel_FR": [
+          0.83,
+          0.35,
+          1.38
+        ],
+        "Wheel_RL": [
+          -0.82,
+          0.35,
+          -1.38
+        ],
+        "Wheel_RR": [
+          0.82,
+          0.35,
+          -1.38
+        ]
+      },
+      "dimensions": {
+        "length": 4.68,
+        "width": 1.94,
+        "height": 1.28,
+        "wheelbase": 2.76,
+        "trackFront": 1.66,
+        "trackRear": 1.64,
+        "wheelRadius": 0.35,
+        "wheelWidth": 0.28,
+        "groundClearance": 0.1
+      },
+      "paint": "#d4a017",
+      "accent": "#1a1a1a",
+      "caliper": "#c1121f",
+      "rim": "#1d1f24",
+      "design": {
+        "bodyStyle": "sports",
+        "trim": "mid",
+        "wheelDesign": "ten-spoke",
+        "spoiler": "wing",
+        "vent": "side_intake_small",
+        "grille": "oval",
+        "headlight": "swept",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.88,
+        "rearOverhang": 1.04,
+        "rimRatio": 0.68
+      }
+    },
+    {
+      "id": "blackwell-regent",
+      "manufacturer": "Blackwell",
+      "model": "Regent",
+      "country": "United Kingdom",
+      "vehicleClass": "A",
+      "bodyStyle": "gt",
+      "file": "blackwell-regent.glb",
+      "path": "public/assets/cars/blackwell-regent.glb",
+      "url": "/assets/cars/blackwell-regent.glb",
+      "bytes": 322436,
+      "triangles": 11604,
+      "vertices": 10251,
+      "sha256": "8bda6028839d73365b902900db68b785c657009b2ca34e898735cc9e0ea4aa44",
+      "lodFile": "blackwell-regent-lod.glb",
+      "lodPath": "public/assets/cars/blackwell-regent-lod.glb",
+      "lodUrl": "/assets/cars/blackwell-regent-lod.glb",
+      "lodBytes": 92380,
+      "lodTriangles": 2676,
+      "lodSha256": "2bacdbcd53c9c0397f4c237a8315258b0a0c8a21389cec050111399f044f2417",
+      "lodRatio": 0.2306,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "PaintAccent",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.98,
+          0.0,
+          -2.56
+        ],
+        "max": [
+          0.98,
+          1.338,
+          2.36
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.98267,
+          0.00128,
+          -2.56
+        ],
+        "max": [
+          0.98245,
+          1.33944,
+          2.36
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.835,
+          0.36,
+          1.43
+        ],
+        "Wheel_FR": [
+          0.835,
+          0.36,
+          1.43
+        ],
+        "Wheel_RL": [
+          -0.83,
+          0.36,
+          -1.43
+        ],
+        "Wheel_RR": [
+          0.83,
+          0.36,
+          -1.43
+        ]
+      },
+      "dimensions": {
+        "length": 4.92,
+        "width": 1.96,
+        "height": 1.34,
+        "wheelbase": 2.86,
+        "trackFront": 1.67,
+        "trackRear": 1.66,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.29,
+        "groundClearance": 0.11
+      },
+      "paint": "#2b2d42",
+      "accent": "#c0c0c0",
+      "caliper": "#e63946",
+      "rim": "#4a4e57",
+      "design": {
+        "bodyStyle": "gt",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "ducktail",
+        "vent": "side_gill",
+        "grille": "slats",
+        "headlight": "teardrop",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.93,
+        "rearOverhang": 1.13,
+        "rimRatio": 0.68
+      }
+    },
+    {
+      "id": "lumin-arc-apex",
+      "manufacturer": "Lumin",
+      "model": "Arc Apex",
+      "country": "USA",
+      "vehicleClass": "A",
+      "bodyStyle": "ev",
+      "file": "lumin-arc-apex.glb",
+      "path": "public/assets/cars/lumin-arc-apex.glb",
+      "url": "/assets/cars/lumin-arc-apex.glb",
+      "bytes": 363488,
+      "triangles": 12300,
+      "vertices": 11868,
+      "sha256": "e7f1383028e42ed2cfc5a2bbd76df8e7da09c4a0666eba01532e4474f3117b04",
+      "lodFile": "lumin-arc-apex-lod.glb",
+      "lodPath": "public/assets/cars/lumin-arc-apex-lod.glb",
+      "lodUrl": "/assets/cars/lumin-arc-apex-lod.glb",
+      "lodBytes": 98204,
+      "lodTriangles": 2695,
+      "lodSha256": "e64f175df497e53e8cb24936650b27dcdf067470b2c2f5053a5e69bd57569b8e",
+      "lodRatio": 0.2191,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.98,
+          0.0,
+          -2.525
+        ],
+        "max": [
+          0.98,
+          1.358,
+          2.335
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.98103,
+          0.00352,
+          -2.525
+        ],
+        "max": [
+          0.98103,
+          1.35934,
+          2.335
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.83,
+          0.36,
+          1.475
+        ],
+        "Wheel_FR": [
+          0.83,
+          0.36,
+          1.475
+        ],
+        "Wheel_RL": [
+          -0.83,
+          0.36,
+          -1.475
+        ],
+        "Wheel_RR": [
+          0.83,
+          0.36,
+          -1.475
+        ]
+      },
+      "dimensions": {
+        "length": 4.86,
+        "width": 1.96,
+        "height": 1.36,
+        "wheelbase": 2.95,
+        "trackFront": 1.66,
+        "trackRear": 1.66,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.29,
+        "groundClearance": 0.12
+      },
+      "paint": "#9fb3c8",
+      "accent": "#00b4d8",
+      "caliper": "#00b4d8",
+      "rim": "#202329",
+      "design": {
+        "bodyStyle": "ev",
+        "trim": "high",
+        "wheelDesign": "turbine",
+        "spoiler": "lip_accent",
+        "vent": "none",
+        "grille": "closed",
+        "headlight": "lightbar",
+        "taillight": "lightbar",
+        "exhaust": "none",
+        "doors": 4,
+        "stripes": true,
+        "frontOverhang": 0.86,
+        "rearOverhang": 1.05,
+        "rimRatio": 0.712
+      }
+    },
+    {
+      "id": "veyra-corsa",
+      "manufacturer": "Veyra",
+      "model": "Corsa V12",
+      "country": "Italy",
+      "vehicleClass": "S",
+      "bodyStyle": "supercar",
+      "file": "veyra-corsa.glb",
+      "path": "public/assets/cars/veyra-corsa.glb",
+      "url": "/assets/cars/veyra-corsa.glb",
+      "bytes": 320712,
+      "triangles": 11472,
+      "vertices": 10190,
+      "sha256": "1abbbe48821f38b7c60bc44e2b086dd475f68254412ac2d260154d23726bfadb",
+      "lodFile": "veyra-corsa-lod.glb",
+      "lodPath": "public/assets/cars/veyra-corsa-lod.glb",
+      "lodUrl": "/assets/cars/veyra-corsa-lod.glb",
+      "lodBytes": 90400,
+      "lodTriangles": 2586,
+      "lodSha256": "aba10dbf15a06614b1289e3064ac1fca086b406df6af00fbbcb2234ab58d54f9",
+      "lodRatio": 0.2254,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -1.0,
+          0.0,
+          -2.34
+        ],
+        "max": [
+          1.0,
+          1.177,
+          2.3
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -1.00155,
+          0.00352,
+          -2.34
+        ],
+        "max": [
+          1.00155,
+          1.177,
+          2.3
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.85,
+          0.36,
+          1.35
+        ],
+        "Wheel_FR": [
+          0.85,
+          0.36,
+          1.35
+        ],
+        "Wheel_RL": [
+          -0.84,
+          0.36,
+          -1.35
+        ],
+        "Wheel_RR": [
+          0.84,
+          0.36,
+          -1.35
+        ]
+      },
+      "dimensions": {
+        "length": 4.64,
+        "width": 2.0,
+        "height": 1.18,
+        "wheelbase": 2.7,
+        "trackFront": 1.7,
+        "trackRear": 1.68,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.29,
+        "groundClearance": 0.1
+      },
+      "paint": "#e84a27",
+      "accent": "#111111",
+      "caliper": "#f4d35e",
+      "rim": "#23262b",
+      "design": {
+        "bodyStyle": "supercar",
+        "trim": "base",
+        "wheelDesign": "five-spoke",
+        "spoiler": "lip",
+        "vent": "side_intake",
+        "grille": "splitter_mouth",
+        "headlight": "slash",
+        "taillight": "slash",
+        "exhaust": "quad_center",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.95,
+        "rearOverhang": 0.99,
+        "rimRatio": 0.71
+      }
+    },
+    {
+      "id": "marinelli-tessa-stradale",
+      "manufacturer": "Marinelli",
+      "model": "Tessa Stradale",
+      "country": "Italy",
+      "vehicleClass": "S",
+      "bodyStyle": "supercar",
+      "file": "marinelli-tessa-stradale.glb",
+      "path": "public/assets/cars/marinelli-tessa-stradale.glb",
+      "url": "/assets/cars/marinelli-tessa-stradale.glb",
+      "bytes": 343624,
+      "triangles": 11972,
+      "vertices": 11042,
+      "sha256": "ec61bba494bd07028da2b9f2875dbc2c9a284cc4e75292c349296aaefde7abb6",
+      "lodFile": "marinelli-tessa-stradale-lod.glb",
+      "lodPath": "public/assets/cars/marinelli-tessa-stradale-lod.glb",
+      "lodUrl": "/assets/cars/marinelli-tessa-stradale-lod.glb",
+      "lodBytes": 94148,
+      "lodTriangles": 2672,
+      "lodSha256": "4098ff243b9299d5450fde426c974c909f5a73f03fbaaf726a75ff36d8d1c8f5",
+      "lodRatio": 0.2232,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.995,
+          0.0,
+          -2.31
+        ],
+        "max": [
+          0.995,
+          1.177,
+          2.29
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.99724,
+          0.00317,
+          -2.31
+        ],
+        "max": [
+          0.99679,
+          1.177,
+          2.29
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.845,
+          0.36,
+          1.34
+        ],
+        "Wheel_FR": [
+          0.845,
+          0.36,
+          1.34
+        ],
+        "Wheel_RL": [
+          -0.835,
+          0.36,
+          -1.34
+        ],
+        "Wheel_RR": [
+          0.835,
+          0.36,
+          -1.34
+        ]
+      },
+      "dimensions": {
+        "length": 4.6,
+        "width": 1.98,
+        "height": 1.18,
+        "wheelbase": 2.68,
+        "trackFront": 1.69,
+        "trackRear": 1.67,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.3,
+        "groundClearance": 0.095
+      },
+      "paint": "#0b3d91",
+      "accent": "#f1c40f",
+      "caliper": "#e63946",
+      "rim": "#1d1f24",
+      "design": {
+        "bodyStyle": "supercar",
+        "trim": "high",
+        "wheelDesign": "twin-five",
+        "spoiler": "wing_low",
+        "vent": "side_intake",
+        "grille": "splitter_mouth",
+        "headlight": "slash",
+        "taillight": "slash",
+        "exhaust": "quad_center",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 0.95,
+        "rearOverhang": 0.97,
+        "rimRatio": 0.722
+      }
+    },
+    {
+      "id": "fennec-r19-gtp",
+      "manufacturer": "Fennec",
+      "model": "R19 GTP",
+      "country": "Germany",
+      "vehicleClass": "S",
+      "bodyStyle": "sports",
+      "file": "fennec-r19-gtp.glb",
+      "path": "public/assets/cars/fennec-r19-gtp.glb",
+      "url": "/assets/cars/fennec-r19-gtp.glb",
+      "bytes": 339952,
+      "triangles": 11956,
+      "vertices": 10885,
+      "sha256": "9fc6a20acba8d75576060aaea10d03eb5d4e40c87bb55136de414d9c7cdbd6e5",
+      "lodFile": "fennec-r19-gtp-lod.glb",
+      "lodPath": "public/assets/cars/fennec-r19-gtp-lod.glb",
+      "lodUrl": "/assets/cars/fennec-r19-gtp-lod.glb",
+      "lodBytes": 94776,
+      "lodTriangles": 2689,
+      "lodSha256": "3bde7be6689eecdb26ff058d96bad2405a9e13f231abcdecb5d16b9ff33f6e54",
+      "lodRatio": 0.2249,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.975,
+          0.0,
+          -2.3
+        ],
+        "max": [
+          0.975,
+          1.238,
+          2.18
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.97714,
+          0.00216,
+          -2.3
+        ],
+        "max": [
+          0.97728,
+          1.23946,
+          2.18
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.83,
+          0.35,
+          1.3
+        ],
+        "Wheel_FR": [
+          0.83,
+          0.35,
+          1.3
+        ],
+        "Wheel_RL": [
+          -0.82,
+          0.35,
+          -1.3
+        ],
+        "Wheel_RR": [
+          0.82,
+          0.35,
+          -1.3
+        ]
+      },
+      "dimensions": {
+        "length": 4.48,
+        "width": 1.92,
+        "height": 1.24,
+        "wheelbase": 2.6,
+        "trackFront": 1.66,
+        "trackRear": 1.64,
+        "wheelRadius": 0.35,
+        "wheelWidth": 0.29,
+        "groundClearance": 0.1
+      },
+      "paint": "#f5f1e8",
+      "accent": "#ff2d55",
+      "caliper": "#ff2d55",
+      "rim": "#2a2d33",
+      "design": {
+        "bodyStyle": "sports",
+        "trim": "high",
+        "wheelDesign": "twin-five",
+        "spoiler": "wing",
+        "vent": "side_intake_small",
+        "grille": "oval",
+        "headlight": "swept",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 0.88,
+        "rearOverhang": 1.0,
+        "rimRatio": 0.692
+      }
+    },
+    {
+      "id": "tarn-vind",
+      "manufacturer": "Tarn",
+      "model": "Vind",
+      "country": "Sweden",
+      "vehicleClass": "S",
+      "bodyStyle": "ev",
+      "file": "tarn-vind.glb",
+      "path": "public/assets/cars/tarn-vind.glb",
+      "url": "/assets/cars/tarn-vind.glb",
+      "bytes": 341416,
+      "triangles": 12356,
+      "vertices": 10992,
+      "sha256": "4fd765ed57e1c6358df7b8563f4ccfc998b56ac0ba430ca3921b569e5d898c24",
+      "lodFile": "tarn-vind-lod.glb",
+      "lodPath": "public/assets/cars/tarn-vind-lod.glb",
+      "lodUrl": "/assets/cars/tarn-vind-lod.glb",
+      "lodBytes": 92652,
+      "lodTriangles": 2774,
+      "lodSha256": "976093331773b69bedaf87082238e956c6224a751408ade9280f718a902be3db",
+      "lodRatio": 0.2245,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "PaintAccent",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -0.99,
+          0.0,
+          -2.47
+        ],
+        "max": [
+          0.99,
+          1.318,
+          2.31
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -0.99171,
+          0.00288,
+          -2.47
+        ],
+        "max": [
+          0.99339,
+          1.31938,
+          2.31
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.84,
+          0.36,
+          1.45
+        ],
+        "Wheel_FR": [
+          0.84,
+          0.36,
+          1.45
+        ],
+        "Wheel_RL": [
+          -0.84,
+          0.36,
+          -1.45
+        ],
+        "Wheel_RR": [
+          0.84,
+          0.36,
+          -1.45
+        ]
+      },
+      "dimensions": {
+        "length": 4.78,
+        "width": 1.98,
+        "height": 1.32,
+        "wheelbase": 2.9,
+        "trackFront": 1.68,
+        "trackRear": 1.68,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.3,
+        "groundClearance": 0.11
+      },
+      "paint": "#7a9e9f",
+      "accent": "#e0fbfc",
+      "caliper": "#ffb703",
+      "rim": "#23262b",
+      "design": {
+        "bodyStyle": "ev",
+        "trim": "base",
+        "wheelDesign": "aero",
+        "spoiler": "lip",
+        "vent": "none",
+        "grille": "closed",
+        "headlight": "lightbar",
+        "taillight": "lightbar",
+        "exhaust": "none",
+        "doors": 4,
+        "stripes": false,
+        "frontOverhang": 0.86,
+        "rearOverhang": 1.02,
+        "rimRatio": 0.7
+      }
+    },
+    {
+      "id": "blackwell-regent-speed",
+      "manufacturer": "Blackwell",
+      "model": "Regent Speed",
+      "country": "United Kingdom",
+      "vehicleClass": "S",
+      "bodyStyle": "gt",
+      "file": "blackwell-regent-speed.glb",
+      "path": "public/assets/cars/blackwell-regent-speed.glb",
+      "url": "/assets/cars/blackwell-regent-speed.glb",
+      "bytes": 335804,
+      "triangles": 11856,
+      "vertices": 10749,
+      "sha256": "e6c11f66924ed2acd4d1ee11d8b5470a0844375f4df8b3268d4e80e15e121334",
+      "lodFile": "blackwell-regent-speed-lod.glb",
+      "lodPath": "public/assets/cars/blackwell-regent-speed-lod.glb",
+      "lodUrl": "/assets/cars/blackwell-regent-speed-lod.glb",
+      "lodBytes": 93312,
+      "lodTriangles": 2685,
+      "lodSha256": "0a7443e4ee48da22a067163e627d9347062f426261d8f7eac814f7e82f496ea4",
+      "lodRatio": 0.2265,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -1.0,
+          0.0,
+          -2.58
+        ],
+        "max": [
+          1.0,
+          1.318,
+          2.36
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -1.00436,
+          0.00198,
+          -2.58
+        ],
+        "max": [
+          1.00248,
+          1.31949,
+          2.36
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.845,
+          0.36,
+          1.43
+        ],
+        "Wheel_FR": [
+          0.845,
+          0.36,
+          1.43
+        ],
+        "Wheel_RL": [
+          -0.84,
+          0.36,
+          -1.43
+        ],
+        "Wheel_RR": [
+          0.84,
+          0.36,
+          -1.43
+        ]
+      },
+      "dimensions": {
+        "length": 4.94,
+        "width": 1.98,
+        "height": 1.32,
+        "wheelbase": 2.86,
+        "trackFront": 1.69,
+        "trackRear": 1.68,
+        "wheelRadius": 0.36,
+        "wheelWidth": 0.31,
+        "groundClearance": 0.1
+      },
+      "paint": "#4a4e57",
+      "accent": "#f2c14e",
+      "caliper": "#f2c14e",
+      "rim": "#15171b",
+      "design": {
+        "bodyStyle": "gt",
+        "trim": "high",
+        "wheelDesign": "ten-spoke",
+        "spoiler": "ducktail_accent",
+        "vent": "side_gill",
+        "grille": "slats",
+        "headlight": "teardrop",
+        "taillight": "bar",
+        "exhaust": "dual",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 0.93,
+        "rearOverhang": 1.15,
+        "rimRatio": 0.692
+      }
+    },
+    {
+      "id": "aurelis-nerva",
+      "manufacturer": "Aurelis",
+      "model": "Nerva",
+      "country": "France",
+      "vehicleClass": "S+",
+      "bodyStyle": "hypercar",
+      "file": "aurelis-nerva.glb",
+      "path": "public/assets/cars/aurelis-nerva.glb",
+      "url": "/assets/cars/aurelis-nerva.glb",
+      "bytes": 371700,
+      "triangles": 12456,
+      "vertices": 12175,
+      "sha256": "c9c74af63a4c849b5d143e825ce423b97064c7123c63d40c0f744efaf050c911",
+      "lodFile": "aurelis-nerva-lod.glb",
+      "lodPath": "public/assets/cars/aurelis-nerva-lod.glb",
+      "lodUrl": "/assets/cars/aurelis-nerva-lod.glb",
+      "lodBytes": 97032,
+      "lodTriangles": 2705,
+      "lodSha256": "6dea80a815c088a4d346eabdadac9e5ccb5c70657ea986fc11f499da5a3b4bb4",
+      "lodRatio": 0.2172,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -1.02,
+          0.0,
+          -2.36
+        ],
+        "max": [
+          1.02,
+          1.119,
+          2.36
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -1.02199,
+          0.00324,
+          -2.36
+        ],
+        "max": [
+          1.02199,
+          1.119,
+          2.36
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.86,
+          0.37,
+          1.36
+        ],
+        "Wheel_FR": [
+          0.86,
+          0.37,
+          1.36
+        ],
+        "Wheel_RL": [
+          -0.85,
+          0.37,
+          -1.36
+        ],
+        "Wheel_RR": [
+          0.85,
+          0.37,
+          -1.36
+        ]
+      },
+      "dimensions": {
+        "length": 4.72,
+        "width": 2.04,
+        "height": 1.12,
+        "wheelbase": 2.72,
+        "trackFront": 1.72,
+        "trackRear": 1.7,
+        "wheelRadius": 0.37,
+        "wheelWidth": 0.31,
+        "groundClearance": 0.09
+      },
+      "paint": "#1b1f3b",
+      "accent": "#7b2ff7",
+      "caliper": "#7b2ff7",
+      "rim": "#1d1f24",
+      "design": {
+        "bodyStyle": "hypercar",
+        "trim": "base",
+        "wheelDesign": "turbine",
+        "spoiler": "wing_active",
+        "vent": "side_intake",
+        "grille": "splitter_mouth",
+        "headlight": "slash",
+        "taillight": "lightbar",
+        "exhaust": "quad_center",
+        "doors": 2,
+        "stripes": false,
+        "frontOverhang": 1.0,
+        "rearOverhang": 1.0,
+        "rimRatio": 0.72
+      }
+    },
+    {
+      "id": "tarn-storm",
+      "manufacturer": "Tarn",
+      "model": "Storm",
+      "country": "Sweden",
+      "vehicleClass": "S+",
+      "bodyStyle": "ev",
+      "file": "tarn-storm.glb",
+      "path": "public/assets/cars/tarn-storm.glb",
+      "url": "/assets/cars/tarn-storm.glb",
+      "bytes": 329352,
+      "triangles": 11628,
+      "vertices": 10533,
+      "sha256": "84a237ae4ef86b927ccbb8a9a9370ef549ae1a5d546e95de560fa719fec36108",
+      "lodFile": "tarn-storm-lod.glb",
+      "lodPath": "public/assets/cars/tarn-storm-lod.glb",
+      "lodUrl": "/assets/cars/tarn-storm-lod.glb",
+      "lodBytes": 93572,
+      "lodTriangles": 2613,
+      "lodSha256": "119369b5ca3ab96069c60ef82de34e7b508afc7e7bfcff40f63a4611cbb7652e",
+      "lodRatio": 0.2247,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -1.015,
+          0.0,
+          -2.51
+        ],
+        "max": [
+          1.015,
+          1.258,
+          2.33
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -1.01834,
+          0.00301,
+          -2.51
+        ],
+        "max": [
+          1.01795,
+          1.25933,
+          2.33
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.855,
+          0.37,
+          1.47
+        ],
+        "Wheel_FR": [
+          0.855,
+          0.37,
+          1.47
+        ],
+        "Wheel_RL": [
+          -0.855,
+          0.37,
+          -1.47
+        ],
+        "Wheel_RR": [
+          0.855,
+          0.37,
+          -1.47
+        ]
+      },
+      "dimensions": {
+        "length": 4.84,
+        "width": 2.02,
+        "height": 1.26,
+        "wheelbase": 2.94,
+        "trackFront": 1.71,
+        "trackRear": 1.71,
+        "wheelRadius": 0.37,
+        "wheelWidth": 0.32,
+        "groundClearance": 0.1
+      },
+      "paint": "#c0c5ce",
+      "accent": "#00f5d4",
+      "caliper": "#00f5d4",
+      "rim": "#202329",
+      "design": {
+        "bodyStyle": "ev",
+        "trim": "high",
+        "wheelDesign": "ten-spoke",
+        "spoiler": "lip_accent",
+        "vent": "none",
+        "grille": "closed",
+        "headlight": "lightbar",
+        "taillight": "lightbar",
+        "exhaust": "none",
+        "doors": 4,
+        "stripes": true,
+        "frontOverhang": 0.86,
+        "rearOverhang": 1.04,
+        "rimRatio": 0.712
+      }
+    },
+    {
+      "id": "veyra-merlino",
+      "manufacturer": "Veyra",
+      "model": "Merlino",
+      "country": "Italy",
+      "vehicleClass": "S+",
+      "bodyStyle": "hypercar",
+      "file": "veyra-merlino.glb",
+      "path": "public/assets/cars/veyra-merlino.glb",
+      "url": "/assets/cars/veyra-merlino.glb",
+      "bytes": 344872,
+      "triangles": 11996,
+      "vertices": 11086,
+      "sha256": "07e0ee56616b94058366a5ba44119ef31b0353af5b0aa7f89cac571474cd8d6b",
+      "lodFile": "veyra-merlino-lod.glb",
+      "lodPath": "public/assets/cars/veyra-merlino-lod.glb",
+      "lodUrl": "/assets/cars/veyra-merlino-lod.glb",
+      "lodBytes": 94800,
+      "lodTriangles": 2674,
+      "lodSha256": "733e184850d87aaf51fb1b89524444b258799b338e17e062c28387436b1e4625",
+      "lodRatio": 0.2229,
+      "objects": [
+        "Body",
+        "BrakeDiscs",
+        "Calipers",
+        "Glass",
+        "Headlights",
+        "Interior",
+        "Plate_Front",
+        "Plate_Rear",
+        "Taillights",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "materials": [
+        "Trim",
+        "Paint",
+        "Chrome",
+        "PaintAccent",
+        "BrakeDisc",
+        "Caliper",
+        "Glass",
+        "Headlight",
+        "Interior",
+        "Screen",
+        "Plate",
+        "Taillight",
+        "Tyre",
+        "Rim"
+      ],
+      "bounds": {
+        "min": [
+          -1.03,
+          0.0,
+          -2.39
+        ],
+        "max": [
+          1.03,
+          1.099,
+          2.37
+        ]
+      },
+      "lodBounds": {
+        "min": [
+          -1.03172,
+          0.00231,
+          -2.39
+        ],
+        "max": [
+          1.03172,
+          1.099,
+          2.37
+        ]
+      },
+      "wheelNodes": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "wheelOrigins": {
+        "Wheel_FL": [
+          -0.865,
+          0.37,
+          1.37
+        ],
+        "Wheel_FR": [
+          0.865,
+          0.37,
+          1.37
+        ],
+        "Wheel_RL": [
+          -0.855,
+          0.37,
+          -1.37
+        ],
+        "Wheel_RR": [
+          0.855,
+          0.37,
+          -1.37
+        ]
+      },
+      "dimensions": {
+        "length": 4.76,
+        "width": 2.06,
+        "height": 1.1,
+        "wheelbase": 2.74,
+        "trackFront": 1.73,
+        "trackRear": 1.71,
+        "wheelRadius": 0.37,
+        "wheelWidth": 0.32,
+        "groundClearance": 0.09
+      },
+      "paint": "#0d0d12",
+      "accent": "#d4af37",
+      "caliper": "#d4af37",
+      "rim": "#b08d57",
+      "design": {
+        "bodyStyle": "hypercar",
+        "trim": "high",
+        "wheelDesign": "twin-five",
+        "spoiler": "wing_active",
+        "vent": "side_intake",
+        "grille": "splitter_mouth",
+        "headlight": "slash",
+        "taillight": "lightbar",
+        "exhaust": "quad_center",
+        "doors": 2,
+        "stripes": true,
+        "frontOverhang": 1.0,
+        "rearOverhang": 1.02,
+        "rimRatio": 0.732
+      }
+    }
+  ]
+}
