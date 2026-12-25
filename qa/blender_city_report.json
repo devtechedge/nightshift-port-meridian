@@ -1,0 +1,1163 @@
+{
+  "generator": "blender/world/generate_city.py",
+  "blenderVersion": "5.3.1",
+  "blenderBuildHash": "6dba84d904e6",
+  "architecture": "ARM64",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "generatedAt": "2026-12-25T11:33:11+00:00",
+  "kitMaterials": [
+    "Bark",
+    "Concrete",
+    "ContainerBlue",
+    "ContainerOrange",
+    "ContainerRed",
+    "ContainerTeal",
+    "ContainerYellow",
+    "Facade",
+    "FacadeSecondary",
+    "Foliage",
+    "Glass",
+    "Lamp",
+    "LightCone",
+    "LightGlow",
+    "Marquee",
+    "Metal",
+    "Paint",
+    "PaintAccent",
+    "Roof",
+    "SignGlow",
+    "Steel",
+    "Trim",
+    "TurbineWhite",
+    "Windows",
+    "WindowsCool",
+    "WindowsDim"
+  ],
+  "missingKitMaterials": [],
+  "summary": {
+    "itemCount": 19,
+    "passed": 19,
+    "failed": 0,
+    "totalTriangles": 21960,
+    "minTriangles": 180,
+    "maxTriangles": 2796,
+    "totalBytes": 1208584,
+    "totalVertices": 40241
+  },
+  "items": [
+    {
+      "name": "tower-glass",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 34.0,
+        "depth": 30.0,
+        "height": 120.0
+      },
+      "measured": {
+        "width": 34.1,
+        "depth": 31.35,
+        "height": 120.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.1,
+        "depth": 1.35,
+        "height": 0.0
+      },
+      "triangles": 2690,
+      "vertices": 5364,
+      "bytes": 153276,
+      "sha256": "d92b8d60b5a0dffbb00cce39414f13251b17ece4d300819150e8d2daf07331e8",
+      "materials": [
+        "FacadeSecondary",
+        "WindowsDim",
+        "WindowsCool",
+        "Windows",
+        "Metal",
+        "Concrete",
+        "Glass",
+        "Facade",
+        "Lamp",
+        "Roof"
+      ],
+      "bounds": {
+        "min": [
+          -17.05,
+          0.0,
+          -15.05
+        ],
+        "max": [
+          17.05,
+          120.0,
+          16.3
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "tower-stepped",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 30.0,
+        "depth": 30.0,
+        "height": 96.0
+      },
+      "measured": {
+        "width": 31.0,
+        "depth": 31.5,
+        "height": 96.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 1.0,
+        "depth": 1.5,
+        "height": 0.0
+      },
+      "triangles": 1448,
+      "vertices": 2880,
+      "bytes": 85576,
+      "sha256": "389a4ab95766b9f8277693f25104c804467ca81b6b2d07bf1a8087f29faa0f7b",
+      "materials": [
+        "Facade",
+        "FacadeSecondary",
+        "Metal",
+        "Lamp",
+        "Roof",
+        "WindowsCool",
+        "Windows",
+        "WindowsDim",
+        "Glass"
+      ],
+      "bounds": {
+        "min": [
+          -15.5,
+          0.0,
+          -15.5
+        ],
+        "max": [
+          15.5,
+          96.0,
+          16.0
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "midrise-brick",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 26.0,
+        "depth": 22.0,
+        "height": 34.0
+      },
+      "measured": {
+        "width": 26.4,
+        "depth": 23.2,
+        "height": 34.12,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.4,
+        "depth": 1.2,
+        "height": 0.12
+      },
+      "triangles": 788,
+      "vertices": 1508,
+      "bytes": 47272,
+      "sha256": "c3f71b1580e08ba1afbeb7e9d334256741040829d1863ff86741f202715ad8c4",
+      "materials": [
+        "Facade",
+        "FacadeSecondary",
+        "WindowsCool",
+        "WindowsDim",
+        "Windows",
+        "Roof",
+        "Metal"
+      ],
+      "bounds": {
+        "min": [
+          -13.2,
+          0.0,
+          -11.2
+        ],
+        "max": [
+          13.2,
+          34.12,
+          12.0
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "hotel",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 30.0,
+        "depth": 24.0,
+        "height": 48.0
+      },
+      "measured": {
+        "width": 30.44,
+        "depth": 25.1586,
+        "height": 48.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.44,
+        "depth": 1.1586,
+        "height": 0.0
+      },
+      "triangles": 2796,
+      "vertices": 5536,
+      "bytes": 160984,
+      "sha256": "aaae31ddd994abc9a6343172ca1ed51bc27cd8bb71d3eb5276ee18bd9f92b532",
+      "materials": [
+        "Facade",
+        "Windows",
+        "WindowsDim",
+        "FacadeSecondary",
+        "WindowsCool",
+        "Marquee",
+        "LightGlow",
+        "Metal",
+        "Bark",
+        "Foliage",
+        "Concrete",
+        "Roof",
+        "Trim",
+        "SignGlow"
+      ],
+      "bounds": {
+        "min": [
+          -15.22,
+          0.0,
+          -12.05
+        ],
+        "max": [
+          15.22,
+          48.0,
+          13.10861
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "warehouse",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 42.0,
+        "depth": 26.0,
+        "height": 14.0
+      },
+      "measured": {
+        "width": 42.24,
+        "depth": 27.12,
+        "height": 14.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.24,
+        "depth": 1.12,
+        "height": 0.0
+      },
+      "triangles": 1872,
+      "vertices": 3730,
+      "bytes": 110712,
+      "sha256": "7b052660289460846b1c261f7cc6c14ecb6bd261811363cc3f66d47cfec178fb",
+      "materials": [
+        "Facade",
+        "Concrete",
+        "FacadeSecondary",
+        "Roof",
+        "WindowsCool",
+        "Metal",
+        "Windows",
+        "WindowsDim",
+        "Trim",
+        "Lamp",
+        "LightGlow",
+        "PaintAccent"
+      ],
+      "bounds": {
+        "min": [
+          -21.12,
+          0.0,
+          -13.12
+        ],
+        "max": [
+          21.12,
+          14.0,
+          14.0
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "crane",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 14.0,
+        "depth": 50.0,
+        "height": 36.0
+      },
+      "measured": {
+        "width": 14.8,
+        "depth": 50.0,
+        "height": 36.0188,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.8,
+        "depth": 0.0,
+        "height": 0.0188
+      },
+      "triangles": 1960,
+      "vertices": 3744,
+      "bytes": 109792,
+      "sha256": "501a38759ba6d9693d01c5bcc5366088bdeeed0a5438dac19d34fb4d7ef1c7d7",
+      "materials": [
+        "Concrete",
+        "Metal",
+        "Paint",
+        "Steel",
+        "WindowsCool",
+        "PaintAccent",
+        "ContainerBlue",
+        "ContainerTeal",
+        "Trim",
+        "Lamp",
+        "LightGlow"
+      ],
+      "bounds": {
+        "min": [
+          -7.4,
+          0.0,
+          -30.0
+        ],
+        "max": [
+          7.4,
+          36.01883,
+          20.0
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "container-stack",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 12.19,
+        "depth": 5.84,
+        "height": 8.7
+      },
+      "measured": {
+        "width": 12.29,
+        "depth": 5.98,
+        "height": 8.7,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.1,
+        "depth": 0.14,
+        "height": 0.0
+      },
+      "triangles": 2112,
+      "vertices": 4224,
+      "bytes": 115068,
+      "sha256": "ace818db528c639d911f409120652bb93b7d3b2634cb59095f0774cb81897967",
+      "materials": [
+        "ContainerRed",
+        "Trim",
+        "Metal",
+        "ContainerBlue",
+        "ContainerTeal",
+        "ContainerOrange",
+        "ContainerYellow"
+      ],
+      "bounds": {
+        "min": [
+          -6.145,
+          0.0,
+          -2.99
+        ],
+        "max": [
+          6.145,
+          8.7,
+          2.99
+        ]
+      },
+      "extensionsUsed": [],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "street-lamp",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 4.1,
+        "depth": 0.7,
+        "height": 9.0
+      },
+      "measured": {
+        "width": 3.24,
+        "depth": 1.9,
+        "height": 9.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": -0.86,
+        "depth": 1.2,
+        "height": 0.0
+      },
+      "triangles": 556,
+      "vertices": 664,
+      "bytes": 24664,
+      "sha256": "1c228245ad19a418be55d142197121978a06d93bf95cf15df464aac5a6568ac0",
+      "materials": [
+        "Concrete",
+        "Metal",
+        "Trim",
+        "Lamp",
+        "LightGlow",
+        "LightCone"
+      ],
+      "bounds": {
+        "min": [
+          -0.34,
+          0.0,
+          -0.95
+        ],
+        "max": [
+          2.9,
+          9.0,
+          0.95
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "palm",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 5.0,
+        "depth": 5.0,
+        "height": 9.0
+      },
+      "measured": {
+        "width": 5.3194,
+        "depth": 5.9211,
+        "height": 9.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.3194,
+        "depth": 0.9211,
+        "height": 0.0
+      },
+      "triangles": 468,
+      "vertices": 463,
+      "bytes": 15776,
+      "sha256": "eaea269d97221317e70db707f41297280f3689c314b2ba0b56d25d6662f76549",
+      "materials": [
+        "Bark",
+        "Foliage"
+      ],
+      "bounds": {
+        "min": [
+          -1.59253,
+          0.0,
+          -3.23287
+        ],
+        "max": [
+          3.72688,
+          9.0,
+          2.68825
+        ]
+      },
+      "extensionsUsed": [],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "pine",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 6.0,
+        "depth": 6.0,
+        "height": 14.0
+      },
+      "measured": {
+        "width": 5.9,
+        "depth": 5.7521,
+        "height": 14.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": -0.1,
+        "depth": -0.2479,
+        "height": 0.0
+      },
+      "triangles": 508,
+      "vertices": 468,
+      "bytes": 16112,
+      "sha256": "007cdcdba89df7f65b4c739afce2433088234e133b9d9b562f2b778d34e5dda9",
+      "materials": [
+        "Bark",
+        "Foliage"
+      ],
+      "bounds": {
+        "min": [
+          -2.95,
+          0.0,
+          -2.87604
+        ],
+        "max": [
+          2.95,
+          14.0,
+          2.87604
+        ]
+      },
+      "extensionsUsed": [],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "rock-outcrop",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 10.0,
+        "depth": 8.0,
+        "height": 6.0
+      },
+      "measured": {
+        "width": 9.7224,
+        "depth": 7.7854,
+        "height": 6.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": -0.2776,
+        "depth": -0.2146,
+        "height": 0.0
+      },
+      "triangles": 274,
+      "vertices": 536,
+      "bytes": 16340,
+      "sha256": "415658de5e0fb212f299a9db6767b430b4e29168d97aae51dfca7d13d2052b75",
+      "materials": [
+        "Concrete",
+        "Foliage"
+      ],
+      "bounds": {
+        "min": [
+          -5.0,
+          0.0,
+          -3.78544
+        ],
+        "max": [
+          4.7224,
+          6.0,
+          4.0
+        ]
+      },
+      "extensionsUsed": [],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "control-tower",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 12.0,
+        "depth": 12.0,
+        "height": 34.0
+      },
+      "measured": {
+        "width": 12.12,
+        "depth": 12.96,
+        "height": 34.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.12,
+        "depth": 0.96,
+        "height": 0.0
+      },
+      "triangles": 1034,
+      "vertices": 1422,
+      "bytes": 48352,
+      "sha256": "320a03051c3523d2dc001db0ce33e8ac2d73757bd3c855b6cad2512665d9b900",
+      "materials": [
+        "Concrete",
+        "FacadeSecondary",
+        "WindowsDim",
+        "WindowsCool",
+        "Windows",
+        "Glass",
+        "Metal",
+        "Roof",
+        "Lamp"
+      ],
+      "bounds": {
+        "min": [
+          -6.06,
+          0.0,
+          -6.06
+        ],
+        "max": [
+          6.06,
+          34.0,
+          6.9
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "radar-dish",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 8.2,
+        "depth": 8.4,
+        "height": 14.0
+      },
+      "measured": {
+        "width": 8.14,
+        "depth": 7.2128,
+        "height": 13.9612,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": -0.06,
+        "depth": -1.1872,
+        "height": -0.0388
+      },
+      "triangles": 822,
+      "vertices": 966,
+      "bytes": 31844,
+      "sha256": "7889b1ee9ef22cc5a18c9f466156e8eb2ab098d0a7d957780cbca8e2f3bab955",
+      "materials": [
+        "Concrete",
+        "Metal",
+        "FacadeSecondary",
+        "Lamp"
+      ],
+      "bounds": {
+        "min": [
+          -4.07,
+          0.0,
+          -4.42886
+        ],
+        "max": [
+          4.07,
+          13.96125,
+          2.78395
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "wind-turbine",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 48.0,
+        "depth": 12.0,
+        "height": 82.5
+      },
+      "measured": {
+        "width": 47.9556,
+        "depth": 8.6,
+        "height": 82.6,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": -0.0444,
+        "depth": -3.4,
+        "height": 0.1
+      },
+      "triangles": 602,
+      "vertices": 708,
+      "bytes": 25772,
+      "sha256": "f4d434c4b7370d44198f7e2c9718ba6943ec1f2e0f3bbd8ee5384f677d83b427",
+      "materials": [
+        "Concrete",
+        "TurbineWhite",
+        "Metal",
+        "FacadeSecondary",
+        "PaintAccent",
+        "Lamp"
+      ],
+      "bounds": {
+        "min": [
+          -23.97778,
+          0.0,
+          -4.3
+        ],
+        "max": [
+          23.97778,
+          82.6,
+          4.3
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "tunnel-portal",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 24.0,
+        "depth": 14.0,
+        "height": 10.0
+      },
+      "measured": {
+        "width": 24.0,
+        "depth": 14.09,
+        "height": 10.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.0,
+        "depth": 0.09,
+        "height": 0.0
+      },
+      "triangles": 1212,
+      "vertices": 2424,
+      "bytes": 72280,
+      "sha256": "36b031f47c99c837dae3bad5c140a98e622769d7e98dda05f4ec5b58e0620e5d",
+      "materials": [
+        "Concrete",
+        "FacadeSecondary",
+        "Trim",
+        "Roof",
+        "Lamp",
+        "LightGlow",
+        "PaintAccent",
+        "SignGlow"
+      ],
+      "bounds": {
+        "min": [
+          -12.0,
+          0.0,
+          -7.0
+        ],
+        "max": [
+          12.0,
+          10.0,
+          7.09
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "seawall",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 30.0,
+        "depth": 2.1,
+        "height": 3.0
+      },
+      "measured": {
+        "width": 30.0,
+        "depth": 2.1,
+        "height": 3.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.0,
+        "depth": 0.0,
+        "height": 0.0
+      },
+      "triangles": 396,
+      "vertices": 792,
+      "bytes": 25032,
+      "sha256": "617bfffa5dad3bfc899eb3486a061b5d7fdcfedec6382e13cf33a72724e73903",
+      "materials": [
+        "Concrete",
+        "FacadeSecondary",
+        "Metal",
+        "Trim",
+        "Lamp"
+      ],
+      "bounds": {
+        "min": [
+          -15.0,
+          0.0,
+          -1.05
+        ],
+        "max": [
+          15.0,
+          3.0,
+          1.05
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "sign-totem",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 2.4,
+        "depth": 0.7,
+        "height": 5.0
+      },
+      "measured": {
+        "width": 2.4,
+        "depth": 0.84,
+        "height": 5.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.0,
+        "depth": 0.14,
+        "height": 0.0
+      },
+      "triangles": 276,
+      "vertices": 552,
+      "bytes": 20008,
+      "sha256": "f51aa467e14471dc45af65d1306b9af93cfdea7dd3c16f4103b8e5eb46a58689",
+      "materials": [
+        "Concrete",
+        "Trim",
+        "FacadeSecondary",
+        "Lamp",
+        "SignGlow",
+        "LightGlow"
+      ],
+      "bounds": {
+        "min": [
+          -1.2,
+          0.0,
+          -0.42
+        ],
+        "max": [
+          1.2,
+          5.0,
+          0.42
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "overlook-sign",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 6.0,
+        "depth": 0.4,
+        "height": 3.0
+      },
+      "measured": {
+        "width": 6.14,
+        "depth": 0.36,
+        "height": 3.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.14,
+        "depth": -0.04,
+        "height": 0.0
+      },
+      "triangles": 180,
+      "vertices": 360,
+      "bytes": 14628,
+      "sha256": "1eaa6a6c1c16554de2bda65b69c9a40f1b20721ee5bba785a0c23848b5b3f29b",
+      "materials": [
+        "Concrete",
+        "FacadeSecondary",
+        "Metal",
+        "Lamp",
+        "WindowsCool",
+        "LightGlow"
+      ],
+      "bounds": {
+        "min": [
+          -3.07,
+          0.0,
+          -0.18
+        ],
+        "max": [
+          3.07,
+          3.0,
+          0.18
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    {
+      "name": "garage",
+      "status": "pass",
+      "errors": [],
+      "checks": {
+        "groundedAtY0": true,
+        "materialsFromKitPalette": true,
+        "singleNodeNamedAfterItem": true,
+        "noImageTextures": true,
+        "transformsApplied": true,
+        "originAtBaseCentre": true
+      },
+      "expected": {
+        "width": 32.0,
+        "depth": 20.4,
+        "height": 9.0
+      },
+      "measured": {
+        "width": 32.34,
+        "depth": 20.44,
+        "height": 9.0,
+        "minY": 0.0
+      },
+      "deltas": {
+        "width": 0.34,
+        "depth": 0.04,
+        "height": 0.0
+      },
+      "triangles": 1966,
+      "vertices": 3900,
+      "bytes": 115096,
+      "sha256": "5ae30ece35d8da23464dfe7337cf4bb8af8d33ebdf5eb5346314e2b6e0954f97",
+      "materials": [
+        "Facade",
+        "Concrete",
+        "FacadeSecondary",
+        "Roof",
+        "Metal",
+        "Trim",
+        "Lamp",
+        "PaintAccent",
+        "LightGlow",
+        "WindowsCool",
+        "Windows",
+        "WindowsDim"
+      ],
+      "bounds": {
+        "min": [
+          -16.24,
+          0.0,
+          -10.1
+        ],
+        "max": [
+          16.1,
+          9.0,
+          10.34
+        ]
+      },
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    }
+  ],
+  "seconds": 1.11
+}
