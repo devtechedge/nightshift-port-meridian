@@ -1,0 +1,68 @@
+[
+  {
+    "id": "nightshift",
+    "name": "The Nightshift",
+    "district": "meridian-core",
+    "colour": "#f4a261",
+    "secondary": "#e9ecef",
+    "motto": "We work when the city sleeps.",
+    "personality": "You. New in town, one borrowed hatchback and a shift that never ends.",
+    "speciality": "none",
+    "driverNames": ["Rae Volkov", "Kenji Oyama", "Mara Sol", "Theo Ibarra"]
+  },
+  {
+    "id": "gantry-union",
+    "name": "Gantry Union",
+    "district": "east-docks",
+    "colour": "#f28c28",
+    "secondary": "#1c1c1c",
+    "motto": "Heavy loads, heavier elbows.",
+    "personality": "Dockworkers who race between shifts. Blunt, physical and fiercely loyal to the yard.",
+    "speciality": "circuit",
+    "driverNames": ["Dov Hollis", "Marta Kessler", "Yusuf Batra", "Ines Corval", "Cole Mercer"]
+  },
+  {
+    "id": "saltline",
+    "name": "Saltline",
+    "district": "coastline",
+    "colour": "#2ec4b6",
+    "secondary": "#0b132b",
+    "motto": "Read the water, then commit.",
+    "personality": "Coast-road surfers and ex-karting engineers. Smooth, technical, fast through anything.",
+    "speciality": "sprint",
+    "driverNames": ["Lio Marchetti", "Saoirse Byrne", "Nils Aaberg", "Daya Rao", "Tomas Vidal"]
+  },
+  {
+    "id": "redwood-static",
+    "name": "Redwood Static",
+    "district": "ironwood-hills",
+    "colour": "#c1121f",
+    "secondary": "#fdf0d5",
+    "motto": "Turn the radio up and let the rear go.",
+    "personality": "Mountain pirates broadcasting from illegal relay towers. Drift-obsessed, unpredictable, brilliant in the dark.",
+    "speciality": "drift",
+    "driverNames": ["Wren Ashby", "Diego Salas", "Mila Petrescu", "Hollis Nunn", "Jun Park"]
+  },
+  {
+    "id": "crown-nine",
+    "name": "Crown Nine",
+    "district": "meridian-core",
+    "colour": "#d4af37",
+    "secondary": "#0b0c10",
+    "motto": "The city already belongs to us.",
+    "personality": "The financial district's elite private racing club. Cold, precise, and equipped with the best machinery money can buy.",
+    "speciality": "hypercar",
+    "driverNames": ["Adrien Voss", "Camille Ardent", "Soren Halvorsen", "Priya Nagar", "Lucian Carmichael"]
+  },
+  {
+    "id": "meridian-pd",
+    "name": "Meridian Police Department",
+    "district": "meridian-core",
+    "colour": "#3a86ff",
+    "secondary": "#e63946",
+    "motto": "Port Meridian Traffic Enforcement.",
+    "personality": "Patrol interceptors, pursuit units and roadblock teams responding to heat.",
+    "speciality": "pursuit",
+    "driverNames": ["Unit 12", "Unit 27", "Unit 41", "Unit 63", "Unit 88"]
+  }
+]
