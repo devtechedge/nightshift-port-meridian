@@ -1,0 +1,315 @@
+{
+  "chapters": [
+    {
+      "id": "prologue",
+      "order": 0,
+      "title": "Prologue: Arrival",
+      "subtitle": "One borrowed hatchback. No reputation.",
+      "description": "You arrive in Port Meridian with a borrowed Ardoise Rive. Learn the controls, the checkpoints and the shape of the city before the crews take you seriously.",
+      "repRequired": 0,
+      "requires": []
+    },
+    {
+      "id": "first-shift",
+      "order": 1,
+      "title": "Chapter 1: First Shift",
+      "subtitle": "Earn cash, meet the crews, unlock the garage.",
+      "description": "The Gantry Union runs the docks and isn't impressed yet. Take a shift, learn the streets, and prove you belong on the grid.",
+      "repRequired": 0,
+      "requires": ["prologue"]
+    },
+    {
+      "id": "industrial-nights",
+      "order": 2,
+      "title": "Chapter 2: Industrial Nights",
+      "subtitle": "East Docks after dark.",
+      "description": "Container yards, wet concrete and the Gantry Union's full crew. Heat comes to the docks, and the Gantry wants its circuit back.",
+      "repRequired": 120,
+      "requires": ["first-shift"]
+    },
+    {
+      "id": "coastline-run",
+      "order": 3,
+      "title": "Chapter 3: The Coastline Run",
+      "subtitle": "Salt air, speed and the Redwood Static.",
+      "description": "The coast road from the Breakwater to the Ridge Crown. Saltline owns the smooth lines; Redwood Static owns the mountain after midnight.",
+      "repRequired": 380,
+      "requires": ["industrial-nights"]
+    },
+    {
+      "id": "meridian-crown",
+      "order": 4,
+      "title": "Chapter 4: Meridian Crown",
+      "subtitle": "The city's best machinery and the Crown Nine.",
+      "description": "Cross-district sprints, Sunport straights, heavy police response and the Crown Nine's private championship. Win it and the Nerva is yours.",
+      "repRequired": 760,
+      "requires": ["coastline-run"]
+    },
+    {
+      "id": "after-hours",
+      "order": 5,
+      "title": "After Hours",
+      "subtitle": "The city doesn't sleep.",
+      "description": "Post-championship elite events across every district and every discipline. Repeatable, high reward, no excuses.",
+      "repRequired": 1500,
+      "requires": ["meridian-crown"]
+    }
+  ],
+  "events": [
+    {
+      "id": "pro-01", "chapter": "prologue", "order": 1, "title": "First Light", "mode": "sprint", "trackId": "glassline-sprint",
+      "crewId": "nightshift", "opponents": 1, "aiSkill": 0.8, "entryCost": 0, "rewards": { "cash": 2500, "rep": 25 },
+      "prerequisites": { "events": [] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "dusk", "weather": "clear", "traffic": 0 },
+      "description": "A straight run down Glassline Boulevard at dusk. One opponent, a clean route and a lesson in checkpoints."
+    },
+    {
+      "id": "pro-02", "chapter": "prologue", "order": 2, "title": "Learning the Loop", "mode": "circuit", "trackId": "meridian-grand-loop", "laps": 1,
+      "crewId": "nightshift", "opponents": 2, "aiSkill": 0.82, "entryCost": 0, "rewards": { "cash": 3500, "rep": 35 },
+      "prerequisites": { "events": ["pro-01"] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "description": "One lap of the Grand Loop with two local regulars. Brake early for the Exchange underpass and keep it clean."
+    },
+    {
+      "id": "ch1-01", "chapter": "first-shift", "order": 1, "title": "Clock In", "mode": "circuit", "trackId": "meridian-grand-loop", "laps": 2,
+      "crewId": "gantry-union", "opponents": 2, "aiSkill": 0.86, "entryCost": 0, "rewards": { "cash": 6000, "rep": 60 },
+      "prerequisites": { "events": ["pro-02"] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "description": "Two laps of the downtown loop against the Gantry Union's night shift. First real payday."
+    },
+    {
+      "id": "ch1-02", "chapter": "first-shift", "order": 2, "title": "Cargo Lane", "mode": "sprint", "trackId": "port-authority-run",
+      "crewId": "gantry-union", "opponents": 2, "aiSkill": 0.87, "entryCost": 0, "rewards": { "cash": 7000, "rep": 70 },
+      "prerequisites": { "events": ["pro-02"] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "pre-dawn", "weather": "clear", "traffic": 0 },
+      "description": "A point-to-point run through the freight lanes before the morning shift. The chicanes are tighter than they look."
+    },
+    {
+      "id": "ch1-03", "chapter": "first-shift", "order": 3, "title": "Wet Paint", "mode": "drift", "trackId": "meridian-nightline",
+      "crewId": "gantry-union", "opponents": 0, "aiSkill": 0.85, "entryCost": 0, "rewards": { "cash": 6500, "rep": 65 },
+      "prerequisites": { "events": ["pro-02"] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "night", "weather": "wet-night", "traffic": 0 },
+      "driftTarget": 2000,
+      "medals": { "gold": 2000, "silver": 1200, "bronze": 600 },
+      "description": "The Nightline is wet and freshly painted. Hold a slide, chain your angles and bank the drift score. Finish the route to clear the trial; gold needs 2,000 points."
+    },
+    {
+      "id": "ch1-04", "chapter": "first-shift", "order": 4, "title": "Launch Control", "mode": "drag", "trackId": "runway-drag-strip",
+      "crewId": "gantry-union", "opponents": 1, "aiSkill": 0.86, "entryCost": 0, "rewards": { "cash": 7000, "rep": 70 },
+      "prerequisites": { "events": ["pro-02"] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "dragDistance": 400,
+      "description": "Staged start, 400 metres, one opponent. Hit the green window and shift at the redline."
+    },
+    {
+      "id": "ch1-05", "chapter": "first-shift", "order": 5, "title": "Night Shift", "mode": "time-attack", "trackId": "meridian-grand-loop", "laps": 1,
+      "crewId": "gantry-union", "opponents": 0, "aiSkill": 0.85, "entryCost": 0, "rewards": { "cash": 6500, "rep": 65 },
+      "prerequisites": { "events": ["pro-02"] }, "recommendedClass": "D",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "medals": { "gold": 52, "silver": 60, "bronze": 72 },
+      "description": "One flying lap against the clock. Bronze, silver and gold medals pay bonus reputation."
+    },
+    {
+      "id": "ch1-final", "chapter": "first-shift", "order": 6, "title": "Shift Change", "mode": "sprint", "trackId": "glassline-sprint",
+      "crewId": "gantry-union", "opponents": 3, "aiSkill": 0.9, "entryCost": 500, "rewards": { "cash": 14000, "rep": 140, "car": "ardoise-rive-cup" },
+      "prerequisites": { "events": ["ch1-01", "ch1-02", "ch1-03", "ch1-04", "ch1-05"] }, "recommendedClass": "C",
+      "conditions": { "timeOfDay": "dusk", "weather": "clear", "traffic": 0 },
+      "description": "The First Shift finale. Beat three Gantry drivers down Glassline and the Rive Cup is yours."
+    },
+    {
+      "id": "ch2-01", "chapter": "industrial-nights", "order": 1, "title": "Docks 9 Open", "mode": "circuit", "trackId": "docks-9-circuit", "laps": 2,
+      "crewId": "gantry-union", "opponents": 3, "aiSkill": 0.9, "entryCost": 1000, "rewards": { "cash": 12000, "rep": 100 },
+      "prerequisites": { "events": ["ch1-final"] }, "recommendedClass": "C",
+      "conditions": { "timeOfDay": "night", "weather": "light-rain", "traffic": 0 },
+      "description": "The Gantry Union's home circuit, wet and wide. Learn where the concrete ends and the asphalt begins."
+    },
+    {
+      "id": "ch2-02", "chapter": "industrial-nights", "order": 2, "title": "Container Shuffle", "mode": "sprint", "trackId": "port-authority-run",
+      "crewId": "gantry-union", "opponents": 3, "aiSkill": 0.91, "entryCost": 1000, "rewards": { "cash": 13000, "rep": 110 },
+      "prerequisites": { "events": ["ch1-final"] }, "recommendedClass": "C",
+      "conditions": { "timeOfDay": "pre-dawn", "weather": "clear", "traffic": 2 },
+      "description": "Three rivals and live freight traffic through the port lanes. Patience through the chicanes, commitment on the bridge."
+    },
+    {
+      "id": "ch2-03", "chapter": "industrial-nights", "order": 3, "title": "Slip Angle", "mode": "drift", "trackId": "docks-9-circuit",
+      "crewId": "gantry-union", "opponents": 0, "aiSkill": 0.9, "entryCost": 1000, "rewards": { "cash": 12000, "rep": 100 },
+      "prerequisites": { "events": ["ch2-01"] }, "recommendedClass": "C",
+      "conditions": { "timeOfDay": "night", "weather": "light-rain", "traffic": 0 },
+      "driftTarget": 2500,
+      "medals": { "gold": 2500, "silver": 1500, "bronze": 800 },
+      "description": "A wet Docks 9 drift trial. String the container-yard corners together and avoid the walls. Gold needs 2,500 points."
+    },
+    {
+      "id": "ch2-04", "chapter": "industrial-nights", "order": 4, "title": "Redline Row", "mode": "drag", "trackId": "runway-drag-strip",
+      "crewId": "gantry-union", "opponents": 2, "aiSkill": 0.91, "entryCost": 1000, "rewards": { "cash": 14000, "rep": 110 },
+      "prerequisites": { "events": ["ch2-01"] }, "recommendedClass": "C",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "dragDistance": 600,
+      "description": "Six hundred metres and two opponents. The launch window is narrow."
+    },
+    {
+      "id": "ch2-05", "chapter": "industrial-nights", "order": 5, "title": "Heat Check", "mode": "pursuit", "trackId": "meridian-nightline",
+      "crewId": "meridian-pd", "opponents": 2, "aiSkill": 0.9, "entryCost": 1000, "rewards": { "cash": 15000, "rep": 120 },
+      "prerequisites": { "events": ["ch2-02"] }, "recommendedClass": "C",
+      "conditions": { "timeOfDay": "night", "weather": "wet-night", "traffic": 0 },
+      "pursuitSeconds": 35,
+      "description": "A patrol unit picks you up on the Nightline. Keep the car on the road and survive the pursuit until the heat breaks."
+    },
+    {
+      "id": "ch2-final", "chapter": "industrial-nights", "order": 6, "title": "Gantry Takeover", "mode": "circuit", "trackId": "docks-9-circuit", "laps": 3,
+      "crewId": "gantry-union", "opponents": 4, "aiSkill": 0.93, "entryCost": 2500, "rewards": { "cash": 24000, "rep": 220, "car": "kestrel-sable-rs" },
+      "prerequisites": { "events": ["ch2-01", "ch2-02", "ch2-03", "ch2-04", "ch2-05"] }, "recommendedClass": "B",
+      "conditions": { "timeOfDay": "night", "weather": "light-rain", "traffic": 0 },
+      "description": "Three laps of Docks 9 against the full Gantry Union crew. Win it and the Sable RS is yours."
+    },
+    {
+      "id": "ch3-01", "chapter": "coastline-run", "order": 1, "title": "Sea Wall", "mode": "sprint", "trackId": "seawall-run",
+      "crewId": "saltline", "opponents": 3, "aiSkill": 0.92, "entryCost": 2000, "rewards": { "cash": 20000, "rep": 150 },
+      "prerequisites": { "events": ["ch2-final"] }, "recommendedClass": "B",
+      "conditions": { "timeOfDay": "golden-hour", "weather": "clear", "traffic": 2 },
+      "description": "Golden hour on the Seawall. Saltline's engineers will punish every early apex, so breathe with the road."
+    },
+    {
+      "id": "ch3-02", "chapter": "coastline-run", "order": 2, "title": "Breakwater", "mode": "circuit", "trackId": "breakwater-circuit", "laps": 2,
+      "crewId": "saltline", "opponents": 3, "aiSkill": 0.93, "entryCost": 2000, "rewards": { "cash": 22000, "rep": 160 },
+      "prerequisites": { "events": ["ch3-01"] }, "recommendedClass": "B",
+      "conditions": { "timeOfDay": "dusk", "weather": "light-rain", "traffic": 0 },
+      "description": "The Breakwater circuit in a drizzle: a tight inner section and a very fast return. Wet lines matter."
+    },
+    {
+      "id": "ch3-03", "chapter": "coastline-run", "order": 3, "title": "Hairpin Therapy", "mode": "drift", "trackId": "ironwood-switchback",
+      "crewId": "redwood-static", "opponents": 0, "aiSkill": 0.92, "entryCost": 2000, "rewards": { "cash": 20000, "rep": 150 },
+      "prerequisites": { "events": ["ch3-01"] }, "recommendedClass": "B",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "driftTarget": 2500,
+      "medals": { "gold": 2500, "silver": 1500, "bronze": 800 },
+      "description": "The Redwood Static's favourite classroom: nine hairpins, no runoff and a cliff behind the guardrail. Chain the slides. Gold needs 2,500 points."
+    },
+    {
+      "id": "ch3-04", "chapter": "coastline-run", "order": 4, "title": "Climb", "mode": "time-attack", "trackId": "ironwood-switchback", "laps": 1,
+      "crewId": "redwood-static", "opponents": 0, "aiSkill": 0.92, "entryCost": 2000, "rewards": { "cash": 21000, "rep": 150 },
+      "prerequisites": { "events": ["ch3-02"] }, "recommendedClass": "A",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "medals": { "gold": 68, "silver": 78, "bronze": 92 },
+      "description": "One clean climb up Ironwood. The clock does not care about your excuses."
+    },
+    {
+      "id": "ch3-05", "chapter": "coastline-run", "order": 5, "title": "Ridge Runner", "mode": "circuit", "trackId": "ridge-crown-circuit", "laps": 2,
+      "crewId": "redwood-static", "opponents": 4, "aiSkill": 0.94, "entryCost": 2500, "rewards": { "cash": 24000, "rep": 170 },
+      "prerequisites": { "events": ["ch3-02"] }, "recommendedClass": "A",
+      "conditions": { "timeOfDay": "pre-dawn", "weather": "light-rain", "traffic": 0 },
+      "description": "Mountain circuit at pre-dawn with damp asphalt. Four Redwood Static drivers in their element."
+    },
+    {
+      "id": "ch3-final", "chapter": "coastline-run", "order": 6, "title": "Coastline Crown", "mode": "sprint", "trackId": "cross-district-express",
+      "crewId": "saltline", "opponents": 4, "aiSkill": 0.95, "entryCost": 4000, "rewards": { "cash": 38000, "rep": 320, "car": "fennec-r19-gtp" },
+      "prerequisites": { "events": ["ch3-01", "ch3-02", "ch3-03", "ch3-04", "ch3-05"] }, "recommendedClass": "S",
+      "conditions": { "timeOfDay": "dusk", "weather": "light-rain", "traffic": 2 },
+      "description": "The long run from Meridian Core through East Docks to the Coastline. Win it and the R19 GTP is yours."
+    },
+    {
+      "id": "ch4-01", "chapter": "meridian-crown", "order": 1, "title": "Crown Approach", "mode": "sprint", "trackId": "cross-district-express",
+      "crewId": "crown-nine", "opponents": 4, "aiSkill": 0.95, "entryCost": 4000, "rewards": { "cash": 32000, "rep": 220 },
+      "prerequisites": { "events": ["ch3-final"] }, "recommendedClass": "S",
+      "conditions": { "timeOfDay": "dusk", "weather": "light-rain", "traffic": 2 },
+      "description": "Crown Nine scouts are waiting on the Cross-District Express. They have more money than patience."
+    },
+    {
+      "id": "ch4-02", "chapter": "meridian-crown", "order": 2, "title": "Tunnel Vision", "mode": "circuit", "trackId": "meridian-nightline", "laps": 2,
+      "crewId": "crown-nine", "opponents": 4, "aiSkill": 0.96, "entryCost": 4000, "rewards": { "cash": 34000, "rep": 230 },
+      "prerequisites": { "events": ["ch4-01"] }, "recommendedClass": "S",
+      "conditions": { "timeOfDay": "night", "weather": "wet-night", "traffic": 0 },
+      "description": "The Nightline in heavy weather against four Crown Nine hypercars. Wet paint, tight tunnels, zero margin."
+    },
+    {
+      "id": "ch4-03", "chapter": "meridian-crown", "order": 3, "title": "Sunport Sprint", "mode": "sprint", "trackId": "runway-interceptor",
+      "crewId": "crown-nine", "opponents": 4, "aiSkill": 0.96, "entryCost": 4000, "rewards": { "cash": 34000, "rep": 230 },
+      "prerequisites": { "events": ["ch4-01"] }, "recommendedClass": "S",
+      "conditions": { "timeOfDay": "dusk", "weather": "clear", "traffic": 0 },
+      "description": "Flat out around Sunport's perimeter roads. Use every metre of runway."
+    },
+    {
+      "id": "ch4-04", "chapter": "meridian-crown", "order": 4, "title": "Last Launch", "mode": "drag", "trackId": "runway-drag-strip",
+      "crewId": "crown-nine", "opponents": 3, "aiSkill": 0.96, "entryCost": 4000, "rewards": { "cash": 32000, "rep": 220 },
+      "prerequisites": { "events": ["ch4-01"] }, "recommendedClass": "S",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "dragDistance": 800,
+      "description": "Eight hundred metres against three Crown Nine cars. Perfect launch, perfect shifts."
+    },
+    {
+      "id": "ch4-05", "chapter": "meridian-crown", "order": 5, "title": "Heatwave", "mode": "pursuit", "trackId": "meridian-grand-loop",
+      "crewId": "meridian-pd", "opponents": 3, "aiSkill": 0.95, "entryCost": 4000, "rewards": { "cash": 36000, "rep": 240 },
+      "prerequisites": { "events": ["ch4-02"] }, "recommendedClass": "S",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "pursuitSeconds": 45,
+      "description": "Three units and a city-wide alert. Keep the Grand Loop under you for 45 seconds and the pursuit will disengage."
+    },
+    {
+      "id": "ch4-final", "chapter": "meridian-crown", "order": 6, "title": "Meridian Crown", "mode": "circuit", "trackId": "meridian-grand-loop", "laps": 3,
+      "crewId": "crown-nine", "opponents": 5, "aiSkill": 0.975, "entryCost": 10000, "rewards": { "cash": 75000, "rep": 600, "car": "aurelis-nerva" },
+      "prerequisites": { "events": ["ch4-01", "ch4-02", "ch4-03", "ch4-04", "ch4-05"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "description": "The Meridian Crown: three laps of the Grand Loop against five Crown Nine drivers. Win, and the Aurelis Nerva is yours."
+    },
+    {
+      "id": "ah-01", "chapter": "after-hours", "order": 1, "title": "After Hours: Core Circuit", "mode": "circuit", "trackId": "meridian-grand-loop", "laps": 3,
+      "crewId": "crown-nine", "opponents": 4, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 30000, "rep": 180 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "description": "Elite repeatable circuit on the Grand Loop. No story, just pace."
+    },
+    {
+      "id": "ah-02", "chapter": "after-hours", "order": 2, "title": "After Hours: Breakwater", "mode": "circuit", "trackId": "breakwater-circuit", "laps": 3,
+      "crewId": "saltline", "opponents": 4, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 32000, "rep": 190 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "dusk", "weather": "light-rain", "traffic": 0 },
+      "description": "Elite repeatable circuit around the Breakwater in the rain."
+    },
+    {
+      "id": "ah-03", "chapter": "after-hours", "order": 3, "title": "After Hours: Ridge Crown", "mode": "circuit", "trackId": "ridge-crown-circuit", "laps": 3,
+      "crewId": "redwood-static", "opponents": 4, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 34000, "rep": 200 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "pre-dawn", "weather": "light-rain", "traffic": 0 },
+      "description": "Elite repeatable circuit on the Ridge Crown loop."
+    },
+    {
+      "id": "ah-04", "chapter": "after-hours", "order": 4, "title": "After Hours: Sunport", "mode": "circuit", "trackId": "sunport-ring", "laps": 3,
+      "crewId": "crown-nine", "opponents": 4, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 34000, "rep": 200 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "golden-hour", "weather": "clear", "traffic": 0 },
+      "description": "Elite repeatable circuit around the Sunport perimeter."
+    },
+    {
+      "id": "ah-05", "chapter": "after-hours", "order": 5, "title": "After Hours: Docks", "mode": "sprint", "trackId": "port-authority-run",
+      "crewId": "gantry-union", "opponents": 4, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 30000, "rep": 180 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "pre-dawn", "weather": "clear", "traffic": 3 },
+      "description": "Elite repeatable sprint through the East Docks with live freight traffic."
+    },
+    {
+      "id": "ah-06", "chapter": "after-hours", "order": 6, "title": "After Hours: Glassline", "mode": "time-attack", "trackId": "glassline-sprint", "laps": 1,
+      "crewId": "nightshift", "opponents": 0, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 26000, "rep": 160 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "dusk", "weather": "clear", "traffic": 0 },
+      "medals": { "gold": 55, "silver": 64, "bronze": 78 },
+      "description": "Elite repeatable time attack down Glassline Boulevard."
+    },
+    {
+      "id": "ah-07", "chapter": "after-hours", "order": 7, "title": "After Hours: Drift Session", "mode": "drift", "trackId": "ironwood-switchback",
+      "crewId": "redwood-static", "opponents": 0, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 28000, "rep": 170 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "night", "weather": "clear", "traffic": 0 },
+      "driftTarget": 3000,
+      "medals": { "gold": 3000, "silver": 1800, "bronze": 1000 },
+      "description": "Elite repeatable drift session on the Ironwood switchbacks. Gold needs 3,000 points."
+    },
+    {
+      "id": "ah-08", "chapter": "after-hours", "order": 8, "title": "After Hours: Heatwave", "mode": "pursuit", "trackId": "cross-district-express",
+      "crewId": "meridian-pd", "opponents": 3, "aiSkill": 0.97, "entryCost": 5000, "rewards": { "cash": 36000, "rep": 220 },
+      "prerequisites": { "events": ["ch4-final"] }, "recommendedClass": "S+",
+      "conditions": { "timeOfDay": "night", "weather": "light-rain", "traffic": 0 },
+      "pursuitSeconds": 55,
+      "description": "Elite repeatable pursuit along the Cross-District Express. Fifty-five seconds of pressure."
+    }
+  ]
+}
