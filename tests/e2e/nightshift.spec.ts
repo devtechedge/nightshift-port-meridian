@@ -16,6 +16,7 @@ declare global {
       startFreeRoam: (trackId: string, opts?: Record<string, unknown>) => Promise<boolean>;
       advanceRace: (seconds: number) => number;
       go: (screen: string) => void;
+      commit?: string;
     };
   }
 }
@@ -60,6 +61,8 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await expect(page.locator(".brand__sub")).toHaveText("Port Meridian");
     await expect(page.getByTestId("btn-new-career")).toBeVisible();
     await expect(page.getByTestId("menu-car-card")).toContainText("Rive");
+    await expect(page.getByTestId("btn-theme-toggle")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe("dark");
 
     const info = await page.evaluate(() => {
       const api = window.__NIGHTSHIFT__;
@@ -111,6 +114,43 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await page.getByTestId("btn-continue").click();
     await page.waitForSelector('[data-testid="screen-career"]');
     await expect(page.getByTestId("event-card-pro-02")).toBeDisabled();
+    expect(errors).toEqual([]);
+  });
+
+  test("theme toggle switches the whole interface to light, appears on every screen and persists", async ({ page }) => {
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    await expect(page.getByTestId("btn-theme-toggle")).toHaveAttribute("aria-label", "Switch to light mode");
+    await page.getByTestId("btn-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.getByTestId("btn-theme-toggle")).toHaveAttribute("aria-label", "Switch to dark mode");
+    const light = await page.evaluate(() => ({
+      stored: localStorage.getItem("nightshift.theme.v1"),
+      meta: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
+      ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim().toLowerCase(),
+      text: getComputedStyle(document.documentElement).getPropertyValue("--text").trim().toLowerCase(),
+    }));
+    expect(light.stored).toBe("light");
+    expect(light.meta).toBe("#dfe5ec");
+    expect(light.ink).toBe("#dfe5ec");
+    expect(light.text).toBe("#0b1524");
+
+    // The toggle is present in the top-right cluster of every non-race screen.
+    for (const screen of ["career", "map", "garage", "collection", "settings", "credits"]) {
+      await page.evaluate((s: string) => window.__NIGHTSHIFT__.go(s), screen);
+      await page.waitForSelector(`[data-testid="screen-${screen}"]`, { timeout: WAIT(30_000) });
+      await expect(page.getByTestId("btn-theme-toggle"), `${screen} has the theme toggle`).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe("light");
+    }
+
+    // Pre-paint boot script restores the stored theme on a fresh load.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-testid="screen-menu"]', { timeout: 90_000 });
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe("light");
+    expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute("content"))).toBe("#dfe5ec");
+    await page.getByTestId("btn-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("nightshift.theme.v1"))).toBe("dark");
     expect(errors).toEqual([]);
   });
 
@@ -426,13 +466,24 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
         await createCareerViaUi(page);
       } else if (step !== "menu") {
         await page.evaluate((s: string) => window.__NIGHTSHIFT__.go(s), step);
-        await page.waitForTimeout(250);
+        await page.waitForSelector(`[data-testid="screen-${step}"]`, { timeout: WAIT(30_000) });
       }
       const m = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
       widths[step] = m.scroll - m.inner;
       expect(m.scroll, `${step} should not overflow horizontally`).toBeLessThanOrEqual(m.inner + 1);
     }
     expect(Object.keys(widths).length).toBe(7);
+
+    // Flip to the light theme and re-check the phone layout on the busiest screens.
+    await page.getByTestId("btn-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    for (const step of ["career", "garage", "map", "collection", "settings", "credits", "menu"] as const) {
+      await page.evaluate((s: string) => window.__NIGHTSHIFT__.go(s), step);
+      await page.waitForSelector(`[data-testid="screen-${step}"]`, { timeout: WAIT(30_000) });
+      const m = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth, theme: document.documentElement.getAttribute("data-theme") }));
+      expect(m.theme).toBe("light");
+      expect(m.scroll, `${step} (light) should not overflow horizontally`).toBeLessThanOrEqual(m.inner + 1);
+    }
     expect(errors).toEqual([]);
   });
 });
