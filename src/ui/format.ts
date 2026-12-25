@@ -113,3 +113,14 @@ export function ordinal(n: number): string {
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
+
+/** Read a CSS custom property from the document (falls back in non-DOM contexts). */
+export function cssVar(name: string, fallback: string): string {
+  try {
+    if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") return fallback;
+    const value = window.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+  } catch {
+    return fallback;
+  }
+}

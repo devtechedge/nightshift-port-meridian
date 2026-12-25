@@ -37,7 +37,8 @@ import { buildTrack, formatTrackLength, sampleAt, type TrackModel } from "../rac
 import { keyLabel } from "../game/input";
 import { BUILD_COMMIT_SHORT } from "../build";
 import { trackOutline } from "./tracksvg";
-import { cap, carName, cash, crewColour, esc, modeGlyph, modeLabel, num, pct, timeStr, timeOfDayLabel, weatherLabel } from "./format";
+import { themeActionLabel, themeToggleInner, type ThemeName } from "./theme";
+import { cap, carName, cash, crewColour, cssVar, esc, modeGlyph, modeLabel, num, pct, timeStr, timeOfDayLabel, weatherLabel } from "./format";
 
 export interface ToastMsg {
   id: number;
@@ -51,6 +52,7 @@ export type ModalState =
   | null;
 
 export interface UIState {
+  theme: ThemeName;
   modal: ModalState;
   selectedChapterId: string;
   selectedEventId: string | null;
@@ -72,9 +74,10 @@ export interface UIState {
 // Shared pieces
 // ---------------------------------------------------------------------------
 
-export function topbar(snap: GameSnapshot): string {
+export function topbar(snap: GameSnapshot, ui: UIState): string {
   const save = snap.save;
   const cur = CARS_BY_ID[save.currentCarId];
+  const theme = ui.theme ?? "dark";
   return `<header class="topbar">
     <div class="brand">
       <div class="brand__mark" aria-hidden="true">N</div>
@@ -88,6 +91,7 @@ export function topbar(snap: GameSnapshot): string {
       <div class="chip chip--amber" data-testid="chip-rep"><span class="chip__label">Rep</span><span class="chip__value">${num(save.rep)}</span></div>
       <div class="chip" data-testid="chip-car"><span class="chip__label">Car</span><span class="chip__value">${esc(carName(cur))}</span></div>
       <button class="chip interactive" data-action="unlock-audio" data-testid="btn-audio" title="Toggle audio">${snap.audioUnlocked ? "Sound On" : "Enable Sound"}</button>
+      <button class="theme-toggle interactive" data-action="toggle-theme" data-testid="btn-theme-toggle" aria-label="${esc(themeActionLabel(theme))}" title="${esc(themeActionLabel(theme))}">${themeToggleInner()}</button>
     </div>
   </header>`;
 }
@@ -103,7 +107,11 @@ function viewTabs(): string {
   return `<div class="view-tabs">${views.map(([id, label]) => `<button class="view-tab" data-action="showroom-view" data-view="${id}" data-testid="view-${id}">${label}</button>`).join("")}</div>`;
 }
 
-function trackShape(track: TrackModel, width = 84, height = 52, stroke = "#ffb347"): string {
+function trackStroke(): string {
+  return cssVar("--track-stroke", "#ffb347");
+}
+
+function trackShape(track: TrackModel, width = 84, height = 52, stroke = trackStroke()): string {
   return trackOutline(track, { width, height, padding: 6, stroke, strokeWidth: 3 }).svg;
 }
 
@@ -121,7 +129,7 @@ function statusBadge(status: string, medal?: string | null): string {
 // Menu
 // ---------------------------------------------------------------------------
 
-export function menuScreen(snap: GameSnapshot, _ui: UIState): string {
+export function menuScreen(snap: GameSnapshot, ui: UIState): string {
   const save = snap.save;
   const car = CARS_BY_ID[save.currentCarId];
   const ratings = computeRatings(car);
@@ -129,7 +137,7 @@ export function menuScreen(snap: GameSnapshot, _ui: UIState): string {
   const completed = save.completedEvents.length;
   return `<div class="screen" data-testid="screen-menu">
     <div class="scrim scrim--left"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <main class="menu-layout">
       <section class="menu-left">
         <div class="menu-eyebrow"><span class="menu-eyebrow__line"></span><span class="kicker">Port Meridian · Street Racing · After Dark</span></div>
@@ -195,7 +203,7 @@ export function careerScreen(snap: GameSnapshot, ui: UIState): string {
   const crewIds = ["gantry-union", "saltline", "redwood-static", "crown-nine"];
   return `<div class="screen" data-testid="screen-career">
     <div class="scrim scrim--panel"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -316,7 +324,7 @@ export function mapScreen(snap: GameSnapshot, ui: UIState): string {
       const events = EVENTS.filter((e) => e.trackId === tcfg.id).sort((a, b) => CHAPTERS_BY_ID[a.chapter].order - CHAPTERS_BY_ID[b.chapter].order || a.order - b.order);
       const district = DISTRICTS_BY_ID[tcfg.district];
       return `<div class="track-card" data-testid="track-card-${tcfg.id}">
-        <div class="track-card__shape">${trackShape(tm, 84, 52, district ? `#${district.accent.toString(16).padStart(6, "0")}` : "#ffb347")}</div>
+        <div class="track-card__shape">${trackShape(tm, 84, 52)}</div>
         <div style="min-width:0">
           <div class="track-card__name">${esc(tcfg.name)}</div>
           <div class="track-card__meta">${esc(district?.name ?? tcfg.district)} · ${formatTrackLength(tm.length)} · ${tcfg.layout === "circuit" ? `${tcfg.laps} laps` : "Sprint"} · ${timeOfDayLabel(tcfg.timeOfDay)} · ${weatherLabel(tcfg.weather)} · Class ${esc(tcfg.recommendedClass)}</div>
@@ -390,7 +398,7 @@ export function mapScreen(snap: GameSnapshot, ui: UIState): string {
 
   return `<div class="screen" data-testid="screen-map">
     <div class="scrim scrim--panel"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -407,9 +415,9 @@ export function mapScreen(snap: GameSnapshot, ui: UIState): string {
         <div class="map-layout">
           <div class="panel map-svg-wrap">
             ${mapSvg}
-            <div class="map-legend"><span><span class="legend-dot" style="background:#ffb347"></span>Discovered district</span><span><span class="legend-dot" style="background:#2a3442"></span>Undiscovered</span><span>${save.completedEvents.length} / ${EVENTS.length} events cleared</span></div>
+            <div class="map-legend"><span><span class="legend-dot" style="background:var(--amber)"></span>Discovered district</span><span><span class="legend-dot" style="background:var(--muted)"></span>Undiscovered</span><span>${save.completedEvents.length} / ${EVENTS.length} events cleared</span></div>
             <div class="stack" style="margin-top:10px">
-              ${DISTRICTS.map((d) => `<div class="stat-line" style="border:0;padding:3px 0"><span class="stat-line__label"><b style="color:${save.discoveredDistricts.includes(d.id) ? "#ffb347" : "#8d98a8"}">${esc(d.name)}</b> · ${esc(d.tagline)}</span></span></div>`).join("")}
+              ${DISTRICTS.map((d) => `<div class="stat-line" style="border:0;padding:3px 0"><span class="stat-line__label"><b style="color:${save.discoveredDistricts.includes(d.id) ? "var(--amber)" : "var(--muted)"}">${esc(d.name)}</b> · ${esc(d.tagline)}</span></span></div>`).join("")}
             </div>
           </div>
           <div data-testid="track-list">
@@ -476,8 +484,8 @@ export function garageScreen(snap: GameSnapshot, ui: UIState): string {
       .join("")}</div>`;
 
   return `<div class="screen" data-testid="screen-garage">
-    <div class="scrim scrim--panel" style="opacity:0.86"></div>
-    ${topbar(snap)}
+    <div class="scrim scrim--garage"></div>
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -571,7 +579,7 @@ export function collectionScreen(snap: GameSnapshot, ui: UIState): string {
   });
   return `<div class="screen" data-testid="screen-collection">
     <div class="scrim scrim--panel"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -654,7 +662,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
 
   return `<div class="screen" data-testid="screen-briefing">
     <div class="scrim scrim--panel"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -675,7 +683,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
               <p class="briefing-desc">${esc(ev.description)}</p>
               <div class="row" style="margin-bottom:14px">${statusBadge(status, rec?.medal)} ${classBadge(ev.recommendedClass)} <span class="badge">${modeGlyph(ev.mode)} ${modeLabel(ev.mode)}</span></div>
               <div class="row" style="align-items:flex-start;gap:22px;flex-wrap:wrap">
-                <div style="width:min(300px,100%)">${trackOutline(tm, { width: 300, height: 170, padding: 12, stroke: "#ffb347", strokeWidth: 4 }).svg}</div>
+                <div style="width:min(300px,100%)">${trackOutline(tm, { width: 300, height: 170, padding: 12, stroke: trackStroke(), strokeWidth: 4 }).svg}</div>
                 <div style="flex:1;min-width:220px">
                   <div class="briefing-facts">
                     <div class="stat-line"><span class="stat-line__label">Route</span><span class="stat-line__value">${esc(trackCfg.name)}</span></div>
@@ -698,6 +706,16 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="stat-line"><span class="stat-line__label">${esc(carName(curCar))}</span><span class="stat-line__value">Class ${curCar.vehicleClass} · ${Math.round(effCar.powerHp)} hp · ${effCar.drivetrain}</span></div>
               ${recommendationHtml(ev, curCar.vehicleClass)}
               <button class="btn btn--sm" data-action="go" data-screen="garage" data-testid="btn-briefing-garage">Change car in Garage</button>
+              <hr class="rule" />
+              <div class="panel__head"><span class="panel__title">Controls reminder</span><span class="hint-line">Rebind in Settings</span></div>
+              <div class="grid-3">
+                <div class="stat-line"><span class="stat-line__label">Throttle / brake</span><span class="stat-line__value">${esc(keyLabel(save.settings.controls.throttle))} / ${esc(keyLabel(save.settings.controls.brake))}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Steer</span><span class="stat-line__value">${esc(keyLabel(save.settings.controls.steerLeft))} / ${esc(keyLabel(save.settings.controls.steerRight))}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Handbrake</span><span class="stat-line__value">${esc(keyLabel(save.settings.controls.handbrake))}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Nitro</span><span class="stat-line__value">${esc(keyLabel(save.settings.controls.nitro))}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Camera</span><span class="stat-line__value">${esc(keyLabel(save.settings.controls.camera))}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Reset / pause</span><span class="stat-line__value">${esc(keyLabel(save.settings.controls.reset))} / ${esc(keyLabel(save.settings.controls.pause))}</span></div>
+              </div>
             </div>
           </section>
           <aside class="stack">
@@ -716,7 +734,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
             </div>
             <div class="panel panel--pad">
               <div class="kicker kicker--muted">Crew dossier</div>
-              <div class="display" style="font-size:30px;color:${crew?.colour ?? "#ffb347"}">${esc(crew?.name ?? "")}</div>
+              <div class="display" style="font-size:30px;color:var(--text);border-left:3px solid ${crew?.colour ?? "#ffb347"};padding-left:10px">${esc(crew?.name ?? "")}</div>
               <div class="dim" style="font-size:13px;margin:4px 0 8px">${esc(crew?.motto ?? "")}</div>
               <p class="muted" style="font-size:13px;margin:0">${esc(crew?.personality ?? "")}</p>
             </div>
@@ -793,7 +811,7 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
 // Results
 // ---------------------------------------------------------------------------
 
-export function resultsScreen(snap: GameSnapshot, _ui: UIState): string {
+export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
   const res = snap.result;
   const settle = snap.settle;
   const ev = snap.currentEventId ? EVENTS_BY_ID[snap.currentEventId] : null;
@@ -809,7 +827,7 @@ export function resultsScreen(snap: GameSnapshot, _ui: UIState): string {
   const medals = res.medal ? `<span class="badge badge--${res.medal}">${cap(res.medal)} medal</span>` : "";
   return `<div class="screen" data-testid="screen-results">
     <div class="scrim scrim--panel"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -828,10 +846,10 @@ export function resultsScreen(snap: GameSnapshot, _ui: UIState): string {
               <div class="results-verdict" data-testid="result-verdict">${esc(verdict)}</div>
               <div class="row">${medals}<span class="badge">${esc(res.reason)}</span></div>
               <div class="results-payout">
-                <div class="payout"><span class="payout__label">Position</span><span class="payout__value" data-testid="result-position">P${res.position}<span style="font-size:20px;color:#8d98a8">/${res.totalRacers}</span></span></div>
+                <div class="payout"><span class="payout__label">Position</span><span class="payout__value" data-testid="result-position">P${res.position}<span style="font-size:20px;color:var(--muted)">/${res.totalRacers}</span></span></div>
                 <div class="payout"><span class="payout__label">Total time</span><span class="payout__value" data-testid="result-time" style="font-size:30px">${timeStr(res.totalTime)}</span></div>
                 <div class="payout"><span class="payout__label">Best lap</span><span class="payout__value" style="font-size:30px">${res.bestLap === null ? "--" : timeStr(res.bestLap)}</span></div>
-                <div class="payout"><span class="payout__label">Top speed</span><span class="payout__value" style="font-size:30px">${res.topSpeedKmh} <small style="font-size:16px;color:#8d98a8">km/h</small></span></div>
+                <div class="payout"><span class="payout__label">Top speed</span><span class="payout__value" style="font-size:30px">${res.topSpeedKmh} <small style="font-size:16px;color:var(--muted)">km/h</small></span></div>
               </div>
               <hr class="rule" />
               <div class="grid-3">
@@ -848,7 +866,7 @@ export function resultsScreen(snap: GameSnapshot, _ui: UIState): string {
                       <div class="payout"><span class="payout__label">Cash earned</span><span class="payout__value" data-testid="result-cash">+${cash(settle.cash)}</span></div>
                       <div class="payout"><span class="payout__label">Reputation</span><span class="payout__value payout__value--teal" data-testid="result-rep">+${num(settle.rep)}</span></div>
                       ${settle.cleanBonus > 0 ? `<div class="payout"><span class="payout__label">Clean bonus</span><span class="payout__value" style="font-size:26px">${cash(settle.cleanBonus)}</span></div>` : ""}
-                      ${settle.unlockedCar ? `<div class="payout"><span class="payout__label">Vehicle unlocked</span><span class="payout__value" style="font-size:26px;color:#35f0d0" data-testid="result-unlocked-car">${esc(carName(CARS_BY_ID[settle.unlockedCar]))}</span></div>` : ""}
+                      ${settle.unlockedCar ? `<div class="payout"><span class="payout__label">Vehicle unlocked</span><span class="payout__value" style="font-size:26px;color:var(--teal)" data-testid="result-unlocked-car">${esc(carName(CARS_BY_ID[settle.unlockedCar]))}</span></div>` : ""}
                     </div>`
                   : ""
               }
@@ -927,7 +945,7 @@ export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
 
   return `<div class="screen" data-testid="screen-settings">
     <div class="scrim scrim--panel" style="opacity:0.94"></div>
-    ${topbar(snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
@@ -939,7 +957,7 @@ export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
         </div>
       </div>
       <div class="page__body">
-        ${ui.rebindConflict ? `<div class="panel panel--pad" style="border-color:#ff4d3d;margin-bottom:12px"><span class="red">Key conflict:</span> ${esc(ui.rebindConflict)}</div>` : ""}
+        ${ui.rebindConflict ? `<div class="panel panel--pad" style="border-color:var(--red);margin-bottom:12px"><span class="red">Key conflict:</span> ${esc(ui.rebindConflict)}</div>` : ""}
         <div class="settings-layout">
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Graphics &amp; Display</span></div>
@@ -1000,10 +1018,10 @@ export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
 // Credits
 // ---------------------------------------------------------------------------
 
-export function creditsScreen(_snap: GameSnapshot, _ui: UIState): string {
+export function creditsScreen(snap: GameSnapshot, ui: UIState): string {
   return `<div class="screen" data-testid="screen-credits">
     <div class="scrim scrim--panel" style="opacity:0.94"></div>
-    ${topbar(_snap)}
+    ${topbar(snap, ui)}
     <div class="page">
       <div class="page__head">
         <div>
