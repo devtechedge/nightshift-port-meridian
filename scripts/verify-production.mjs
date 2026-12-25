@@ -5,8 +5,10 @@
 // Usage: node scripts/verify-production.mjs [productionUrl]
 import { chromium } from "playwright";
 import fs from "node:fs";
+import crypto from "node:crypto";
 
 const BASE = (process.argv[2] || process.env.PRODUCTION_URL || "https://nightshift-port-meridian.vercel.app").replace(/\/$/, "") + "/";
+const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const checks = [];
 const record = (name, ok, detail) => {
   checks.push({ name, ok: !!ok, detail });
@@ -25,6 +27,14 @@ record("GET / returns 200", index.status === 200, `status ${index.status}, ${ind
 const html = index.buf.toString("utf8");
 record("index.html has the game title", html.includes("NIGHTSHIFT: PORT MERIDIAN"), html.match(/<title>(.*?)<\/title>/)?.[1]);
 record("index.html references hashed /static bundle", /\/static\/index-[\w-]+\.js/.test(html), html.match(/\/static\/index-[\w-]+\.js/)?.[0]);
+record("theme boot script loads before the module bundle", html.indexOf("/theme-boot.js") > 0 && html.indexOf("/theme-boot.js") < html.indexOf("/static/index-"), `boot at ${html.indexOf("/theme-boot.js")}, bundle at ${html.indexOf("/static/index-")}`);
+record("canonical and og:url point at the production alias", html.includes('<link rel="canonical" href="https://nightshift-port-meridian.vercel.app/" />') && html.includes('property="og:url" content="https://nightshift-port-meridian.vercel.app/"'));
+const themeBoot = await http("/theme-boot.js");
+record("theme-boot.js served as same-origin script", themeBoot.status === 200 && themeBoot.buf.toString("utf8").includes("nightshift.theme.v1"), `${themeBoot.buf?.length ?? 0} bytes, ${themeBoot.headers["content-type"]}`);
+const sitemap = await http("/sitemap.xml");
+record("sitemap.xml served", sitemap.status === 200 && sitemap.buf.toString("utf8").includes("https://nightshift-port-meridian.vercel.app/"), `${sitemap.buf?.length ?? 0} bytes`);
+const robots = await http("/robots.txt");
+record("robots.txt points at the sitemap", robots.status === 200 && robots.buf.toString("utf8").includes("Sitemap: https://nightshift-port-meridian.vercel.app/sitemap.xml"));
 const csp = index.headers["content-security-policy"] || "";
 record("CSP header present", csp.includes("default-src 'self'") && csp.includes("script-src 'self'"), csp.slice(0, 120));
 record("CSP forbids frame embedding", csp.includes("frame-ancestors 'none'"));
@@ -66,6 +76,23 @@ const fav = await http("/favicon.svg");
 record("favicon.svg served", fav.status === 200 && fav.buf.toString("utf8").includes("<svg"), `${fav.buf?.length ?? 0} bytes`);
 const sp = await http("/social-preview.png");
 record("social preview served", sp.status === 200 && (sp.headers["content-type"] || "").includes("image/png"), `${sp.buf?.length ?? 0} bytes`);
+if (sp.status === 200 && sp.buf) {
+  const liveHash = sha256(sp.buf);
+  let same = true;
+  const details = [];
+  for (const localPath of ["docs/screenshots/social-preview.png", "public/social-preview.png"]) {
+    if (!fs.existsSync(localPath)) {
+      same = false;
+      details.push(`${localPath}: missing`);
+      continue;
+    }
+    const localBuf = fs.readFileSync(localPath);
+    const localHash = sha256(localBuf);
+    if (localHash !== liveHash || localBuf.length !== sp.buf.length) same = false;
+    details.push(`${localPath}: ${localBuf.length} bytes ${localHash.slice(0, 12)}`);
+  }
+  record("live social preview is byte-identical to both committed copies", same, `live ${sp.buf.length} bytes ${liveHash.slice(0, 12)}; ${details.join("; ")}`);
+}
 const missing = await http("/assets/cars/does-not-exist.glb");
 record("missing GLB returns 404", missing.status === 404, `status ${missing.status}`);
 
@@ -117,6 +144,20 @@ const bootInfo = await page.evaluate(() => {
   };
 });
 record("deployed build commit is identified", !!bootInfo.commit && bootInfo.commit !== "local", bootInfo.commit);
+
+// Theme toggle on the live build
+const themeBefore = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+await page.getByTestId("btn-theme-toggle").click();
+await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "light", undefined, { timeout: 15000 });
+const themeAfter = await page.evaluate(() => ({
+  attr: document.documentElement.getAttribute("data-theme"),
+  stored: localStorage.getItem("nightshift.theme.v1"),
+  meta: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
+  ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim().toLowerCase(),
+}));
+record("theme toggle works on production (dark -> light, persisted, tokens switched)", themeBefore === "dark" && themeAfter.attr === "light" && themeAfter.stored === "light" && themeAfter.meta === "#dfe5ec" && themeAfter.ink === "#dfe5ec", themeAfter);
+await page.getByTestId("btn-theme-toggle").click();
+await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark", undefined, { timeout: 15000 });
 record("boot screen is the menu", bootInfo.screen === "menu");
 record("all 19 city GLBs loaded", bootInfo.cityLoaded === 19 && bootInfo.cityFailed === 0, `${bootInfo.cityLoaded} loaded, ${bootInfo.cityFailed} failed`);
 record("current car GLB loaded and shown in showroom", bootInfo.carsLoaded >= 1 && bootInfo.carsFailed === 0 && bootInfo.fromGlb === true, `carsLoaded ${bootInfo.carsLoaded}`);
