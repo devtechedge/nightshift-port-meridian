@@ -47,7 +47,10 @@ export function defaultSettings(): SettingsState {
     cameraShake: 0.6,
     motionBlur: false,
     trafficEnabled: true,
-    difficulty: "street",
+    // Casual is the default because circuit and sprint events only clear on a win: the
+    // reference autopilot driver completes the whole 34-event season on Casual, and stalls
+    // in chapter 1 on Street with the starter car. Street and Elite stay as harder modes.
+    difficulty: "casual",
     customAiSkill: 0.9,
     audio: { master: 0.85, music: 0.4, engine: 0.8, tyres: 0.7, effects: 0.85, muted: false },
     graphics: { quality: "high", showFps: false, showHud: true, particles: true, reflections: true },
