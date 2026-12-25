@@ -1,0 +1,194 @@
+// Keyboard + gamepad input. Keyboard bindings come from SettingsState so the
+// settings screen can rebind them. Gamepad mapping is a pure function for
+// testability.
+
+import type { ControlInput } from "../vehicle/physics";
+import type { SettingsState } from "../data/types";
+
+export interface GamepadLike {
+  axes: ArrayLike<number>;
+  buttons: ArrayLike<{ value: number; pressed: boolean }>;
+  id?: string;
+}
+
+export const KEY_LABELS: Record<string, string> = {
+  KeyW: "W",
+  KeyA: "A",
+  KeyS: "S",
+  KeyD: "D",
+  KeyE: "E",
+  KeyQ: "Q",
+  KeyR: "R",
+  KeyC: "C",
+  KeyF: "F",
+  Space: "Space",
+  ShiftLeft: "Left Shift",
+  ShiftRight: "Right Shift",
+  ArrowUp: "Up Arrow",
+  ArrowDown: "Down Arrow",
+  ArrowLeft: "Left Arrow",
+  ArrowRight: "Right Arrow",
+  Escape: "Escape",
+  Enter: "Enter",
+};
+
+export function keyLabel(code: string): string {
+  return KEY_LABELS[code] ?? code.replace(/^Key/, "").replace(/^Digit/, "");
+}
+
+const DEADZONE = 0.14;
+
+function applyDeadzone(v: number, deadzone = DEADZONE): number {
+  if (Math.abs(v) < deadzone) return 0;
+  const sign = Math.sign(v);
+  return sign * Math.min(1, (Math.abs(v) - deadzone) / (1 - deadzone));
+}
+
+/** Pure gamepad mapping: left stick steers, triggers are throttle/brake, A = handbrake, RB = nitro. */
+export function mapGamepadToControl(pad: GamepadLike, steeringSensitivity = 1): ControlInput {
+  const steerRaw = applyDeadzone(pad.axes[0] ?? 0);
+  const steer = Math.max(-1, Math.min(1, steerRaw * steeringSensitivity));
+  const throttle = pad.buttons[7]?.value ?? 0;
+  const brake = pad.buttons[6]?.value ?? 0;
+  const handbrake = !!(pad.buttons[0]?.pressed ?? pad.buttons[0]?.value);
+  const nitro = !!(pad.buttons[5]?.pressed ?? pad.buttons[5]?.value);
+  const upshift = !!(pad.buttons[4]?.pressed ?? pad.buttons[4]?.value);
+  const downshift = !!(pad.buttons[2]?.pressed ?? pad.buttons[2]?.value);
+  return { throttle, brake, steer, handbrake, nitro, upshift, downshift };
+}
+
+export class InputManager {
+  private keys = new Set<string>();
+  private justPressed = new Set<string>();
+  private controls: SettingsState["controls"];
+  private sensitivity: number;
+  private attached = false;
+  gamepadConnected = false;
+  gamepadId = "";
+
+  constructor(controls: SettingsState["controls"], sensitivity = 1) {
+    this.controls = controls;
+    this.sensitivity = sensitivity;
+  }
+
+  attach(): void {
+    if (this.attached) return;
+    this.attached = true;
+    window.addEventListener("keydown", this.onKeyDown);
+    window.addEventListener("keyup", this.onKeyUp);
+    window.addEventListener("blur", this.onBlur);
+    window.addEventListener("gamepadconnected", this.onGamepad);
+    window.addEventListener("gamepaddisconnected", this.onGamepad);
+  }
+
+  detach(): void {
+    if (!this.attached) return;
+    this.attached = false;
+    window.removeEventListener("keydown", this.onKeyDown);
+    window.removeEventListener("keyup", this.onKeyUp);
+    window.removeEventListener("blur", this.onBlur);
+    window.removeEventListener("gamepadconnected", this.onGamepad);
+    window.removeEventListener("gamepaddisconnected", this.onGamepad);
+  }
+
+  private onGamepad = (): void => {
+    this.pollGamepadPresence();
+  };
+
+  private onKeyDown = (e: KeyboardEvent): void => {
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
+    if (!this.keys.has(e.code)) this.justPressed.add(e.code);
+    this.keys.add(e.code);
+    const gameKeys = Object.values(this.controls);
+    if (gameKeys.includes(e.code) || e.code === "Space" || e.code.startsWith("Arrow")) {
+      e.preventDefault();
+    }
+  };
+
+  private onKeyUp = (e: KeyboardEvent): void => {
+    this.keys.delete(e.code);
+  };
+
+  private onBlur = (): void => {
+    this.keys.clear();
+  };
+
+  setControls(controls: SettingsState["controls"], sensitivity: number): void {
+    this.controls = controls;
+    this.sensitivity = sensitivity;
+  }
+
+  pollGamepadPresence(): boolean {
+    try {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pad = pads && pads.length ? pads[0] : null;
+      this.gamepadConnected = !!pad;
+      this.gamepadId = pad?.id ?? "";
+      return this.gamepadConnected;
+    } catch {
+      this.gamepadConnected = false;
+      return false;
+    }
+  }
+
+  isDown(code: string): boolean {
+    return this.keys.has(code);
+  }
+
+  /** True once per physical key press. */
+  consumePress(code: string): boolean {
+    if (this.justPressed.has(code)) {
+      this.justPressed.delete(code);
+      return true;
+    }
+    return false;
+  }
+
+  clearEdges(): void {
+    this.justPressed.clear();
+  }
+
+  /** Combined keyboard + gamepad control state for the simulation. */
+  getControlInput(): ControlInput {
+    const c = this.controls;
+    let steer = 0;
+    if (this.keys.has(c.steerLeft)) steer -= 1;
+    if (this.keys.has(c.steerRight)) steer += 1;
+    let throttle = this.keys.has(c.throttle) ? 1 : 0;
+    let brake = this.keys.has(c.brake) ? 1 : 0;
+    let handbrake = this.keys.has(c.handbrake);
+    let nitro = this.keys.has(c.nitro);
+    let upshift: boolean | undefined = c.manualGearbox ? this.justPressed.has(c.upshift) : undefined;
+    let downshift: boolean | undefined = c.manualGearbox ? this.justPressed.has(c.downshift) : undefined;
+
+    if (c.gamepadEnabled) {
+      try {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const pad = pads && pads.length ? pads[0] : null;
+        if (pad) {
+          this.gamepadConnected = true;
+          this.gamepadId = pad.id;
+          const g = mapGamepadToControl(pad, this.sensitivity);
+          if (Math.abs(g.steer) > 0.01) steer = g.steer;
+          throttle = Math.max(throttle, g.throttle);
+          brake = Math.max(brake, g.brake);
+          handbrake = handbrake || g.handbrake;
+          nitro = nitro || g.nitro;
+          if (c.manualGearbox) {
+            upshift = upshift || g.upshift;
+            downshift = downshift || g.downshift;
+          }
+        }
+      } catch {
+        /* gamepad API unavailable */
+      }
+    }
+    const out: ControlInput = { throttle, brake, steer: Math.max(-1, Math.min(1, steer * this.sensitivity)), handbrake, nitro };
+    if (c.manualGearbox) {
+      out.upshift = !!upshift;
+      out.downshift = !!downshift;
+    }
+    return out;
+  }
+}
