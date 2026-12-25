@@ -1,0 +1,22 @@
+{
+  "seconds": 600,
+  "bootMs": 1011,
+  "samples": 119,
+  "first2minAvgFps": 60,
+  "last2minAvgFps": 60,
+  "avgFps": 60,
+  "minFps": 59.7,
+  "avgLow1PercentFps": 53,
+  "worstFrameMs": 2449.9,
+  "heapStartMB": 34.8,
+  "heapMidMB": 71.2,
+  "heapEndMB": 52,
+  "maxDrawCalls": 805,
+  "maxTriangles": 119408,
+  "maxActiveChunks": 5,
+  "raceTimeEnd": 596.7333333329517,
+  "wallHits": 23,
+  "recoveries": 2,
+  "avgSpeedKmh": 111,
+  "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}
