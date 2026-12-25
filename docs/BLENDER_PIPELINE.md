@@ -1,4 +1,4 @@
-# NIGHTSHIFT: PORT MERIDIAN — Blender asset pipeline
+# NIGHTSHIFT: PORT MERIDIAN  -  Blender asset pipeline
 
 Everything 3D in NIGHTSHIFT is generated procedurally with **Blender 5.3.1** on
 Windows 11 ARM64 (Snapdragon X Elite, Adreno X1-45, 16 GB RAM).
@@ -21,20 +21,20 @@ All asset scripts are deterministic (no random module; variation is derived from
 
 ### Source files
 
-- `blender/vehicles/car_shapes.py` — pure-Python shape library: `MeshData` mesh accumulator,
+- `blender/vehicles/car_shapes.py`  -  pure-Python shape library: `MeshData` mesh accumulator,
   `STYLE_SPECS` (9 body styles), `derive_spec()`, `BodyShape` (loft / arch / cabin math),
   `build_body`, `build_glass`, `build_interior`, `build_wheel`, `build_brake_discs`,
   `build_calipers`, `build_headlights`, `build_taillights`, `build_plate`, `build_car`.
-- `blender/vehicles/generate_cars.py` — bpy glue: materials, objects, GLB export, LOD export,
+- `blender/vehicles/generate_cars.py`  -  bpy glue: materials, objects, GLB export, LOD export,
   GLB parse-back validation, manifest, QA reports, `.blend` save.
-- `blender/common/glb_tools.py` — GLB container parser (JSON chunk + node transforms +
+- `blender/common/glb_tools.py`  -  GLB container parser (JSON chunk + node transforms +
   accessor min/max → world bounds, triangle counts, material names, extensions, hashes).
-- `blender/world/generate_city.py` — 19 city kit builders + validation + manifest + `.blend`.
-- `blender/renders/studio.py` — shared Cycles studio helpers (materials, lights, camera, GLB import).
-- `blender/renders/render_hero.py` — hero plates (car studio, lineup, city establishing),
+- `blender/world/generate_city.py`  -  19 city kit builders + validation + manifest + `.blend`.
+- `blender/renders/studio.py`  -  shared Cycles studio helpers (materials, lights, camera, GLB import).
+- `blender/renders/render_hero.py`  -  hero plates (car studio, lineup, city establishing),
   pass 1 / final configuration, measurement and report writer.
-- `blender/verify_assets.py` — re-opens both `.blend` files and cross-checks the manifests.
-- `blender/probe/` — development probes, diagnostics and low-res previews (not deliverables).
+- `blender/verify_assets.py`  -  re-opens both `.blend` files and cross-checks the manifests.
+- `blender/probe/`  -  development probes, diagnostics and low-res previews (not deliverables).
 
 ## 2. How to re-run
 
@@ -72,12 +72,12 @@ The render script can be filtered with `--only name1,name2`.
 
 ## 3. Data inputs
 
-- `data/cars.json` — 24 cars (id, manufacturer, model, bodyStyle, dimensions, paint, accent, caliper, rim, …).
+- `data/cars.json`  -  24 cars (id, manufacturer, model, bodyStyle, dimensions, paint, accent, caliper, rim, …).
   SHA-256 is embedded in the manifest (`sourceSha256`) and the QA report.
-- `data/districts.json` — 5 districts, each listing its kit `props`
+- `data/districts.json`  -  5 districts, each listing its kit `props`
   (meridian-core: tower-glass, tower-stepped, midrise-brick, street-lamp, sign-totem, tunnel-portal; east-docks: warehouse, crane, container-stack, street-lamp, tunnel-portal; coastline: hotel, midrise-brick, palm, street-lamp, tunnel-portal, seawall; ironwood-hills: pine, rock-outcrop, overlook-sign, street-lamp; sunport-outskirts: warehouse, control-tower, radar-dish, wind-turbine, street-lamp).
   All 19 `props` names are produced by `generate_city.py`.
-- `data/tracks.json` — 14 tracks across the 5 districts (used to choose the night/neon tone of the establishing plate: Meridian Core, night).
+- `data/tracks.json`  -  14 tracks across the 5 districts (used to choose the night/neon tone of the establishing plate: Meridian Core, night).
 
 ## 4. Car GLB contract
 
