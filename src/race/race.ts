@@ -1231,7 +1231,11 @@ export class RaceSession {
     } else if (this.mode === "pursuit") {
       success = progressSuccess;
     } else if (this.mode === "circuit" || this.mode === "sprint") {
-      success = true;
+      // The briefing promises a win ("finish ahead of every rival", "cross the finish
+      // first"), so only first place clears the event. Lower finishes still pay
+      // position-scaled cash but do not complete it, unlock chapters or award cars.
+      success = p.position === 1;
+      if (!success) finalReason = `Finished P${p.position}`;
     }
 
     const leaderTime = this.racers.filter((r) => r.finished).sort((a, b) => (a.finishTime ?? 0) - (b.finishTime ?? 0))[0]?.finishTime ?? null;

@@ -104,19 +104,25 @@ describe("career progression", () => {
     expect(save.completedEvents).toEqual([]);
     expect(save.eventRecords["pro-01"].attempts).toBe(1);
     expect(save.eventRecords["pro-01"].completed).toBe(false);
+    // A second place still pays position-scaled cash (60%) so the player is never stuck.
+    expect(settle.cash).toBe(Math.round(ev.rewards.cash * 0.6));
+    expect(settle.cleanBonus).toBe(0);
+    expect(save.cash).toBe(before.cash + settle.cash);
   });
 
   it("computes placement-scaled cash and clean-run bonuses", () => {
     const ev = EVENTS_BY_ID["ch1-01"];
     const p1 = computeRewards(ev, { position: 1, success: true, totalRacers: 3, wallHits: 0, driftScore: 0, lapTimes: [], bestLap: null, mode: "circuit" });
     const p1Dirty = computeRewards(ev, { position: 1, success: true, totalRacers: 3, wallHits: 3, driftScore: 0, lapTimes: [], bestLap: null, mode: "circuit" });
-    const p2 = computeRewards(ev, { position: 2, success: true, totalRacers: 3, wallHits: 0, driftScore: 0, lapTimes: [], bestLap: null, mode: "circuit" });
-    const p3 = computeRewards(ev, { position: 3, success: true, totalRacers: 3, wallHits: 0, driftScore: 0, lapTimes: [], bestLap: null, mode: "circuit" });
+    // Circuit and sprint only report success for a win, so lower places arrive with success: false.
+    const p2 = computeRewards(ev, { position: 2, success: false, totalRacers: 3, wallHits: 0, driftScore: 0, lapTimes: [], bestLap: null, mode: "circuit" });
+    const p3 = computeRewards(ev, { position: 3, success: false, totalRacers: 3, wallHits: 0, driftScore: 0, lapTimes: [], bestLap: null, mode: "circuit" });
     expect(p1.cash).toBe(ev.rewards.cash + Math.round(ev.rewards.cash * 0.05));
     expect(p1.cleanBonus).toBe(Math.round(ev.rewards.cash * 0.05));
     expect(p1Dirty.cleanBonus).toBe(0);
     expect(p1Dirty.cash).toBe(ev.rewards.cash);
-    expect(p2.cash).toBe(Math.round(ev.rewards.cash * 0.6) + Math.round(ev.rewards.cash * 0.05));
+    expect(p2.cash).toBe(Math.round(ev.rewards.cash * 0.6));
+    expect(p2.cleanBonus).toBe(0);
     expect(p3.cash).toBeLessThan(p2.cash);
   });
 

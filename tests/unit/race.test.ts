@@ -85,13 +85,48 @@ describe("race session: lifecycle and modes", () => {
     runAutopilot(s, 240);
     expect(s.phase).toBe("finished");
     const res = s.result!;
-    expect(res.success).toBe(true);
+    expect(res.success).toBe(res.position === 1);
     expect(res.lapTimes).toHaveLength(2);
     expect(res.bestLap).toBe(Math.min(...res.lapTimes));
     expect(res.bestLap).toBeLessThan(res.totalTime);
     expect(res.position).toBeGreaterThanOrEqual(1);
     expect(res.position).toBeLessThanOrEqual(3);
   }, 90000);
+
+  it("clears a sprint only when the player finishes first", () => {
+    const s = makeSession("pro-01", { carId: "ardoise-rive" });
+    runCountdown(s);
+    press(s, 10, NEUTRAL_INPUT);
+    // The rival crossed the line first, so the player finishes behind.
+    for (const r of s.racers) {
+      if (r.isPlayer) continue;
+      r.finished = true;
+      r.finishTime = 1;
+    }
+    s.forceFinish(true, "Sprint complete");
+    const res = s.result!;
+    expect(res.mode).toBe("sprint");
+    expect(res.position).toBe(2);
+    expect(res.success).toBe(false);
+    expect(res.reason).toBe("Finished P2");
+  }, 60000);
+
+  it("clears a circuit only when the player finishes first", () => {
+    const s = makeSession("pro-02", { carId: "ardoise-rive" });
+    runCountdown(s);
+    press(s, 10, NEUTRAL_INPUT);
+    for (const r of s.racers) {
+      if (r.isPlayer) continue;
+      r.finished = true;
+      r.finishTime = 1;
+    }
+    s.forceFinish(true, "Finished 1 lap");
+    const res = s.result!;
+    expect(res.mode).toBe("circuit");
+    expect(res.position).toBe(3);
+    expect(res.success).toBe(false);
+    expect(res.reason).toBe("Finished P3");
+  }, 60000);
 
   it("runs a drag with a perfect launch from the autopilot", () => {
     const s = makeSession("ch1-04", { autopilot: true, carId: "fennec-r19" });
