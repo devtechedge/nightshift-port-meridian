@@ -1,0 +1,676 @@
+{
+  "generator": "blender/verify_assets.py",
+  "blenderVersion": "5.3.1",
+  "cars": {
+    "file": "project/nightshift_cars.blend",
+    "bytes": 2101434,
+    "sha256": "733eb681a42a483ec5efc058c212123764a98f07d31b973325fa5348b24f6920",
+    "scene": "NIGHTSHIFT_Cars",
+    "collections": {
+      "ardoise-rive": {
+        "objects": 13,
+        "names": [
+          "ardoise-rive__Body",
+          "ardoise-rive__BrakeDiscs",
+          "ardoise-rive__Calipers",
+          "ardoise-rive__Glass",
+          "ardoise-rive__Headlights",
+          "ardoise-rive__Interior",
+          "ardoise-rive__Plate_Front",
+          "ardoise-rive__Plate_Rear",
+          "ardoise-rive__Taillights",
+          "ardoise-rive__Wheel_FL",
+          "ardoise-rive__Wheel_FR",
+          "ardoise-rive__Wheel_RL",
+          "ardoise-rive__Wheel_RR"
+        ]
+      },
+      "fennec-r19": {
+        "objects": 13,
+        "names": [
+          "fennec-r19__Body",
+          "fennec-r19__BrakeDiscs",
+          "fennec-r19__Calipers",
+          "fennec-r19__Glass",
+          "fennec-r19__Headlights",
+          "fennec-r19__Interior",
+          "fennec-r19__Plate_Front",
+          "fennec-r19__Plate_Rear",
+          "fennec-r19__Taillights",
+          "fennec-r19__Wheel_FL",
+          "fennec-r19__Wheel_FR",
+          "fennec-r19__Wheel_RL",
+          "fennec-r19__Wheel_RR"
+        ]
+      },
+      "okami-kaze": {
+        "objects": 13,
+        "names": [
+          "okami-kaze__Body",
+          "okami-kaze__BrakeDiscs",
+          "okami-kaze__Calipers",
+          "okami-kaze__Glass",
+          "okami-kaze__Headlights",
+          "okami-kaze__Interior",
+          "okami-kaze__Plate_Front",
+          "okami-kaze__Plate_Rear",
+          "okami-kaze__Taillights",
+          "okami-kaze__Wheel_FL",
+          "okami-kaze__Wheel_FR",
+          "okami-kaze__Wheel_RL",
+          "okami-kaze__Wheel_RR"
+        ]
+      },
+      "solis-tempest": {
+        "objects": 13,
+        "names": [
+          "solis-tempest__Body",
+          "solis-tempest__BrakeDiscs",
+          "solis-tempest__Calipers",
+          "solis-tempest__Glass",
+          "solis-tempest__Headlights",
+          "solis-tempest__Interior",
+          "solis-tempest__Plate_Front",
+          "solis-tempest__Plate_Rear",
+          "solis-tempest__Taillights",
+          "solis-tempest__Wheel_FL",
+          "solis-tempest__Wheel_FR",
+          "solis-tempest__Wheel_RL",
+          "solis-tempest__Wheel_RR"
+        ]
+      },
+      "halden-k4": {
+        "objects": 13,
+        "names": [
+          "halden-k4__Body",
+          "halden-k4__BrakeDiscs",
+          "halden-k4__Calipers",
+          "halden-k4__Glass",
+          "halden-k4__Headlights",
+          "halden-k4__Interior",
+          "halden-k4__Plate_Front",
+          "halden-k4__Plate_Rear",
+          "halden-k4__Taillights",
+          "halden-k4__Wheel_FL",
+          "halden-k4__Wheel_FR",
+          "halden-k4__Wheel_RL",
+          "halden-k4__Wheel_RR"
+        ]
+      },
+      "ardoise-rive-cup": {
+        "objects": 13,
+        "names": [
+          "ardoise-rive-cup__Body",
+          "ardoise-rive-cup__BrakeDiscs",
+          "ardoise-rive-cup__Calipers",
+          "ardoise-rive-cup__Glass",
+          "ardoise-rive-cup__Headlights",
+          "ardoise-rive-cup__Interior",
+          "ardoise-rive-cup__Plate_Front",
+          "ardoise-rive-cup__Plate_Rear",
+          "ardoise-rive-cup__Taillights",
+          "ardoise-rive-cup__Wheel_FL",
+          "ardoise-rive-cup__Wheel_FR",
+          "ardoise-rive-cup__Wheel_RL",
+          "ardoise-rive-cup__Wheel_RR"
+        ]
+      },
+      "fennec-r19-clubsport": {
+        "objects": 13,
+        "names": [
+          "fennec-r19-clubsport__Body",
+          "fennec-r19-clubsport__BrakeDiscs",
+          "fennec-r19-clubsport__Calipers",
+          "fennec-r19-clubsport__Glass",
+          "fennec-r19-clubsport__Headlights",
+          "fennec-r19-clubsport__Interior",
+          "fennec-r19-clubsport__Plate_Front",
+          "fennec-r19-clubsport__Plate_Rear",
+          "fennec-r19-clubsport__Taillights",
+          "fennec-r19-clubsport__Wheel_FL",
+          "fennec-r19-clubsport__Wheel_FR",
+          "fennec-r19-clubsport__Wheel_RL",
+          "fennec-r19-clubsport__Wheel_RR"
+        ]
+      },
+      "okami-raijin": {
+        "objects": 13,
+        "names": [
+          "okami-raijin__Body",
+          "okami-raijin__BrakeDiscs",
+          "okami-raijin__Calipers",
+          "okami-raijin__Glass",
+          "okami-raijin__Headlights",
+          "okami-raijin__Interior",
+          "okami-raijin__Plate_Front",
+          "okami-raijin__Plate_Rear",
+          "okami-raijin__Taillights",
+          "okami-raijin__Wheel_FL",
+          "okami-raijin__Wheel_FR",
+          "okami-raijin__Wheel_RL",
+          "okami-raijin__Wheel_RR"
+        ]
+      },
+      "lumin-arc": {
+        "objects": 13,
+        "names": [
+          "lumin-arc__Body",
+          "lumin-arc__BrakeDiscs",
+          "lumin-arc__Calipers",
+          "lumin-arc__Glass",
+          "lumin-arc__Headlights",
+          "lumin-arc__Interior",
+          "lumin-arc__Plate_Front",
+          "lumin-arc__Plate_Rear",
+          "lumin-arc__Taillights",
+          "lumin-arc__Wheel_FL",
+          "lumin-arc__Wheel_FR",
+          "lumin-arc__Wheel_RL",
+          "lumin-arc__Wheel_RR"
+        ]
+      },
+      "halden-k4-touring": {
+        "objects": 13,
+        "names": [
+          "halden-k4-touring__Body",
+          "halden-k4-touring__BrakeDiscs",
+          "halden-k4-touring__Calipers",
+          "halden-k4-touring__Glass",
+          "halden-k4-touring__Headlights",
+          "halden-k4-touring__Interior",
+          "halden-k4-touring__Plate_Front",
+          "halden-k4-touring__Plate_Rear",
+          "halden-k4-touring__Taillights",
+          "halden-k4-touring__Wheel_FL",
+          "halden-k4-touring__Wheel_FR",
+          "halden-k4-touring__Wheel_RL",
+          "halden-k4-touring__Wheel_RR"
+        ]
+      },
+      "kestrel-sable-gt": {
+        "objects": 13,
+        "names": [
+          "kestrel-sable-gt__Body",
+          "kestrel-sable-gt__BrakeDiscs",
+          "kestrel-sable-gt__Calipers",
+          "kestrel-sable-gt__Glass",
+          "kestrel-sable-gt__Headlights",
+          "kestrel-sable-gt__Interior",
+          "kestrel-sable-gt__Plate_Front",
+          "kestrel-sable-gt__Plate_Rear",
+          "kestrel-sable-gt__Taillights",
+          "kestrel-sable-gt__Wheel_FL",
+          "kestrel-sable-gt__Wheel_FR",
+          "kestrel-sable-gt__Wheel_RL",
+          "kestrel-sable-gt__Wheel_RR"
+        ]
+      },
+      "solis-tempest-gt": {
+        "objects": 13,
+        "names": [
+          "solis-tempest-gt__Body",
+          "solis-tempest-gt__BrakeDiscs",
+          "solis-tempest-gt__Calipers",
+          "solis-tempest-gt__Glass",
+          "solis-tempest-gt__Headlights",
+          "solis-tempest-gt__Interior",
+          "solis-tempest-gt__Plate_Front",
+          "solis-tempest-gt__Plate_Rear",
+          "solis-tempest-gt__Taillights",
+          "solis-tempest-gt__Wheel_FL",
+          "solis-tempest-gt__Wheel_FR",
+          "solis-tempest-gt__Wheel_RL",
+          "solis-tempest-gt__Wheel_RR"
+        ]
+      },
+      "marinelli-tessa": {
+        "objects": 13,
+        "names": [
+          "marinelli-tessa__Body",
+          "marinelli-tessa__BrakeDiscs",
+          "marinelli-tessa__Calipers",
+          "marinelli-tessa__Glass",
+          "marinelli-tessa__Headlights",
+          "marinelli-tessa__Interior",
+          "marinelli-tessa__Plate_Front",
+          "marinelli-tessa__Plate_Rear",
+          "marinelli-tessa__Taillights",
+          "marinelli-tessa__Wheel_FL",
+          "marinelli-tessa__Wheel_FR",
+          "marinelli-tessa__Wheel_RL",
+          "marinelli-tessa__Wheel_RR"
+        ]
+      },
+      "kestrel-sable-rs": {
+        "objects": 13,
+        "names": [
+          "kestrel-sable-rs__Body",
+          "kestrel-sable-rs__BrakeDiscs",
+          "kestrel-sable-rs__Calipers",
+          "kestrel-sable-rs__Glass",
+          "kestrel-sable-rs__Headlights",
+          "kestrel-sable-rs__Interior",
+          "kestrel-sable-rs__Plate_Front",
+          "kestrel-sable-rs__Plate_Rear",
+          "kestrel-sable-rs__Taillights",
+          "kestrel-sable-rs__Wheel_FL",
+          "kestrel-sable-rs__Wheel_FR",
+          "kestrel-sable-rs__Wheel_RL",
+          "kestrel-sable-rs__Wheel_RR"
+        ]
+      },
+      "blackwell-regent": {
+        "objects": 13,
+        "names": [
+          "blackwell-regent__Body",
+          "blackwell-regent__BrakeDiscs",
+          "blackwell-regent__Calipers",
+          "blackwell-regent__Glass",
+          "blackwell-regent__Headlights",
+          "blackwell-regent__Interior",
+          "blackwell-regent__Plate_Front",
+          "blackwell-regent__Plate_Rear",
+          "blackwell-regent__Taillights",
+          "blackwell-regent__Wheel_FL",
+          "blackwell-regent__Wheel_FR",
+          "blackwell-regent__Wheel_RL",
+          "blackwell-regent__Wheel_RR"
+        ]
+      },
+      "lumin-arc-apex": {
+        "objects": 13,
+        "names": [
+          "lumin-arc-apex__Body",
+          "lumin-arc-apex__BrakeDiscs",
+          "lumin-arc-apex__Calipers",
+          "lumin-arc-apex__Glass",
+          "lumin-arc-apex__Headlights",
+          "lumin-arc-apex__Interior",
+          "lumin-arc-apex__Plate_Front",
+          "lumin-arc-apex__Plate_Rear",
+          "lumin-arc-apex__Taillights",
+          "lumin-arc-apex__Wheel_FL",
+          "lumin-arc-apex__Wheel_FR",
+          "lumin-arc-apex__Wheel_RL",
+          "lumin-arc-apex__Wheel_RR"
+        ]
+      },
+      "veyra-corsa": {
+        "objects": 13,
+        "names": [
+          "veyra-corsa__Body",
+          "veyra-corsa__BrakeDiscs",
+          "veyra-corsa__Calipers",
+          "veyra-corsa__Glass",
+          "veyra-corsa__Headlights",
+          "veyra-corsa__Interior",
+          "veyra-corsa__Plate_Front",
+          "veyra-corsa__Plate_Rear",
+          "veyra-corsa__Taillights",
+          "veyra-corsa__Wheel_FL",
+          "veyra-corsa__Wheel_FR",
+          "veyra-corsa__Wheel_RL",
+          "veyra-corsa__Wheel_RR"
+        ]
+      },
+      "marinelli-tessa-stradale": {
+        "objects": 13,
+        "names": [
+          "marinelli-tessa-stradale__Body",
+          "marinelli-tessa-stradale__BrakeDiscs",
+          "marinelli-tessa-stradale__Calipers",
+          "marinelli-tessa-stradale__Glass",
+          "marinelli-tessa-stradale__Headlights",
+          "marinelli-tessa-stradale__Interior",
+          "marinelli-tessa-stradale__Plate_Front",
+          "marinelli-tessa-stradale__Plate_Rear",
+          "marinelli-tessa-stradale__Taillights",
+          "marinelli-tessa-stradale__Wheel_FL",
+          "marinelli-tessa-stradale__Wheel_FR",
+          "marinelli-tessa-stradale__Wheel_RL",
+          "marinelli-tessa-stradale__Wheel_RR"
+        ]
+      },
+      "fennec-r19-gtp": {
+        "objects": 13,
+        "names": [
+          "fennec-r19-gtp__Body",
+          "fennec-r19-gtp__BrakeDiscs",
+          "fennec-r19-gtp__Calipers",
+          "fennec-r19-gtp__Glass",
+          "fennec-r19-gtp__Headlights",
+          "fennec-r19-gtp__Interior",
+          "fennec-r19-gtp__Plate_Front",
+          "fennec-r19-gtp__Plate_Rear",
+          "fennec-r19-gtp__Taillights",
+          "fennec-r19-gtp__Wheel_FL",
+          "fennec-r19-gtp__Wheel_FR",
+          "fennec-r19-gtp__Wheel_RL",
+          "fennec-r19-gtp__Wheel_RR"
+        ]
+      },
+      "tarn-vind": {
+        "objects": 13,
+        "names": [
+          "tarn-vind__Body",
+          "tarn-vind__BrakeDiscs",
+          "tarn-vind__Calipers",
+          "tarn-vind__Glass",
+          "tarn-vind__Headlights",
+          "tarn-vind__Interior",
+          "tarn-vind__Plate_Front",
+          "tarn-vind__Plate_Rear",
+          "tarn-vind__Taillights",
+          "tarn-vind__Wheel_FL",
+          "tarn-vind__Wheel_FR",
+          "tarn-vind__Wheel_RL",
+          "tarn-vind__Wheel_RR"
+        ]
+      },
+      "blackwell-regent-speed": {
+        "objects": 13,
+        "names": [
+          "blackwell-regent-speed__Body",
+          "blackwell-regent-speed__BrakeDiscs",
+          "blackwell-regent-speed__Calipers",
+          "blackwell-regent-speed__Glass",
+          "blackwell-regent-speed__Headlights",
+          "blackwell-regent-speed__Interior",
+          "blackwell-regent-speed__Plate_Front",
+          "blackwell-regent-speed__Plate_Rear",
+          "blackwell-regent-speed__Taillights",
+          "blackwell-regent-speed__Wheel_FL",
+          "blackwell-regent-speed__Wheel_FR",
+          "blackwell-regent-speed__Wheel_RL",
+          "blackwell-regent-speed__Wheel_RR"
+        ]
+      },
+      "aurelis-nerva": {
+        "objects": 13,
+        "names": [
+          "aurelis-nerva__Body",
+          "aurelis-nerva__BrakeDiscs",
+          "aurelis-nerva__Calipers",
+          "aurelis-nerva__Glass",
+          "aurelis-nerva__Headlights",
+          "aurelis-nerva__Interior",
+          "aurelis-nerva__Plate_Front",
+          "aurelis-nerva__Plate_Rear",
+          "aurelis-nerva__Taillights",
+          "aurelis-nerva__Wheel_FL",
+          "aurelis-nerva__Wheel_FR",
+          "aurelis-nerva__Wheel_RL",
+          "aurelis-nerva__Wheel_RR"
+        ]
+      },
+      "tarn-storm": {
+        "objects": 13,
+        "names": [
+          "tarn-storm__Body",
+          "tarn-storm__BrakeDiscs",
+          "tarn-storm__Calipers",
+          "tarn-storm__Glass",
+          "tarn-storm__Headlights",
+          "tarn-storm__Interior",
+          "tarn-storm__Plate_Front",
+          "tarn-storm__Plate_Rear",
+          "tarn-storm__Taillights",
+          "tarn-storm__Wheel_FL",
+          "tarn-storm__Wheel_FR",
+          "tarn-storm__Wheel_RL",
+          "tarn-storm__Wheel_RR"
+        ]
+      },
+      "veyra-merlino": {
+        "objects": 13,
+        "names": [
+          "veyra-merlino__Body",
+          "veyra-merlino__BrakeDiscs",
+          "veyra-merlino__Calipers",
+          "veyra-merlino__Glass",
+          "veyra-merlino__Headlights",
+          "veyra-merlino__Interior",
+          "veyra-merlino__Plate_Front",
+          "veyra-merlino__Plate_Rear",
+          "veyra-merlino__Taillights",
+          "veyra-merlino__Wheel_FL",
+          "veyra-merlino__Wheel_FR",
+          "veyra-merlino__Wheel_RL",
+          "veyra-merlino__Wheel_RR"
+        ]
+      }
+    },
+    "camera": "StudioCamera",
+    "lights": [
+      "FillLight",
+      "KeyLight",
+      "RimLight",
+      "TopSoftbox"
+    ],
+    "world": "NightshiftStudioWorld",
+    "renderEngine": "CYCLES",
+    "errors": [],
+    "studioObjects": [
+      "FillLight",
+      "KeyLight",
+      "RimLight",
+      "StudioBackdrop",
+      "StudioCamera",
+      "StudioFloor",
+      "TopSoftbox"
+    ],
+    "studioObjectTypes": {
+      "StudioFloor": "MESH",
+      "StudioBackdrop": "MESH",
+      "KeyLight": "LIGHT",
+      "FillLight": "LIGHT",
+      "RimLight": "LIGHT",
+      "TopSoftbox": "LIGHT",
+      "StudioCamera": "CAMERA"
+    },
+    "ok": true
+  },
+  "city": {
+    "file": "project/nightshift_city.blend",
+    "bytes": 459508,
+    "sha256": "1aa209c9f068ee715cedb196c63fa60e32451950d38cfb2021d0bdf6e3faaf19",
+    "scene": "NIGHTSHIFT_City",
+    "collections": {
+      "tower-glass": {
+        "objects": 1,
+        "names": [
+          "tower-glass"
+        ]
+      },
+      "tower-stepped": {
+        "objects": 1,
+        "names": [
+          "tower-stepped"
+        ]
+      },
+      "midrise-brick": {
+        "objects": 1,
+        "names": [
+          "midrise-brick"
+        ]
+      },
+      "hotel": {
+        "objects": 1,
+        "names": [
+          "hotel"
+        ]
+      },
+      "warehouse": {
+        "objects": 1,
+        "names": [
+          "warehouse"
+        ]
+      },
+      "crane": {
+        "objects": 1,
+        "names": [
+          "crane"
+        ]
+      },
+      "container-stack": {
+        "objects": 1,
+        "names": [
+          "container-stack"
+        ]
+      },
+      "street-lamp": {
+        "objects": 1,
+        "names": [
+          "street-lamp"
+        ]
+      },
+      "palm": {
+        "objects": 1,
+        "names": [
+          "palm"
+        ]
+      },
+      "pine": {
+        "objects": 1,
+        "names": [
+          "pine"
+        ]
+      },
+      "rock-outcrop": {
+        "objects": 1,
+        "names": [
+          "rock-outcrop"
+        ]
+      },
+      "control-tower": {
+        "objects": 1,
+        "names": [
+          "control-tower"
+        ]
+      },
+      "radar-dish": {
+        "objects": 1,
+        "names": [
+          "radar-dish"
+        ]
+      },
+      "wind-turbine": {
+        "objects": 1,
+        "names": [
+          "wind-turbine"
+        ]
+      },
+      "tunnel-portal": {
+        "objects": 1,
+        "names": [
+          "tunnel-portal"
+        ]
+      },
+      "seawall": {
+        "objects": 1,
+        "names": [
+          "seawall"
+        ]
+      },
+      "sign-totem": {
+        "objects": 1,
+        "names": [
+          "sign-totem"
+        ]
+      },
+      "overlook-sign": {
+        "objects": 1,
+        "names": [
+          "overlook-sign"
+        ]
+      },
+      "garage": {
+        "objects": 1,
+        "names": [
+          "garage"
+        ]
+      }
+    },
+    "camera": "StudioCamera",
+    "lights": [
+      "FillLight",
+      "KeyLight",
+      "RimLight"
+    ],
+    "world": "NightshiftCityStudioWorld",
+    "renderEngine": "CYCLES",
+    "errors": [],
+    "studioObjects": [
+      "StudioFloor"
+    ],
+    "studioObjectTypes": {
+      "StudioFloor": "MESH"
+    },
+    "ok": true
+  },
+  "carsManifest": {
+    "manifest": "public/assets/cars/manifest.json",
+    "count": 24,
+    "entryKeys": [
+      "accent",
+      "bodyStyle",
+      "bounds",
+      "bytes",
+      "caliper",
+      "country",
+      "design",
+      "dimensions",
+      "file",
+      "id",
+      "lodBounds",
+      "lodBytes",
+      "lodFile",
+      "lodPath",
+      "lodRatio",
+      "lodSha256",
+      "lodTriangles",
+      "lodUrl",
+      "manufacturer",
+      "materials",
+      "model",
+      "objects",
+      "paint",
+      "path",
+      "rim",
+      "sha256",
+      "triangles",
+      "url",
+      "vehicleClass",
+      "vertices",
+      "wheelNodes",
+      "wheelOrigins"
+    ],
+    "errors": [],
+    "ok": true
+  },
+  "cityManifest": {
+    "manifest": "public/assets/city/manifest.json",
+    "count": 19,
+    "entryKeys": [
+      "bounds",
+      "bytes",
+      "category",
+      "description",
+      "dimensions",
+      "expectedDimensions",
+      "file",
+      "id",
+      "materials",
+      "name",
+      "nodes",
+      "path",
+      "sha256",
+      "triangles",
+      "url",
+      "vertices"
+    ],
+    "errors": [],
+    "ok": true
+  },
+  "ok": true
+}

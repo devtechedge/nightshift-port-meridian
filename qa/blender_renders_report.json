@@ -1,0 +1,583 @@
+{
+  "renders": [
+    {
+      "name": "ardoise-rive-front-three-quarter",
+      "pass": "final",
+      "kind": "car",
+      "path": "renders/cars/final/ardoise-rive-front-three-quarter.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 128,
+      "seed": 11,
+      "seconds": 45.15,
+      "buildSeconds": 0.1,
+      "totalSeconds": 45.26,
+      "peakMemoryMb": 1102.5,
+      "bytes": 842913,
+      "sha256": "6feab2fefe8aae5048f0a7a118533f90e911f45e721ddbc04af1820ca1336608",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.45,
+      "camera": {
+        "location": [
+          -4.45,
+          -7.05,
+          1.7
+        ],
+        "target": [
+          0.1,
+          -0.18,
+          0.56
+        ],
+        "lensMm": 52.0
+      },
+      "car": "ardoise-rive",
+      "sourceGlb": "public/assets/cars/ardoise-rive.glb",
+      "complete": true
+    },
+    {
+      "name": "garage-lineup",
+      "pass": "final",
+      "kind": "lineup",
+      "path": "renders/cars/final/garage-lineup.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 128,
+      "seed": 12,
+      "seconds": 30.45,
+      "buildSeconds": 0.35,
+      "totalSeconds": 30.8,
+      "peakMemoryMb": 1137.5,
+      "bytes": 831275,
+      "sha256": "6779eeb0d0979ea7dca6840a7ec11cfc6d58c991d030d61dd723070993f55da6",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.45,
+      "camera": {
+        "location": [
+          -2.0,
+          -17.2,
+          2.75
+        ],
+        "target": [
+          0.25,
+          0.6,
+          0.55
+        ],
+        "lensMm": 34.0
+      },
+      "car": null,
+      "sourceGlb": "public/assets/cars/*.glb (6 cars)",
+      "complete": true
+    },
+    {
+      "name": "port-meridian-establishing",
+      "pass": "final",
+      "kind": "city",
+      "path": "renders/city/final/port-meridian-establishing.png",
+      "width": 1600,
+      "height": 900,
+      "samples": 112,
+      "seed": 13,
+      "seconds": 291.27,
+      "buildSeconds": 1.26,
+      "totalSeconds": 292.54,
+      "peakMemoryMb": 1690.4,
+      "bytes": 1904633,
+      "sha256": "0bc3bc85ad1b4680ba35f5de845abe03e95b9157fa4b288023d17413e81f1b0c",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.6,
+      "camera": {
+        "location": [
+          1.55,
+          -6.45,
+          0.98
+        ],
+        "target": [
+          -0.8,
+          3.1,
+          1.18
+        ],
+        "lensMm": 28.0
+      },
+      "car": null,
+      "sourceGlb": "public/assets/city/*.glb + public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "veyra-merlino-front-three-quarter",
+      "pass": "final",
+      "kind": "car",
+      "path": "renders/cars/final/veyra-merlino-front-three-quarter.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 128,
+      "seed": 11,
+      "seconds": 39.41,
+      "buildSeconds": 0.42,
+      "totalSeconds": 39.83,
+      "peakMemoryMb": 1088.9,
+      "bytes": 874056,
+      "sha256": "d776073f5e6149cd561bea23e24c63c45fc6cf0919e5b3f1b2174f2e42dad350",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.45,
+      "camera": {
+        "location": [
+          -4.45,
+          -7.05,
+          1.7
+        ],
+        "target": [
+          0.1,
+          -0.18,
+          0.56
+        ],
+        "lensMm": 52.0
+      },
+      "car": "veyra-merlino",
+      "sourceGlb": "public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "veyra-merlino-rear-three-quarter",
+      "pass": "final",
+      "kind": "car",
+      "path": "renders/cars/final/veyra-merlino-rear-three-quarter.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 128,
+      "seed": 11,
+      "seconds": 42.8,
+      "buildSeconds": 0.1,
+      "totalSeconds": 42.9,
+      "peakMemoryMb": 1102.4,
+      "bytes": 843507,
+      "sha256": "cdc563cb98258675342c552bdb0696c61013974bcf6f1eeb6ea677110f894226",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.45,
+      "camera": {
+        "location": [
+          4.55,
+          7.25,
+          1.8
+        ],
+        "target": [
+          0.0,
+          0.12,
+          0.56
+        ],
+        "lensMm": 52.0
+      },
+      "car": "veyra-merlino",
+      "sourceGlb": "public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "veyra-merlino-side-profile",
+      "pass": "final",
+      "kind": "car",
+      "path": "renders/cars/final/veyra-merlino-side-profile.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 128,
+      "seed": 11,
+      "seconds": 41.56,
+      "buildSeconds": 0.11,
+      "totalSeconds": 41.67,
+      "peakMemoryMb": 1102.5,
+      "bytes": 892407,
+      "sha256": "70d26ef7107c972b70e7073f2c21f905141c1a380bc059ff4f40c15845a796d4",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.45,
+      "camera": {
+        "location": [
+          -11.2,
+          0.12,
+          1.02
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.58
+        ],
+        "lensMm": 74.0
+      },
+      "car": "veyra-merlino",
+      "sourceGlb": "public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "ardoise-rive-front-three-quarter",
+      "pass": "pass1",
+      "kind": "car",
+      "path": "renders/cars/pass1/ardoise-rive-front-three-quarter.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 7,
+      "seconds": 32.03,
+      "buildSeconds": 0.11,
+      "totalSeconds": 32.13,
+      "peakMemoryMb": 1102.8,
+      "bytes": 842364,
+      "sha256": "413962fb1a29abd60735ef996d6eaddafe1917cfee9f52de56e323a9d793f146",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.0,
+      "camera": {
+        "location": [
+          -3.7,
+          -5.75,
+          1.32
+        ],
+        "target": [
+          0.05,
+          -0.22,
+          0.55
+        ],
+        "lensMm": 58.0
+      },
+      "car": "ardoise-rive",
+      "sourceGlb": "public/assets/cars/ardoise-rive.glb",
+      "complete": true
+    },
+    {
+      "name": "garage-lineup",
+      "pass": "pass1",
+      "kind": "lineup",
+      "path": "renders/cars/pass1/garage-lineup.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 8,
+      "seconds": 30.56,
+      "buildSeconds": 0.37,
+      "totalSeconds": 30.93,
+      "peakMemoryMb": 1137.6,
+      "bytes": 828020,
+      "sha256": "425b20193a83d2054c6e8ce1695dacc11fa568345abf2be13704709e8d19d1b3",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.0,
+      "camera": {
+        "location": [
+          -2.4,
+          -17.6,
+          3.55
+        ],
+        "target": [
+          0.15,
+          0.35,
+          0.5
+        ],
+        "lensMm": 35.0
+      },
+      "car": null,
+      "sourceGlb": "public/assets/cars/*.glb (6 cars)",
+      "complete": true
+    },
+    {
+      "name": "port-meridian-establishing",
+      "pass": "pass1",
+      "kind": "city",
+      "path": "renders/city/pass1/port-meridian-establishing.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 9,
+      "seconds": 158.67,
+      "buildSeconds": 1.52,
+      "totalSeconds": 160.19,
+      "peakMemoryMb": 1223.4,
+      "bytes": 1276558,
+      "sha256": "757b1e00b2c36f4d8f6140e5edbb0a25d60ea3d7a49fd19f461f3220847370f4",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.15,
+      "camera": {
+        "location": [
+          2.35,
+          -8.8,
+          1.18
+        ],
+        "target": [
+          -0.55,
+          4.0,
+          2.05
+        ],
+        "lensMm": 27.0
+      },
+      "car": null,
+      "sourceGlb": "public/assets/city/*.glb + public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "veyra-merlino-front-three-quarter",
+      "pass": "pass1",
+      "kind": "car",
+      "path": "renders/cars/pass1/veyra-merlino-front-three-quarter.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 7,
+      "seconds": 63.81,
+      "buildSeconds": 0.55,
+      "totalSeconds": 64.37,
+      "peakMemoryMb": 1095.8,
+      "bytes": 826062,
+      "sha256": "f994e7a5dbdc0767821a9dbfda9c30dcb85a047e878304c2e50ef8248f5ce0f2",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.0,
+      "camera": {
+        "location": [
+          -3.7,
+          -5.75,
+          1.32
+        ],
+        "target": [
+          0.05,
+          -0.22,
+          0.55
+        ],
+        "lensMm": 58.0
+      },
+      "car": "veyra-merlino",
+      "sourceGlb": "public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "veyra-merlino-rear-three-quarter",
+      "pass": "pass1",
+      "kind": "car",
+      "path": "renders/cars/pass1/veyra-merlino-rear-three-quarter.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 7,
+      "seconds": 33.21,
+      "buildSeconds": 0.44,
+      "totalSeconds": 33.65,
+      "peakMemoryMb": 1088.6,
+      "bytes": 827583,
+      "sha256": "b4aedeefdb8a99cc79b5da1d0bae10bd07c3d273b6279e78c47574c53eccfacc",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.0,
+      "camera": {
+        "location": [
+          3.85,
+          6.05,
+          1.48
+        ],
+        "target": [
+          0.0,
+          0.12,
+          0.55
+        ],
+        "lensMm": 58.0
+      },
+      "car": "veyra-merlino",
+      "sourceGlb": "public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    },
+    {
+      "name": "veyra-merlino-side-profile",
+      "pass": "pass1",
+      "kind": "car",
+      "path": "renders/cars/pass1/veyra-merlino-side-profile.png",
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 7,
+      "seconds": 30.65,
+      "buildSeconds": 0.11,
+      "totalSeconds": 30.76,
+      "peakMemoryMb": 1102.0,
+      "bytes": 767897,
+      "sha256": "e4ded4eb2867470775edf1bbf58df1aeff3af782c912448bf5c8cbf05ae7c063",
+      "cyclesDevice": "CPU",
+      "denoiser": "OPENIMAGEDENOISE",
+      "engine": "CYCLES",
+      "exposure": 0.0,
+      "camera": {
+        "location": [
+          -8.75,
+          0.12,
+          0.98
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.57
+        ],
+        "lensMm": 74.0
+      },
+      "car": "veyra-merlino",
+      "sourceGlb": "public/assets/cars/veyra-merlino.glb",
+      "complete": true
+    }
+  ],
+  "generator": "blender/renders/render_hero.py",
+  "blenderVersion": "5.3.1",
+  "blenderBuildHash": "6dba84d904e6",
+  "architecture": "ARM64",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cyclesDevice": "CPU",
+  "denoiser": "OPENIMAGEDENOISE",
+  "renderer": "Cycles",
+  "viewportTransform": "AgX",
+  "passConfigs": {
+    "pass1": {
+      "width": 1280,
+      "height": 720,
+      "samples": 64,
+      "seed": 7,
+      "exposure": 0.0,
+      "look": "AgX - Medium High Contrast",
+      "key": [
+        -5.2,
+        -6.0,
+        5.6
+      ],
+      "key_energy": 900.0,
+      "key_size": [
+        6.0,
+        3.5
+      ],
+      "fill": [
+        6.0,
+        -4.0,
+        3.4
+      ],
+      "fill_energy": 300.0,
+      "fill_size": [
+        5.0,
+        3.0
+      ],
+      "rim": [
+        0.4,
+        7.2,
+        4.8
+      ],
+      "rim_energy": 800.0,
+      "rim_size": [
+        8.0,
+        2.0
+      ],
+      "top": [
+        0.0,
+        0.0,
+        8.2
+      ],
+      "top_energy": 350.0,
+      "top_size": [
+        7.0,
+        4.5
+      ],
+      "strip": null,
+      "floor_roughness": 0.16,
+      "floor_color": [
+        0.01,
+        0.011,
+        0.013
+      ],
+      "floor_noise": 0.08,
+      "world_strength": 0.55,
+      "city_width": 1280,
+      "city_height": 720,
+      "city_samples": 64
+    },
+    "final": {
+      "width": 1280,
+      "height": 720,
+      "samples": 128,
+      "seed": 11,
+      "exposure": 0.45,
+      "look": "AgX - Medium High Contrast",
+      "key": [
+        -5.8,
+        -6.6,
+        6.2
+      ],
+      "key_energy": 1750.0,
+      "key_size": [
+        7.0,
+        4.0
+      ],
+      "fill": [
+        6.6,
+        -4.6,
+        4.0
+      ],
+      "fill_energy": 560.0,
+      "fill_size": [
+        6.0,
+        3.5
+      ],
+      "rim": [
+        0.6,
+        8.2,
+        5.6
+      ],
+      "rim_energy": 1750.0,
+      "rim_size": [
+        9.0,
+        2.2
+      ],
+      "top": [
+        0.0,
+        0.0,
+        9.2
+      ],
+      "top_energy": 620.0,
+      "top_size": [
+        8.0,
+        5.0
+      ],
+      "strip": [
+        -4.8,
+        0.8,
+        2.8
+      ],
+      "strip_energy": 340.0,
+      "floor_roughness": 0.12,
+      "floor_color": [
+        0.008,
+        0.009,
+        0.011
+      ],
+      "floor_noise": 0.06,
+      "world_strength": 0.7,
+      "city_width": 1600,
+      "city_height": 900,
+      "city_samples": 112
+    }
+  },
+  "updatedAt": "2026-12-25T11:23:14+00:00",
+  "summary": {
+    "renderCount": 12,
+    "complete": 12,
+    "totalSeconds": 839.57,
+    "totalBytes": 11557275,
+    "passes": [
+      "final",
+      "pass1"
+    ]
+  }
+}
