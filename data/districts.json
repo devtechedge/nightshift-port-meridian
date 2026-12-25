@@ -1,0 +1,178 @@
+[
+  {
+    "id": "meridian-core",
+    "name": "Meridian Core",
+    "tagline": "Glass towers, old money and the river crossing.",
+    "description": "The financial heart of Port Meridian. Tight street grids, elevated expressways, an underpass and the sodium-lit boulevard where the fast crews meet.",
+    "skyTop": 461592,
+    "skyHorizon": 1779522,
+    "fog": 857124,
+    "fogDensity": 0.00055,
+    "ground": 856344,
+    "buildingPalette": [
+      857124,
+      1515571,
+      1845056,
+      923430,
+      1252398,
+      659740
+    ],
+    "accent": 16757575,
+    "windowColor": 16766346,
+    "lampColor": 16761466,
+    "buildingHeight": [
+      28,
+      148
+    ],
+    "buildingDensity": 1.15,
+    "props": [
+      "tower-glass",
+      "tower-stepped",
+      "midrise-brick",
+      "street-lamp",
+      "sign-totem",
+      "tunnel-portal"
+    ],
+    "lampSpacing": 32
+  },
+  {
+    "id": "east-docks",
+    "name": "East Docks",
+    "tagline": "Container yards, cranes and freight-lane chicanes.",
+    "description": "Working port. Gantry cranes loom over stacked containers, warehouses and wide industrial straights that punish a missed braking point.",
+    "skyTop": 658708,
+    "skyHorizon": 2501946,
+    "fog": 1448998,
+    "fogDensity": 0.0007,
+    "ground": 1053464,
+    "buildingPalette": [
+      1317410,
+      1844786,
+      2239024,
+      1054237,
+      1712684,
+      856600
+    ],
+    "accent": 16747559,
+    "windowColor": 16757844,
+    "lampColor": 16751946,
+    "buildingHeight": [
+      10,
+      46
+    ],
+    "buildingDensity": 0.95,
+    "props": [
+      "warehouse",
+      "crane",
+      "container-stack",
+      "street-lamp",
+      "tunnel-portal"
+    ],
+    "lampSpacing": 42
+  },
+  {
+    "id": "coastline",
+    "name": "Coastline",
+    "tagline": "Ocean road, sea walls and the breakwater.",
+    "description": "The ocean side of the city. Sweeping bends, tunnels cut into the cliff, palm-lined boulevards and hotels that glow pink at dawn.",
+    "skyTop": 1714496,
+    "skyHorizon": 16165242,
+    "fog": 5917278,
+    "fogDensity": 0.00048,
+    "ground": 1711140,
+    "buildingPalette": [
+      2761784,
+      3813704,
+      4864590,
+      1976890,
+      3811892,
+      2896708
+    ],
+    "accent": 16766624,
+    "windowColor": 16771528,
+    "lampColor": 16769200,
+    "buildingHeight": [
+      14,
+      74
+    ],
+    "buildingDensity": 0.8,
+    "props": [
+      "hotel",
+      "midrise-brick",
+      "palm",
+      "street-lamp",
+      "tunnel-portal",
+      "seawall"
+    ],
+    "lampSpacing": 38
+  },
+  {
+    "id": "ironwood-hills",
+    "name": "Ironwood Hills",
+    "tagline": "Switchbacks, pines and cold air.",
+    "description": "Forested mountain roads above the city. Blind apexes, guard rails, rock faces and a long descent with the lights of Port Meridian far below.",
+    "skyTop": 395800,
+    "skyHorizon": 1713718,
+    "fog": 1120806,
+    "fogDensity": 0.00085,
+    "ground": 924182,
+    "buildingPalette": [
+      793112,
+      1254432,
+      1714730,
+      660504,
+      1582122,
+      1055264
+    ],
+    "accent": 10475696,
+    "windowColor": 16766346,
+    "lampColor": 16765066,
+    "buildingHeight": [
+      6,
+      20
+    ],
+    "buildingDensity": 0.28,
+    "props": [
+      "pine",
+      "rock-outcrop",
+      "overlook-sign",
+      "street-lamp"
+    ],
+    "lampSpacing": 56
+  },
+  {
+    "id": "sunport-outskirts",
+    "name": "Sunport Outskirts",
+    "tagline": "Airport perimeter, wind farms and long straights.",
+    "description": "Dry scrub and logistics parks around Sunport International. Runway lights, radar dishes, wind turbines and the longest straights in the city.",
+    "skyTop": 1777976,
+    "skyHorizon": 15245946,
+    "fog": 7232078,
+    "fogDensity": 0.0004,
+    "ground": 4866100,
+    "buildingPalette": [
+      3814448,
+      4866104,
+      3027512,
+      5917242,
+      3947076,
+      2632756
+    ],
+    "accent": 16751411,
+    "windowColor": 16766346,
+    "lampColor": 16761856,
+    "buildingHeight": [
+      8,
+      36
+    ],
+    "buildingDensity": 0.55,
+    "props": [
+      "warehouse",
+      "control-tower",
+      "radar-dish",
+      "wind-turbine",
+      "street-lamp"
+    ],
+    "lampSpacing": 48
+  }
+]
