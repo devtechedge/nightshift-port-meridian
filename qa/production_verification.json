@@ -1,0 +1,336 @@
+{
+  "verifiedAt": "2026-12-25T13:41:50.483Z",
+  "url": "https://nightshift-port-meridian.vercel.app/",
+  "deployedCommit": "955932ff4e7f2f1da135ddba9789631b81e863eb",
+  "bootMs": 8047,
+  "raceStartMs": 334,
+  "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "chrome": "159.0.8154.113",
+  "requests": 69,
+  "checksTotal": 41,
+  "checksPassed": 41,
+  "checksFailed": 0,
+  "checks": [
+    {
+      "name": "GET / returns 200",
+      "ok": true,
+      "detail": "status 200, 2023 bytes"
+    },
+    {
+      "name": "index.html has the game title",
+      "ok": true,
+      "detail": "NIGHTSHIFT: PORT MERIDIAN"
+    },
+    {
+      "name": "index.html references hashed /static bundle",
+      "ok": true,
+      "detail": "/static/index-D_xBBnDe.js"
+    },
+    {
+      "name": "CSP header present",
+      "ok": true,
+      "detail": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' bl"
+    },
+    {
+      "name": "CSP forbids frame embedding",
+      "ok": true
+    },
+    {
+      "name": "X-Content-Type-Options nosniff",
+      "ok": true
+    },
+    {
+      "name": "X-Frame-Options DENY",
+      "ok": true
+    },
+    {
+      "name": "Referrer-Policy set",
+      "ok": true,
+      "detail": "strict-origin-when-cross-origin"
+    },
+    {
+      "name": "Permissions-Policy set",
+      "ok": true,
+      "detail": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    },
+    {
+      "name": "Strict-Transport-Security set",
+      "ok": true,
+      "detail": "max-age=63072000; includeSubDomains; preload"
+    },
+    {
+      "name": "Cache-Control on hashed asset (immutable)",
+      "ok": true,
+      "detail": "public, max-age=31536000, immutable"
+    },
+    {
+      "name": "GLB assets revalidate (short cache)",
+      "ok": true,
+      "detail": "public, max-age=3600, stale-while-revalidate=86400"
+    },
+    {
+      "name": "car manifest served with 24 cars",
+      "ok": true,
+      "detail": "74081 bytes"
+    },
+    {
+      "name": "city manifest served with 19 items",
+      "ok": true,
+      "detail": "21874 bytes"
+    },
+    {
+      "name": "player, AI and hypercar GLBs served as valid glTF",
+      "ok": true,
+      "detail": "5/5"
+    },
+    {
+      "name": "favicon.svg served",
+      "ok": true,
+      "detail": "497 bytes"
+    },
+    {
+      "name": "social preview served",
+      "ok": true,
+      "detail": "467871 bytes"
+    },
+    {
+      "name": "missing GLB returns 404",
+      "ok": true,
+      "detail": "status 404"
+    },
+    {
+      "name": "browser boots to the main menu",
+      "ok": true,
+      "detail": "8047 ms"
+    },
+    {
+      "name": "deployed build commit is identified",
+      "ok": true,
+      "detail": "955932ff4e7f2f1da135ddba9789631b81e863eb"
+    },
+    {
+      "name": "boot screen is the menu",
+      "ok": true
+    },
+    {
+      "name": "all 19 city GLBs loaded",
+      "ok": true,
+      "detail": "19 loaded, 0 failed"
+    },
+    {
+      "name": "current car GLB loaded and shown in showroom",
+      "ok": true,
+      "detail": "carsLoaded 1"
+    },
+    {
+      "name": "no asset load errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "WebGL canvas has real dimensions",
+      "ok": true,
+      "detail": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "GPU renderer identified",
+      "ok": true,
+      "detail": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "event starts into the live race scene",
+      "ok": true,
+      "detail": "334 ms to start"
+    },
+    {
+      "name": "autopilot car is accelerating in the race",
+      "ok": true,
+      "detail": {
+        "kmh": 30.136970054213652,
+        "progress": 22.854387992359666,
+        "fps": 60
+      }
+    },
+    {
+      "name": "3D race renders with buildings, chunks and opponents",
+      "ok": true,
+      "detail": {
+        "kmh": 51.650936434895335,
+        "progress": 40.191329613094126,
+        "pos": 1,
+        "fps": 60,
+        "draws": 756,
+        "chunks": 3
+      }
+    },
+    {
+      "name": "race completes and transitions to results",
+      "ok": true,
+      "detail": {
+        "success": true,
+        "position": 1,
+        "time": 62.799999999998924,
+        "reason": "Sprint complete"
+      }
+    },
+    {
+      "name": "race pays out cash and reputation",
+      "ok": true,
+      "detail": {
+        "cash": 14500,
+        "rep": 25,
+        "settle": {
+          "cash": 2500,
+          "rep": 25
+        }
+      }
+    },
+    {
+      "name": "event is recorded as completed",
+      "ok": true,
+      "detail": [
+        "pro-01"
+      ]
+    },
+    {
+      "name": "results screen rendered",
+      "ok": true
+    },
+    {
+      "name": "results verdict shown",
+      "ok": true,
+      "detail": "Victory"
+    },
+    {
+      "name": "save persists across a reload",
+      "ok": true,
+      "detail": {
+        "hasSave": true,
+        "cash": 14500,
+        "completed": [
+          "pro-01"
+        ],
+        "player": "Release Check"
+      }
+    },
+    {
+      "name": "Continue Career is available after reload",
+      "ok": true
+    },
+    {
+      "name": "coastline free roam runs on the production build",
+      "ok": true,
+      "detail": {
+        "mode": "free-roam",
+        "district": "coastline",
+        "kmh": 89.05809060674379,
+        "fps": 60,
+        "draws": 701,
+        "chunks": 3
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no failed network requests",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no external runtime requests",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "bootInfo": {
+    "screen": "menu",
+    "carsLoaded": 1,
+    "carsFailed": 0,
+    "cityLoaded": 19,
+    "cityFailed": 0,
+    "assetsErrors": [],
+    "gpu": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "fromGlb": true,
+    "canvas": [
+      1440,
+      900
+    ],
+    "title": "NIGHTSHIFT: PORT MERIDIAN",
+    "commit": "955932ff4e7f2f1da135ddba9789631b81e863eb"
+  },
+  "race": {
+    "start": {
+      "ms": 334,
+      "screen": "race",
+      "phase": "countdown"
+    },
+    "moving": {
+      "kmh": 30.136970054213652,
+      "progress": 22.854387992359666,
+      "fps": 60
+    },
+    "mid": {
+      "kmh": 51.650936434895335,
+      "progress": 40.191329613094126,
+      "pos": 1,
+      "fps": 60,
+      "draws": 756,
+      "chunks": 3
+    },
+    "finish": {
+      "screen": "results",
+      "cash": 14500,
+      "rep": 25,
+      "completed": [
+        "pro-01"
+      ],
+      "result": {
+        "success": true,
+        "position": 1,
+        "time": 62.799999999998924,
+        "reason": "Sprint complete"
+      },
+      "settle": {
+        "cash": 2500,
+        "rep": 25,
+        "cleanBonus": 0,
+        "medal": null,
+        "success": true,
+        "summary": "Victory"
+      }
+    },
+    "persisted": {
+      "hasSave": true,
+      "cash": 14500,
+      "completed": [
+        "pro-01"
+      ],
+      "player": "Release Check"
+    },
+    "districtInfo": {
+      "mode": "free-roam",
+      "district": "coastline",
+      "kmh": 89.05809060674379,
+      "fps": 60,
+      "draws": 701,
+      "chunks": 3
+    }
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "externalRequests": []
+  }
+}

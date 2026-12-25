@@ -16,8 +16,8 @@ This is a self-assessment: every number below was produced by a command in this 
 | Data + track validation | `bun run validate:data` | pass: 24 cars, 12 marques, 5 districts, 13 tracks (29.44 km), 34 events, 6 modes, 0 problems |
 | GLB manifest validation | `bun run validate:manifest` | pass: 24 cars / 48 GLBs / 285,046 main triangles; 19 city GLBs |
 | Dependency audit | `bun audit --production` / `bun audit` | 0 vulnerabilities (4 production packages / 110 packages) |
-| GitHub Actions CI (Linux, software WebGL) | run {{CI_RUN_ID}} | {{CI_STATUS}} |
-| Production verification | `node scripts/verify-production.mjs https://nightshift-port-meridian.vercel.app` | {{PROD_SUMMARY}} |
+| GitHub Actions CI (Linux, software WebGL) | run 51794274165 on the rebuilt `main` | success (19m38s) |
+| Production verification | `node scripts/verify-production.mjs https://nightshift-port-meridian.vercel.app` | 41/41 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 955932ff4e7f2f1da135ddba9789631b81e863eb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests) |
 | 10-minute soak | `node scripts/measure-perf.mjs --soak 600` | pass: 600 s continuous free roam, avg 60.0 FPS, 1% low avg 53.0 FPS, worst frame 2449.9 ms (start), heap 34.8 → 71.2 → 52.0 MB, 0 crashes |
 
 ### Unit + integration breakdown (Vitest, Node)
@@ -122,7 +122,7 @@ Raw data: [`qa/performance_report.json`](../qa/performance_report.json).
 - **1% low FPS** averages **35.7-42.5** across scenarios. Frame pacing is not perfect even when the average is 60.
 - **Worst frame** is a one-off hitch at race start: 1,466.7 ms in the lightweight sprint and 133-367 ms in the others (shader compilation + first GLB upload). Steady-state frames are much better; this hitch is not hidden.
 - **Machine load matters.** A first complete run taken immediately after heavy test work gave ~49-50 FPS with a blank-page baseline of 48.1 FPS, i.e. the machine, not the game, was the limiter. The table above is the idle-machine run and is the one reported. Both runs are in git history (`qa/performance_report.json`).
-- **600-second soak** ([`qa/soak_report.json`](../qa/soak_report.json)): {{SOAK_ONE_LINE}}.
+- **600-second soak** ([`qa/soak_report.json`](../qa/soak_report.json)): 600 s continuous free roam on Meridian Grand Loop: average 60.0 FPS (first 2 min 60, last 2 min 60), 1% low average 53.0 FPS, worst frame 2449.9 ms at start, heap 34.8 -> 71.2 -> 52.0 MB, max 805 draw calls / 119,408 triangles / 5 active chunks, 23 wall hits, 2 stuck recoveries, 0 crashes.
 - **Loading**: menu appears in 0.46-0.54 s after `goto` on the idle machine (2.7 s cold first load); an event starts into the race scene in 119-196 ms once the city/car GLBs are cached.
 
 ## 4. Visual QA cycles (real-time look)
@@ -182,9 +182,9 @@ I read the public AA-3D v2 dimensions and used them as a checklist. **This game 
 - Public repository: **https://github.com/devtechedge/nightshift-port-meridian** (public, default branch `main`).
 - Vercel team: `devtechedge1` (Devtechedge, Hobby). Project: `nightshift-port-meridian` (`prj_S4TmrNTSdSNRxjWFTI56S8tZZyZx`), git-linked to `devtechedge/nightshift-port-meridian`, production branch `main`, `ssoProtection: null`, `createDeployments: enabled`, Node 22.x, framework Vite.
 - Production URL: **https://nightshift-port-meridian.vercel.app**
-- Latest commit / deployment: {{FINAL_COMMIT}} -> deployment `{{FINAL_DEPLOYMENT}}` ({{FINAL_DEPLOY_STATE}}), verified by `scripts/verify-production.mjs` ({{PROD_SUMMARY}}).
+- Latest commit / deployment: `955932ff` (rebuilt main, 89 commits) -> deployment `dpl_51XPC83689DHRvKKteULufoWhB1S` (READY), verified by `scripts/verify-production.mjs` (41/41 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 955932ff4e7f2f1da135ddba9789631b81e863eb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests)).
 - Auto-deploy evidence: each push to `main` created a READY production deployment (e.g. `6e7e311` -> `dpl_3sdchmqCzJrCWm5UxkWYKB8mifDp`, `9729ee8` -> `dpl_9mRnnxNG9iU413aPTYS4dzBDVrDG`).
-- CI: `.github/workflows/ci.yml` runs typecheck, 152 unit/integration tests, data and manifest validation, production build, and the full desktop + mobile Playwright suite under software WebGL. Run {{CI_RUN_ID}}: {{CI_STATUS}}.
+- CI: `.github/workflows/ci.yml` runs typecheck, 152 unit/integration tests, data and manifest validation, production build, and the full desktop + mobile Playwright suite under software WebGL. Run 51794274165 on the rebuilt `main`: success (19m38s).
 - Production verification checks (from `qa/production_verification.json`): HTTP 200, hashed bundle, CSP and security headers, cache headers, 24-car and 19-item manifests, 5 spot-checked car GLBs as valid glTF, favicon and social preview, 404 for a missing GLB, browser boot, 13/19 city + car assets loaded, GPU string, live race accelerating and rendering opponents/buildings/chunks, race completion to results with payout, save persistence across reload, coastline free roam, zero page errors, zero console errors, zero failed requests, zero external requests.
 - Security: no secrets in the repo, all dependencies audited (0 vulnerabilities). See [SECURITY.md](../SECURITY.md).
 
