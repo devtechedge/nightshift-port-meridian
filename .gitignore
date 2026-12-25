@@ -12,6 +12,7 @@ blob-report/
 .DS_Store
 Thumbs.db
 *.log
+!qa/season_simulation.log
 *.tmp
 blender/**/__pycache__/
 blender/**/*.blend1
