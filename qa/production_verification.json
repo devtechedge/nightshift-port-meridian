@@ -1,20 +1,20 @@
 {
-  "verifiedAt": "2026-12-25T14:06:05.475Z",
+  "verifiedAt": "2026-12-25T20:00:28.025Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "dc9e374c95f7fd208a83521822466324a77b78ff",
-  "bootMs": 11568,
-  "raceStartMs": 436,
+  "deployedCommit": "0059be0f8657c86020ca0e473b56d77979dd80fc",
+  "bootMs": 6899,
+  "raceStartMs": 315,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
-  "requests": 69,
-  "checksTotal": 41,
-  "checksPassed": 41,
+  "requests": 72,
+  "checksTotal": 48,
+  "checksPassed": 48,
   "checksFailed": 0,
   "checks": [
     {
       "name": "GET / returns 200",
       "ok": true,
-      "detail": "status 200, 2023 bytes"
+      "detail": "status 200, 2449 bytes"
     },
     {
       "name": "index.html has the game title",
@@ -24,7 +24,30 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-COHHaaUL.js"
+      "detail": "/static/index-G6O9RXEG.js"
+    },
+    {
+      "name": "theme boot script loads before the module bundle",
+      "ok": true,
+      "detail": "boot at 760, bundle at 1768"
+    },
+    {
+      "name": "canonical and og:url point at the production alias",
+      "ok": true
+    },
+    {
+      "name": "theme-boot.js served as same-origin script",
+      "ok": true,
+      "detail": "894 bytes, application/javascript; charset=utf-8"
+    },
+    {
+      "name": "sitemap.xml served",
+      "ok": true,
+      "detail": "286 bytes"
+    },
+    {
+      "name": "robots.txt points at the sitemap",
+      "ok": true
     },
     {
       "name": "CSP header present",
@@ -94,6 +117,11 @@
       "detail": "467871 bytes"
     },
     {
+      "name": "live social preview is byte-identical to both committed copies",
+      "ok": true,
+      "detail": "live 467871 bytes 29f203f6fce4; docs/screenshots/social-preview.png: 467871 bytes 29f203f6fce4; public/social-preview.png: 467871 bytes 29f203f6fce4"
+    },
+    {
       "name": "missing GLB returns 404",
       "ok": true,
       "detail": "status 404"
@@ -101,12 +129,22 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "11568 ms"
+      "detail": "6899 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "dc9e374c95f7fd208a83521822466324a77b78ff"
+      "detail": "0059be0f8657c86020ca0e473b56d77979dd80fc"
+    },
+    {
+      "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
+      "ok": true,
+      "detail": {
+        "attr": "light",
+        "stored": "light",
+        "meta": "#dfe5ec",
+        "ink": "#dfe5ec"
+      }
     },
     {
       "name": "boot screen is the menu",
@@ -143,25 +181,25 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "436 ms to start"
+      "detail": "315 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
       "ok": true,
       "detail": {
-        "kmh": 30.25443169506814,
-        "progress": 22.923325293181605,
-        "fps": 45.5
+        "kmh": 30.136970054213652,
+        "progress": 22.854387992359666,
+        "fps": 60
       }
     },
     {
       "name": "3D race renders with buildings, chunks and opponents",
       "ok": true,
       "detail": {
-        "kmh": 51.76787647175654,
-        "progress": 40.31112502750275,
+        "kmh": 51.650936434895335,
+        "progress": 40.191329613094126,
         "pos": 1,
-        "fps": 44,
+        "fps": 60,
         "draws": 756,
         "chunks": 3
       }
@@ -226,9 +264,9 @@
       "detail": {
         "mode": "free-roam",
         "district": "coastline",
-        "kmh": 91.3172374618397,
-        "fps": 47.7,
-        "draws": 701,
+        "kmh": 86.58399021722191,
+        "fps": 60,
+        "draws": 704,
         "chunks": 3
       }
     },
@@ -267,24 +305,24 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "dc9e374c95f7fd208a83521822466324a77b78ff"
+    "commit": "0059be0f8657c86020ca0e473b56d77979dd80fc"
   },
   "race": {
     "start": {
-      "ms": 436,
+      "ms": 315,
       "screen": "race",
       "phase": "countdown"
     },
     "moving": {
-      "kmh": 30.25443169506814,
-      "progress": 22.923325293181605,
-      "fps": 45.5
+      "kmh": 30.136970054213652,
+      "progress": 22.854387992359666,
+      "fps": 60
     },
     "mid": {
-      "kmh": 51.76787647175654,
-      "progress": 40.31112502750275,
+      "kmh": 51.650936434895335,
+      "progress": 40.191329613094126,
       "pos": 1,
-      "fps": 44,
+      "fps": 60,
       "draws": 756,
       "chunks": 3
     },
@@ -321,9 +359,9 @@
     "districtInfo": {
       "mode": "free-roam",
       "district": "coastline",
-      "kmh": 91.3172374618397,
-      "fps": 47.7,
-      "draws": 701,
+      "kmh": 86.58399021722191,
+      "fps": 60,
+      "draws": 704,
       "chunks": 3
     }
   },

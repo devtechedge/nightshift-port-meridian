@@ -14,6 +14,8 @@ An original browser street-racing game set in a five-district coastal night city
 
 > The production URL serves the complete playable game, not a landing page. It is a fully client-side build: no accounts, no backend, no paid services. Your career is saved in this browser's `localStorage` (schema v3). Progress is local to the device and browser. All 24 vehicles and 12 marques are original fiction; see [Asset provenance](#asset-provenance-and-licensing).
 
+Release: [v1.0.0](https://github.com/devtechedge/nightshift-port-meridian/releases/tag/v1.0.0).
+
 ![NIGHTSHIFT: PORT MERIDIAN main menu](docs/screenshots/01-main-menu.png)
 
 ## Screenshots (real runtime captures)
@@ -251,7 +253,7 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 - **Unit + integration (Vitest)**: 10 test files, **165 tests, 165 passed**, including 47 audio helper tests, 26 race-session tests, 18 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 11 save/migration tests, 9 track tests, 8 engine tests and 4 integration tests. The integration suite includes the full 34-event season simulation, new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
 - **E2E (Playwright, real Chrome on the Adreno X1-45)**: desktop 11 passed + 1 skipped (mobile-only layout test); mobile 4 passed + 8 skipped (desktop-only scenarios). 0 failed. Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, keyboard driving, nitro, camera, pause/resume, autopilot race payout, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + exit, GLB load-failure fallback, and the 390 px phone layout in both themes.
-- **Production verification**: `scripts/verify-production.mjs` - 41/41 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 955932ff4e7f2f1da135ddba9789631b81e863eb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests). Report: [`qa/production_verification.json`](qa/production_verification.json).
+- **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 0059be0f8657c86020ca0e473b56d77979dd80fc, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: two explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §5](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`).
 - **AA-3D v2 matrix**: self-review across Form, Animation, Simulation, Behaviour, Look, Interaction and Grounding in [docs/QA_REPORT.md §8](docs/QA_REPORT.md). This is a quality lens only; the game has not been evaluated by Artificial Analysis and no AA-3D score or Elo is claimed.
