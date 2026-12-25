@@ -6,10 +6,10 @@ server-side game logic. The production deployment is a set of static files serve
 
 ## 1. What is deployed
 
-- Vite static build: `index.html` + one JS bundle (`/static/index-*.js`), one Three.js chunk, one CSS file and self-hosted font files.
-- Runtime data and assets: `/assets/cars/*.glb` (48), `/assets/cars/manifest.json`, `/assets/city/*.glb` (19), `/assets/city/manifest.json`, `/favicon.svg`, `/social-preview.png`, `/robots.txt`.
+- Vite static build: `index.html` + one JS bundle (`/static/index-*.js`), one Three.js chunk, one CSS file, self-hosted font files and the same-origin pre-paint theme script `/theme-boot.js`.
+- Runtime data and assets: `/assets/cars/*.glb` (48), `/assets/cars/manifest.json`, `/assets/city/*.glb` (19), `/assets/city/manifest.json`, `/favicon.svg`, `/social-preview.png`, `/robots.txt`, `/sitemap.xml`.
 - No environment variables are required by the deployed app. No secrets are baked into the bundle.
-- The only persistent state is a browser `localStorage` entry (`nightshift.save.v3`, plus one backup `nightshift.save.v3.backup` and `nightshift.settings.v1`).
+- The only persistent state is browser `localStorage`: the career save (`nightshift.save.v3`, plus one backup `nightshift.save.v3.backup`), settings (`nightshift.settings.v1`) and the interface theme preference (`nightshift.theme.v1`).
 
 ## 2. Threat model and controls
 
@@ -18,7 +18,7 @@ server-side game logic. The production deployment is a set of static files serve
 | Cross-site scripting (XSS) | The only user-controlled string is the driver name, plus save data read from localStorage. | Every template interpolation goes through `esc()` in `src/ui/screens.ts` / `src/ui/format.ts`. `innerHTML` is only assigned from those escaped templates. The 3D banner text is drawn on a canvas, not injected as HTML. No `eval`, `new Function` or `document.write`. |
 | Tampered save data | A player can edit their own localStorage. | `validateSave()` checks the full v3 schema before a save is accepted; `migrateSave()` normalises legacy v1/v2 saves, clamps values and drops unknown car ids and upgrade levels above 3; a corrupt primary falls back to the previous valid backup and otherwise starts clean. This protects game stability, not security: there is nothing to cheat on a single-player offline game. |
 | Prototype pollution via save JSON | Save JSON is parsed and copied field by field into a fresh object built by `createNewCareer` / explicit mapping. | Unknown keys are not copied. Upgrade categories are looked up from a fixed `UPGRADE_BY_ID` table. |
-| Third-party / supply chain | 4 production packages (`three`, three Fontsource packages), 110 packages including dev tooling. | `bun audit --production` and `bun audit`: 0 vulnerabilities found (checked 4 and 110 packages respectively, 25 Dec 2026). Dependencies are pinned in `bun.lock`. No CDN scripts or remote fonts: everything is self-hosted. |
+| Third-party / supply chain | 4 production packages (`three`, three Fontsource packages), 110 packages including dev tooling. | `bun audit --production` and `bun audit`: 0 vulnerabilities found (checked 4 and 110 packages respectively, 26 Dec 2026), and both audits run in CI. Dependencies are pinned in `bun.lock`. No CDN scripts or remote fonts: everything is self-hosted. |
 | External data exfiltration | None expected. | Production verification asserts zero requests to any origin other than the deployment itself. No outbound `fetch`, WebSocket, beacon or analytics code exists in `src/`. |
 | Clickjacking | Public demo could be embedded. | `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`. |
 | Content injection | Only static files we control. | Strict CSP from `vercel.json`: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`. |

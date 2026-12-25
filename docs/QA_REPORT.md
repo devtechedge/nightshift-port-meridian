@@ -13,8 +13,8 @@ This is a self-assessment: every number below was produced by a command in this 
 | Suite | Command | Result |
 |---|---|---|
 | Strict typecheck (app + tests) | `bun run typecheck` | pass, 0 diagnostics |
-| Unit + integration (Vitest) | `bun run test` | **9 files, 152 tests, 152 passed, 0 failed, 0 skipped** |
-| Browser E2E (Playwright, hardware Chrome on Adreno X1-45) | `bun run test:e2e` | **22 tests in 2 projects: 13 passed, 9 skipped (by design), 0 failed** (1.7 min) |
+| Unit + integration (Vitest) | `bun run test` | **10 files, 165 tests, 165 passed, 0 failed, 0 skipped** |
+| Browser E2E (Playwright, hardware Chrome on Adreno X1-45) | `bun run test:e2e` | **24 tests in 2 projects: 15 passed, 9 skipped (by design), 0 failed** (1.2 min) |
 | Data + track validation | `bun run validate:data` | pass: 24 cars, 12 marques, 5 districts, 13 tracks (29.44 km), 34 events, 6 modes, 0 problems |
 | GLB manifest validation | `bun run validate:manifest` | pass: 24 cars / 48 GLBs / 285,046 main triangles; 19 city GLBs |
 | Dependency audit | `bun audit --production` / `bun audit` | 0 vulnerabilities (4 production packages / 110 packages) |
@@ -30,15 +30,16 @@ This is a self-assessment: every number below was produced by a command in this 
 | `tests/unit/race.test.ts` | 26 | countdown, all six modes, free roam, traffic, ranking, wrong-way, barriers, nitro drain/recharge, drift chain, restart, recover, roadblocks, pursuit searching/escaped, balancing |
 | `tests/unit/career.test.ts` | 18 | event/chapter locks, rep gates, cash/rep rewards, clean-run and medal bonuses, purchases, upgrades, reset, customisation, progress |
 | `tests/unit/physics.test.ts` | 17 | acceleration, braking, determinism, steering signs, gearbox, reverse, nitro, drivetrain, surfaces, handbrake, collisions, NaN safety, reset, assists |
+| `tests/unit/theme.test.ts` | 13 | theme names, toggle order, storage key, stored-value fallback, `data-theme` + `theme-color` + `color-scheme` application, persistence, storage failure tolerance, icon and aria-label mapping |
 | `tests/unit/data.test.ts` | 12 | dataset counts, uniqueness, completeness, all classes and archetypes, chapter/event shape |
 | `tests/unit/save.test.ts` | 11 | new career, validation, round-trip, backup recovery, v1 and v2 migration, unsupported version, settings merge, storage failures |
 | `tests/unit/engine.test.ts` | 8 | torque curve, rev limiter, rpm/gear math, steering lock, drive force, drive split, ratings, estimates |
-| `tests/unit/track.test.ts` | 8 | all 13 tracks: length, curvature, checkpoints, tangents, self-clearance, interpolation, lateral location, wrap, surfaces, determinism |
+| `tests/unit/track.test.ts` | 9 | all 13 tracks: length, curvature, checkpoints, tangents, self-clearance, interpolation, lateral location, wrap, surfaces, determinism |
 | `tests/integration/career-season.test.ts` | 4 | new career -> race -> payout -> save -> reload; full 34-event season; garage select/upgrade/persist; audio fallback |
 
 ### E2E tests (Playwright, 2 projects)
 
-Desktop `1440x900` (`desktop-chromium`): 10 passed, 1 skipped (mobile-only layout test). Mobile `390x844` (`mobile-chromium`): 3 passed, 8 skipped (desktop-only driving/garage/map scenarios). Skipped tests are explicit `test.skip` guards on the project name, not failures.
+Desktop `1440x900` (`desktop-chromium`): 11 passed, 1 skipped (mobile-only layout test). Mobile `390x844` (`mobile-chromium`): 4 passed, 8 skipped (desktop-only driving/garage/map scenarios). Skipped tests are explicit `test.skip` guards on the project name, not failures.
 
 Covered flows:
 1. Boots to the main menu with the Blender showroom, 19 city GLBs + car GLB loaded from `/assets`, `fromGlb === true`, canvas has real dimensions, no runtime errors.
@@ -51,7 +52,8 @@ Covered flows:
 8. Settings: mph units, FPS toggle and rebinding throttle to I persist across reload.
 9. Free roam: traffic = 7, racers = 1, no event, W drives, pause -> Exit to map.
 10. GLB failure fallback: aborting the Fennec R19 GLB causes `fromGlb === false` and the race still runs with a procedural fallback car.
-11. Mobile layout (mobile project): menu, career, garage, map, collection, settings and credits do not overflow 390 px horizontally.
+11. Mobile layout (mobile project): menu, career, garage, map, collection, settings and credits do not overflow 390 px horizontally, in the dark and the light theme.
+12. Theme toggle (both projects): the toggle sits in the top-right cluster of every non-race screen, flips `data-theme` to light, updates `theme-color` and `color-scheme`, stores `nightshift.theme.v1`, restores the stored theme through the pre-paint boot script on a reload, and flips back to dark with zero console errors.
 
 ## 2. Completed end-to-end race scenarios
 
@@ -175,8 +177,8 @@ I read the public AA-3D v2 dimensions and used them as a checklist. **This game 
 | **Animation** | Wheel rotation, front steering, suspension load transfer affecting body roll/pitch, brake-light boost, engine/tyre pitch, traffic movement, nitro exhaust particles, police siren flash, showroom turntable, HUD transitions. | `src/vehicle/physics.ts`, `src/world/carModel.ts`, `src/world/effects.ts`, `docs/AUDIO.md` | No wheel compression visuals beyond model ride height; no crash deformation; intro camera sweep not implemented. |
 | **Simulation** | Four-wheel raycast-style model: per-wheel load, Pacejka lateral curve, friction ellipse, torque curve, 6-speed gearbox, reverse, FWD/RWD/AWD, surface grip, downforce, drag, handbrake drift, nitro, deterministic 120 Hz timestep, power/brake/upgrade effects. | `tests/unit/physics.test.ts` (17), `tests/unit/engine.test.ts` (8), `qa/performance_report.json` physics 0.3-0.6 ms | Simplified compared with a rigid-body engine; no true 3D suspension travel or jumps; traction control affects torque only; FWD is traction-limited off the line by design. |
 | **Behaviour** | AI racing line, corner-speed braking horizon, overtaking avoidance, personalities, mistakes, nitro, stuck recovery; lane-following traffic; police pursuit with heat, search, escape, bust and roadblocks. | `tests/unit/race.test.ts` (26), season simulation | AI does not defend aggressively or plan strategies; traffic only moves with race direction; roadblocks only at heat 3+ in Pursuit events; full 34-event season bot won 18/34 (cleared 34/34). |
-| **Look** | Night-lit districts with distinct palettes, wet/dry road roughness, emissive lamps and windows, headlight cone, braking/tail lights, fog, sky gradient, stars, rain, pooled smoke/nitro/sparks, 5 camera views in showroom, ACES tone mapping. | 22 runtime screenshots, 12 Cycles renders | Not photorealistic; WebGL look is stylised compared with the Cycles renders. Window emissive is simple. Rain is thin line streaks only, no tyre spray. |
-| **Interaction** | Keyboard + gamepad, rebindable keys with conflict warning, camera cycle, reset, pause/resume/restart/exit, HUD hide, 9 screens, garage upgrades and 9 customisation systems, car purchase, settings persistence, save/load with migration, audio sliders, difficulty presets. | E2E 13 passed, 9 skipped; unit/integration 152 | No touch driving controls; no replay/photo mode; no time-attack ghost. |
+| **Look** | Night-lit districts with distinct palettes, wet/dry road roughness, emissive lamps and windows, headlight cone, braking/tail lights, fog, sky gradient, stars, rain, pooled smoke/nitro/sparks, 5 camera views in showroom, ACES tone mapping, dark and light interface themes. | 32 runtime screenshots, 12 Cycles renders | Not photorealistic; WebGL look is stylised compared with the Cycles renders. Window emissive is simple. Rain is thin line streaks only, no tyre spray. |
+| **Interaction** | Keyboard + gamepad, rebindable keys with conflict warning, camera cycle, reset, pause/resume/restart/exit, HUD hide, 9 screens, light/dark theme toggle with persistence, garage upgrades and 9 customisation systems, car purchase, settings persistence, save/load with migration, audio sliders, difficulty presets. | E2E 15 passed, 9 skipped; unit/integration 165 | No touch driving controls; no replay/photo mode; no time-attack ghost. |
 | **Grounding** | Fully fictional, clearly labelled: 24 original fictional cars of 12 fictional marques; no real-brand models; provenance manifest for every asset; no downloaded assets; web content and renders clearly separated; performance measured, not assumed. | `ASSET_PROVENANCE.md`, this report | No real manufacturer licensing (0 licensed manufacturers); physics constants are tuned for arcade-sim feel, not validated against automotive measurements. |
 
 ## 6. Deployment evidence
@@ -186,13 +188,13 @@ I read the public AA-3D v2 dimensions and used them as a checklist. **This game 
 - Production URL: **https://nightshift-port-meridian.vercel.app**
 - Latest commit / deployment: `955932ff` (rebuilt main, 89 commits) -> deployment `dpl_51XPC83689DHRvKKteULufoWhB1S` (READY), verified by `scripts/verify-production.mjs` (41/41 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 955932ff4e7f2f1da135ddba9789631b81e863eb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests)).
 - Auto-deploy evidence: each push to `main` created a READY production deployment (e.g. `6e7e311` -> `dpl_3sdchmqCzJrCWm5UxkWYKB8mifDp`, `9729ee8` -> `dpl_9mRnnxNG9iU413aPTYS4dzBDVrDG`).
-- CI: `.github/workflows/ci.yml` runs typecheck, 152 unit/integration tests, data and manifest validation, production build, and the full desktop + mobile Playwright suite under software WebGL. Run 51794274165 on the rebuilt `main`: success (19m38s).
+- CI: `.github/workflows/ci.yml` has two jobs. `verify` runs typecheck, 165 unit/integration tests, dataset, manifest and docs validation, `bun audit --production` plus the full `bun audit`, and the production build. `e2e` needs `verify`, installs Chromium and runs the full desktop + mobile Playwright suite under software WebGL, uploading the report and test results on failure.
 - Production verification checks (from `qa/production_verification.json`): HTTP 200, hashed bundle, CSP and security headers, cache headers, 24-car and 19-item manifests, 5 spot-checked car GLBs as valid glTF, favicon and social preview, 404 for a missing GLB, browser boot, 13/19 city + car assets loaded, GPU string, live race accelerating and rendering opponents/buildings/chunks, race completion to results with payout, save persistence across reload, coastline free roam, zero page errors, zero console errors, zero failed requests, zero external requests.
 - Security: no secrets in the repo, all dependencies audited (0 vulnerabilities). See [SECURITY.md](../SECURITY.md).
 
 ## 7. Known limitations
 
-See the README's "Known limitations and incomplete content" section. In short: no licensed real-car models (24 fictional originals across 12 fictional marques), measured ~50 FPS (not 60) with 1% lows in the 20s and a one-off race-start hitch, stylised low-poly car visuals, no touch driving controls, simplified free-roam police and same-direction traffic, no multiplayer/accounts/cloud saves/replays, autopilot-based difficulty calibration only, and no native build.
+See the README's "Known limitations and incomplete content" section. In short: no licensed real-car models (24 fictional originals across 12 fictional marques), 59.9-60.0 FPS average on an idle machine with 1% lows of 35.7-42.5 FPS and a one-off race-start hitch, stylised low-poly car visuals, a light theme that restyles the interface while the 3D stage stays a night scene, no touch driving controls, simplified free-roam police and same-direction traffic, no multiplayer/accounts/cloud saves/replays, autopilot-based difficulty calibration only, and no native build.
 
 ## 8. Reproduce everything
 
@@ -202,6 +204,7 @@ bun run typecheck
 bun run test
 bun run validate:data
 bun run validate:manifest
+bun run validate:docs
 bun run build
 bun run test:e2e
 node scripts/measure-perf.mjs http://127.0.0.1:4317/

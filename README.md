@@ -28,7 +28,7 @@ Captured from the running browser build at 1440×900 on the target laptop (Snapd
 
 ![Results screen](docs/screenshots/05-results.png)
 
-The full set of 22 runtime captures (every screen, every district, all six event modes, mobile layout) is in [`qa/screenshots/`](qa/screenshots/). Offline Blender Cycles renders are kept separate from gameplay captures in [`renders/`](renders/) and labelled as offline renders.
+The full set of 32 runtime captures (every screen, every district, all six event modes, mobile layout, and the dark and light theme captures) is in [`qa/screenshots/`](qa/screenshots/). Offline Blender Cycles renders are kept separate from gameplay captures in [`renders/`](renders/) and labelled as offline renders.
 
 ## What is genuinely playable
 
@@ -39,6 +39,7 @@ The full set of 22 runtime captures (every screen, every district, all six event
 - **Garage**: 13 upgrade categories with real stat effects, 9 customisation systems, showroom with 5 camera views, test drive, reset to stock, before/after stats and cost confirmation.
 - **Audio**: synthesized engine per car type, tyres, wind, nitro, collisions, gear shifts, countdown, sirens and a procedural electronic score, all unlocked on the first click/key press.
 - **Keyboard and gamepad** controls with rebindable keys and conflict warnings.
+- **Dark and light interface**: a sun/moon toggle in the top bar of every non-race screen switches the whole interface between the night slate theme and a cool titanium light theme, stores the choice in `localStorage` (`nightshift.theme.v1`) and applies it before first paint.
 - **Save system** with schema validation, v1/v2 migration and automatic backup recovery.
 
 ### By the numbers (from the shipped data and manifests)
@@ -234,9 +235,10 @@ bun run preview
 
 # checks
 bun run typecheck          # strict TypeScript, app + tests
-bun run test               # 152 unit + integration tests
+bun run test               # 165 unit + integration tests
 bun run validate:data      # datasets + track geometry + asset references
 bun run validate:manifest  # GLB hashes, sizes, nodes, materials, triangle counts
+bun run validate:docs      # docs links, social preview mirror, public text rules
 bun run test:e2e           # Playwright E2E (desktop + mobile) against the preview build
 bun run qa:screenshots     # recapture qa/screenshots/*.png from the running build
 bun run qa:perf            # measure FPS / frame time / draw calls -> qa/performance_report.json
@@ -247,8 +249,8 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 ## Testing and QA
 
-- **Unit + integration (Vitest)**: 9 test files, **152 tests, 152 passed**, including 47 audio helper tests, 26 race-session tests, 18 career tests, 17 physics tests, 12 dataset tests, 11 save/migration tests, 8 engine tests, 3 track tests and 4 integration tests. The integration suite includes the full 34-event season simulation, new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
-- **E2E (Playwright, real Chrome on the Adreno X1-45)**: desktop 10 passed + 1 skipped (mobile-only layout test); mobile 3 passed + 8 skipped (desktop-only scenarios). 0 failed. Covers boot, new career, reload persistence, keyboard driving, nitro, camera, pause/resume, autopilot race payout, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + exit, and GLB load-failure fallback.
+- **Unit + integration (Vitest)**: 10 test files, **165 tests, 165 passed**, including 47 audio helper tests, 26 race-session tests, 18 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 11 save/migration tests, 9 track tests, 8 engine tests and 4 integration tests. The integration suite includes the full 34-event season simulation, new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
+- **E2E (Playwright, real Chrome on the Adreno X1-45)**: desktop 11 passed + 1 skipped (mobile-only layout test); mobile 4 passed + 8 skipped (desktop-only scenarios). 0 failed. Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, keyboard driving, nitro, camera, pause/resume, autopilot race payout, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + exit, GLB load-failure fallback, and the 390 px phone layout in both themes.
 - **Production verification**: `scripts/verify-production.mjs` - 41/41 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 955932ff4e7f2f1da135ddba9789631b81e863eb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests). Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: two explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §5](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`).
@@ -277,6 +279,7 @@ Stated plainly:
 - **No replay / photo mode or time-attack ghost.** The HUD can be hidden (H) for a clean view.
 - **Three-second countdown** and short skippable-free intros are minimal; there is no cinematic camera sweep before events.
 - **Difficulty balance** was calibrated with scripted autopilot runs (the bot won 18 of 34 events in the full-season run while clearing all 34); human win rates have not been measured in a formal playtest.
+- **Light theme scope.** The light theme restyles the interface (panels, text, controls, map and cards). The 3D stage stays a night scene in both themes, and the race HUD and pause overlay are fixed dark surfaces.
 - **Social preview** must be uploaded manually in GitHub repository Settings (GitHub has no API for it); the 1280×640 PNG is committed at `docs/screenshots/social-preview.png` and `public/social-preview.png`.
 - **No native Windows build.** The browser game on Vercel is the deliverable.
 
