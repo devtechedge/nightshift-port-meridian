@@ -2,7 +2,6 @@
 // upgrades into an effective, race-ready VehicleConfig.
 
 import type { CarCustomisation, InstalledUpgrade, VehicleConfig } from "../data/types";
-import { computeRatings, type DerivedStats } from "../vehicle/engine";
 
 export interface UpgradeCategory {
   id: string;
@@ -67,15 +66,6 @@ export function upgradeCost(car: VehicleConfig, categoryId: string, nextLevel: n
   return Math.round((base * mult * (1 + (nextLevel - 1) * 0.85)) / 50) * 50;
 }
 
-/** Total spent on a car's upgrade set. */
-export function totalUpgradeValue(car: VehicleConfig, upgrades: InstalledUpgrade[]): number {
-  let total = 0;
-  for (const u of upgrades) {
-    for (let lvl = 1; lvl <= u.level; lvl++) total += upgradeCost(car, u.category, lvl);
-  }
-  return total;
-}
-
 /**
  * Fold upgrades into a new VehicleConfig. The returned object keeps the same id
  * and identity fields but carries the modified performance values. Never mutates
@@ -111,10 +101,6 @@ export function applyUpgrades(car: VehicleConfig, upgrades: InstalledUpgrade[] =
     brakeForce: car.brakeForce * brakeMult,
     massKg: Math.max(700, car.massKg - massDrop),
   };
-}
-
-export function effectiveStats(car: VehicleConfig, upgrades: InstalledUpgrade[] = []): DerivedStats {
-  return computeRatings(applyUpgrades(car, upgrades));
 }
 
 // ---------------------------------------------------------------------------

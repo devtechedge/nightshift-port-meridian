@@ -6,7 +6,6 @@ import * as THREE from "three";
 let glowTex: THREE.Texture | null = null;
 let blobTex: THREE.Texture | null = null;
 let asphaltTex: THREE.Texture | null = null;
-let streakTex: THREE.Texture | null = null;
 
 function makeCanvas(w: number, h: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement("canvas");
@@ -94,21 +93,6 @@ export function getAsphaltTexture(): THREE.Texture {
   asphaltTex.colorSpace = THREE.SRGBColorSpace;
   asphaltTex.anisotropy = 4;
   return asphaltTex;
-}
-
-/** Thin vertical streak used for rain and nitro speed lines. */
-export function getStreakTexture(): THREE.Texture {
-  if (streakTex) return streakTex;
-  const { canvas, ctx } = makeCanvas(16, 64);
-  const g = ctx.createLinearGradient(0, 0, 0, 64);
-  g.addColorStop(0, "rgba(255,255,255,0)");
-  g.addColorStop(0.5, "rgba(255,255,255,0.9)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(6, 0, 4, 64);
-  streakTex = new THREE.CanvasTexture(canvas);
-  streakTex.colorSpace = THREE.SRGBColorSpace;
-  return streakTex;
 }
 
 /** Deterministic pseudo-random hash for placement decisions. */

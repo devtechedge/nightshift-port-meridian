@@ -4,8 +4,6 @@
 import type { VehicleConfig } from "../data/types";
 
 export const GRAVITY = 9.81;
-export const RPM_TO_RAD = (2 * Math.PI) / 60;
-
 /** Normalised torque curve: idle bleed, broad plateau from ~45% to ~85% of redline, soft drop after. */
 export function torqueFactor(rpm: number, redline: number): number {
   const x = Math.max(0, Math.min(1.08, rpm / Math.max(1, redline)));

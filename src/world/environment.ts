@@ -167,6 +167,3 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
   base.label = `${timeOfDay.replace("-", " ")} / ${weather.replace("-", " ")}`;
   return base;
 }
-
-export const TIME_OF_DAY_OPTIONS: TimeOfDay[] = ["night", "dusk", "golden-hour", "pre-dawn", "dawn", "overcast"];
-export const WEATHER_OPTIONS: Weather[] = ["clear", "light-rain", "wet-night"];

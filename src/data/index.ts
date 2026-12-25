@@ -65,24 +65,6 @@ export const CREWS_BY_ID: Record<string, CrewConfig> = indexById(CREWS);
 export const CHAPTERS_BY_ID: Record<string, ChapterConfig> = indexById(CHAPTERS);
 export const EVENTS_BY_ID: Record<string, EventConfig> = indexById(EVENTS);
 
-export const MODE_LABELS: Record<string, string> = {
-  circuit: "Circuit",
-  sprint: "Sprint",
-  drift: "Drift Trial",
-  drag: "Drag",
-  "time-attack": "Time Attack",
-  pursuit: "Pursuit / Escape",
-};
-
-export const MODE_ICONS: Record<string, string> = {
-  circuit: "◯",
-  sprint: "⟶",
-  drift: "∿",
-  drag: "⇉",
-  "time-attack": "◷",
-  pursuit: "◈",
-};
-
 export const CLASS_ORDER: Record<string, number> = {
   D: 0,
   C: 1,
@@ -91,14 +73,6 @@ export const CLASS_ORDER: Record<string, number> = {
   S: 4,
   "S+": 5,
 };
-
-export function eventsInChapter(chapterId: string): EventConfig[] {
-  return EVENTS.filter((e) => e.chapter === chapterId).sort((a, b) => a.order - b.order);
-}
-
-export function eventsForTrack(trackId: string): EventConfig[] {
-  return EVENTS.filter((e) => e.trackId === trackId);
-}
 
 /** Deterministic validation of the canonical JSON datasets. Returns a list of problems (empty = valid). */
 export function validateDataset(): string[] {

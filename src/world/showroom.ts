@@ -10,14 +10,6 @@ import { getGlowTexture } from "./textures";
 
 export type ShowroomView = "front34" | "side" | "rear34" | "interior" | "wheel";
 
-export const SHOWROOM_VIEWS: { id: ShowroomView; label: string }[] = [
-  { id: "front34", label: "Front 3/4" },
-  { id: "side", label: "Side" },
-  { id: "rear34", label: "Rear 3/4" },
-  { id: "interior", label: "Cabin" },
-  { id: "wheel", label: "Wheel" },
-];
-
 const VIEWS: Record<ShowroomView, { angle: number; radius: number; height: number; fov: number; lookY: number }> = {
   front34: { angle: 0.62, radius: 8.6, height: 1.55, fov: 36, lookY: 0.58 },
   side: { angle: Math.PI / 2, radius: 9.2, height: 1.1, fov: 32, lookY: 0.56 },

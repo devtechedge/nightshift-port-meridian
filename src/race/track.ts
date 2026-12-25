@@ -50,16 +50,6 @@ export const SURFACE_GRIP: Record<SurfaceType, number> = {
   grass: 0.45,
 };
 
-export const SURFACE_LABELS: Record<SurfaceType, string> = {
-  asphalt: "Asphalt",
-  "wet-asphalt": "Wet asphalt",
-  concrete: "Concrete",
-  painted: "Painted tarmac",
-  kerb: "Kerb",
-  dirt: "Dirt",
-  grass: "Grass",
-};
-
 export function surfaceGrip(surface: SurfaceType): number {
   return SURFACE_GRIP[surface] ?? 1;
 }

@@ -9,8 +9,6 @@ import {
   readStoredTheme,
   themeActionLabel,
   themeColour,
-  themeIcon,
-  themeLabel,
   themeToggleInner,
   type ThemeDocument,
 } from "../../src/ui/theme";
@@ -61,7 +59,6 @@ describe("theme helpers", () => {
     expect(THEME_COLOURS.dark).toBe("#05070b");
     expect(THEME_COLOURS.light).toBe("#dfe5ec");
     expect(themeColour("light")).not.toBe(themeColour("dark"));
-    expect(themeLabel("light")).toBe("light");
   });
 
   it("labels the toggle by the action it performs", () => {
@@ -118,13 +115,12 @@ describe("theme helpers", () => {
     expect(attrs["data-theme"]).toBe("light");
   });
 
-  it("renders sun in dark mode and moon in light mode, and both icons in the toggle", () => {
-    expect(themeIcon("dark")).toContain("<circle");
-    expect(themeIcon("light")).toContain("M21 12.8");
-    expect(themeIcon("dark")).not.toBe(themeIcon("light"));
+  it("renders both icons in the toggle and no emoji", () => {
     const inner = themeToggleInner();
     expect(inner).toContain("theme-toggle__icon--sun");
     expect(inner).toContain("theme-toggle__icon--moon");
+    expect(inner).toContain("<circle");
+    expect(inner).toContain("M21 12.8");
     expect(inner).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });

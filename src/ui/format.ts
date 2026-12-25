@@ -1,6 +1,5 @@
 // Formatting helpers for the UI.
 
-import { CARS_BY_ID, TRACKS_BY_ID } from "../data/index";
 import type { VehicleConfig } from "../data/types";
 
 export function esc(value: unknown): string {
@@ -27,22 +26,8 @@ export function timeStr(seconds: number | null | undefined): string {
   return `${String(m).padStart(2, "0")}:${s.toFixed(3).padStart(6, "0")}`;
 }
 
-export function shortTime(seconds: number | null | undefined): string {
-  if (seconds === null || seconds === undefined || !isFinite(seconds)) return "--";
-  return `${seconds.toFixed(2)}s`;
-}
-
 export function carName(car: VehicleConfig): string {
   return `${car.manufacturer} ${car.model}`;
-}
-
-export function carNameById(id: string): string {
-  const c = CARS_BY_ID[id];
-  return c ? `${c.manufacturer} ${c.model}` : id;
-}
-
-export function trackNameById(id: string): string {
-  return TRACKS_BY_ID[id]?.name ?? id;
 }
 
 export function cap(s: string): string {
@@ -106,12 +91,6 @@ export function timeOfDayLabel(t: string): string {
 export function pct(part: number, total: number): number {
   if (total <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((part / total) * 100)));
-}
-
-export function ordinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
 /** Read a CSS custom property from the document (falls back in non-DOM contexts). */

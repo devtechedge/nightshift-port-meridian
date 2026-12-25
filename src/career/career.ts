@@ -27,10 +27,6 @@ import type { CarCustomisation, OwnedCar } from "../data/types";
 
 export type EventStatus = "locked" | "available" | "completed";
 
-export function getChapter(chapterId: string): ChapterConfig | undefined {
-  return CHAPTERS_BY_ID[chapterId];
-}
-
 export function chapterEvents(chapterId: string): EventConfig[] {
   return EVENTS.filter((e) => e.chapter === chapterId).sort((a, b) => a.order - b.order);
 }
