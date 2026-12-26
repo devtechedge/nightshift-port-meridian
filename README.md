@@ -5,7 +5,7 @@ An original browser street-racing game set in a five-district coastal night city
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-nightshift--port--meridian.vercel.app-ffb347?style=for-the-badge&logo=vercel&logoColor=black)](https://nightshift-port-meridian.vercel.app)
 [![CI](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/ci.yml/badge.svg)](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/ci.yml)
 [![Built with Blender 5.3.1](https://img.shields.io/badge/3D-Blender%205.3.1%20%C2%B7%20Cycles%20CPU-orange?style=for-the-badge&logo=blender&logoColor=white)](docs/BLENDER_PIPELINE.md)
-[![Stack](https://img.shields.io/badge/TypeScript%20%C2%B7%20Three.js%200.186%20%C2%B7%20WebGL2-0b1220?style=for-the-badge&logo=threedotjs&logoColor=white)](#tech-stack)
+[![Stack](https://img.shields.io/badge/TypeScript%20%C2%B7%20Three.js%200.188%20%C2%B7%20WebGL2-0b1220?style=for-the-badge&logo=threedotjs&logoColor=white)](#tech-stack)
 [![License](https://img.shields.io/badge/License-MIT-35f0d0?style=for-the-badge)](LICENSE)
 
 ## Live Demo
@@ -170,7 +170,7 @@ Progression: events unlock through prerequisites and reputation; chapters unlock
 |---|---|
 | Language | TypeScript 5.9.3 (strict, `noUnusedLocals`, `noUnusedParameters`) |
 | Build | Vite 7.3.8, target ES2022 |
-| 3D | three.js 0.186.0 (WebGLRenderer, GLTFLoader, PMREMGenerator, RoomEnvironment) |
+| 3D | three.js 0.188.0 (WebGLRenderer, GLTFLoader, PMREMGenerator, RoomEnvironment) |
 | Audio | Web Audio API (synthesised, no samples) |
 | Rendering | WebGL2, ACES Filmic tone mapping, sRGB output |
 | UI | hand-written HTML templates + CSS design system (no UI framework) |
@@ -254,7 +254,7 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 - **Unit + integration (Vitest)**: 11 test files, **179 tests, 179 passed**, including 49 audio tests, 34 race-session tests, 18 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 13 save/migration tests, 9 track tests, 8 engine tests, 2 input tests and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
 - **E2E (Playwright, real Chrome on the Adreno X1-45)**: 34 tests in 2 projects - desktop 15 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 11 skipped (desktop-only scenarios); 21 passed, 13 skipped, 0 failed (59.3 s). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout in both themes, and the touch controls (including light-theme contrast and two-finger holds).
-- **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app at 2026-12-26T13:34:20Z (deployed commit 7bec8b64898f6905a52c5739c26d22b218a01abb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
+- **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app at 2026-12-26T16:48:07Z (deployed commit f1d8943480cdf3d249798fb58c4c011112af5bce, Adreno X1-45, 58.1-60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: two explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §5](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`).
 - **AA-3D v2 matrix**: self-review across Form, Animation, Simulation, Behaviour, Look, Interaction and Grounding in [docs/QA_REPORT.md §8](docs/QA_REPORT.md). This is a quality lens only; the game has not been evaluated by Artificial Analysis and no AA-3D score or Elo is claimed.

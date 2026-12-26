@@ -88,13 +88,13 @@ No sample files, no commercial music. Original work, MIT. Details: `docs/AUDIO.m
 
 | Component | Version | Licence | Use |
 |---|---|---|---|
-| three.js | 0.186.0 | MIT | WebGL2 renderer, GLTFLoader, PMREM, RoomEnvironment |
+| three.js | 0.188.0 | MIT | WebGL2 renderer, GLTFLoader, PMREM, RoomEnvironment |
 | Vite | 7.3.8 | MIT | dev server and production bundler |
 | TypeScript | 5.9.3 | Apache-2.0 | strict type system |
 | Vitest | 4.1.12 | MIT | unit and integration tests |
 | @playwright/test | 1.66.1 | Apache-2.0 | browser end-to-end tests |
 | tsx | 4.23.16 | MIT | TypeScript script runner |
-| @types/node, @types/three | 22.20.8 / 0.186.0 | MIT | type declarations |
+| @types/node, @types/three | 22.20.8 / 0.188.0 | MIT | type declarations |
 | @fontsource/barlow-condensed | 5.3.1 | SIL Open Font License 1.1 | display typeface, self-hosted via npm, bundled at build |
 | @fontsource-variable/manrope | 5.3.2 | SIL Open Font License 1.1 | body typeface, self-hosted via npm, bundled at build |
 | @fontsource-variable/jetbrains-mono | 5.3.1 | SIL Open Font License 1.1 | numeric/telemetry typeface, self-hosted via npm, bundled at build |
