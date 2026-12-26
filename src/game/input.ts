@@ -67,6 +67,8 @@ export class InputManager {
   private controls: SettingsState["controls"];
   private sensitivity: number;
   private attached = false;
+  private prevGamepadUpshift = false;
+  private prevGamepadDownshift = false;
   gamepadConnected = false;
   gamepadId = "";
 
@@ -188,20 +190,32 @@ export class InputManager {
         if (pad) {
           this.gamepadConnected = true;
           this.gamepadId = pad.id;
-          const g = mapGamepadToControl(pad, this.sensitivity);
+          // Sensitivity is applied once below, together with the keyboard and touch axes.
+          const g = mapGamepadToControl(pad, 1);
           if (Math.abs(g.steer) > 0.01) steer = g.steer;
           throttle = Math.max(throttle, g.throttle);
           brake = Math.max(brake, g.brake);
           handbrake = handbrake || g.handbrake;
           nitro = nitro || g.nitro;
+          // Shift buttons are held for many frames; treat them as one shift per press.
+          const upEdge = !!g.upshift && !this.prevGamepadUpshift;
+          const downEdge = !!g.downshift && !this.prevGamepadDownshift;
+          this.prevGamepadUpshift = !!g.upshift;
+          this.prevGamepadDownshift = !!g.downshift;
           if (c.manualGearbox) {
-            upshift = upshift || g.upshift;
-            downshift = downshift || g.downshift;
+            upshift = upshift || upEdge;
+            downshift = downshift || downEdge;
           }
+        } else {
+          this.prevGamepadUpshift = false;
+          this.prevGamepadDownshift = false;
         }
       } catch {
         /* gamepad API unavailable */
       }
+    } else {
+      this.prevGamepadUpshift = false;
+      this.prevGamepadDownshift = false;
     }
     // On-screen touch controls drive the same axes as the keyboard and gamepad.
     const touch = this.touchHeld;
