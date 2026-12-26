@@ -20,6 +20,7 @@ import { AssetManager } from "../world/assets";
 import { environmentFor } from "../world/environment";
 import type { ShowroomView } from "../world/showroom";
 import { InputManager } from "./input";
+import { effectiveCameraShake, tyreSlipLevel } from "./policies";
 import { GameAudio } from "../audio/audio";
 import type { CameraMode } from "../vehicle/camera";
 import type { TelemetrySnapshot } from "../telemetry/metrics";
@@ -91,6 +92,7 @@ export class Game {
   private resultHandled = false;
   private entryFeePaidFor: string | null = null;
   private launching = false;
+  private launchSeq = 0;
   private lastCollisionHits = 0;
   private attemptSeeds = new Map<string, number>();
   private bootError: string | null = null;
@@ -109,8 +111,8 @@ export class Game {
       this.save = createNewCareer("Driver");
       this.hasSave = false;
     }
-    // Stored standalone settings win if present
-    const settings = loadSettings(storage);
+    // Stored standalone settings win if present; otherwise keep the settings inside the loaded save.
+    const settings = loadSettings(storage, loaded.save ? loaded.save.settings : undefined);
     this.save.settings = settings;
     this.input = new InputManager(this.save.settings.controls, this.save.settings.steeringSensitivity);
     this.audio = new GameAudio();
@@ -130,6 +132,7 @@ export class Game {
       this.save.settings.graphics.quality = "low";
       this.save.settings.graphics.reflections = false;
     }
+    this.renderer.setQuality(this.save.settings.graphics.quality);
     this.audio.setMix(this.save.settings.audio);
   }
 
@@ -193,6 +196,7 @@ export class Game {
   lastTickError: string | null = null;
 
   private tick(dt: number, rawDt: number): void {
+    this.input.drivingContext = this.screen === "race" && !!this.session;
     if (this.screen === "race" && this.session) {
       this.handleRaceKeys();
       if (!this.paused) {
@@ -316,7 +320,7 @@ export class Game {
       speedKmh: p.sim.state.speedKmh,
       nitroActive: p.sim.state.nitroActive,
       carId: p.sim.car.id,
-      driftSlip: p.sim.state.drifting ? Math.abs(p.sim.state.driftAngle) : 0,
+      driftSlip: tyreSlipLevel(p.sim.state.driftAngle, p.sim.state.speedMs),
       onKerb: p.sim.state.surface === "kerb",
       wet: this.currentEvent ? this.currentEvent.conditions.weather !== "clear" : this.track ? this.track.config.weather !== "clear" : false,
       sirenActive: !!this.session.pursuit.active,
@@ -374,7 +378,10 @@ export class Game {
     // "race" did, so "Back to map" from the results kept the finished race alive.
     const inRaceFlow = this.screen === "race" || this.screen === "results";
     if (inRaceFlow && screen !== "race" && screen !== "results") {
+      this.launchSeq++;
       this.renderer.endRace();
+      this.input.reset();
+      this.input.drivingContext = false;
       this.session = null;
       this.track = null;
       this.currentEvent = null;
@@ -436,6 +443,12 @@ export class Game {
     const carId = opts.carId ?? this.save.currentCarId;
     if (!CARS_BY_ID[carId]) return false;
 
+    const launchId = ++this.launchSeq;
+    const prevCash = this.save.cash;
+    const prevFeeFor = this.entryFeePaidFor;
+    const prevDiscovered = [...this.save.discoveredDistricts];
+    const prevScreen = this.screen;
+
     // Entry fee (charged once per event attempt; retries from the results screen are free).
     if (event && !opts.noEntryFee) {
       const charge = chargeEntryFee(this.save, event);
@@ -444,14 +457,26 @@ export class Game {
         return false;
       }
       this.save = charge.save;
-      saveCareer(this.save, this.storage);
+      if (this.hasSave) saveCareer(this.save, this.storage);
     }
     if (event) this.entryFeePaidFor = event.id;
     if (!event && !this.save.discoveredDistricts.includes(trackCfg.district)) {
       // Free roam counts as visiting a district, so the world map marks it discovered.
       this.save.discoveredDistricts.push(trackCfg.district);
-      saveCareer(this.save, this.storage);
+      if (this.hasSave) saveCareer(this.save, this.storage);
     }
+
+    const rollbackFee = (): void => {
+      this.renderer.endRace();
+      this.entryFeePaidFor = prevFeeFor;
+      this.save = {
+        ...this.save,
+        cash: prevCash,
+        discoveredDistricts: [...prevDiscovered],
+      };
+      if (this.hasSave) saveCareer(this.save, this.storage);
+      this.audio.setMusicMode("menu");
+    };
 
     const car = effectiveCarForSave(this.save, carId);
     const track = buildTrack(trackCfg);
@@ -477,14 +502,48 @@ export class Game {
       autopilotNitro: opts.autopilotNitro ?? true,
       freeRoamHeat: event ? undefined : this.save.heat,
     };
+    // Keep the session local until the scene is built: the countdown must not tick while
+    // briefing is still on screen, and a failed load must not leave a half-live race.
     const session = new RaceSession(raceOpts);
     session.onCountdownBeep = (final) => this.audio.playCountdownBeep(final);
     session.onGearShift = (dir) => this.audio.playGearShift(dir);
+    session.onPursuitNotice = (message) => {
+      this.hooks.onToast?.(message, message.startsWith("Busted") ? "warn" : "success");
+    };
     if (opts.skipCountdown) {
       // run the countdown instantly
       let guard = 0;
       while (session.phase === "countdown" && guard++ < 1200) session.fixedStep(1 / 120, { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false });
     }
+
+    try {
+      await this.renderer.startRace({
+        session,
+        environment: env,
+        quality: this.save.settings.graphics.quality,
+        cameraMode: this.save.settings.camera,
+        shake: this.effectiveShake(),
+        particles: this.save.settings.graphics.particles,
+        reflections: this.save.settings.graphics.reflections,
+        playerCustomisation: this.save.ownedCars.find((c) => c.carId === carId)?.customisation,
+      });
+    } catch (err) {
+      rollbackFee();
+      if (this.screen !== prevScreen) this.screen = prevScreen;
+      this.session = null;
+      this.track = null;
+      this.currentEvent = null;
+      const message = err instanceof Error ? err.message : String(err);
+      this.hooks.onToast?.(`Could not start race: ${message}`, "error");
+      this.pushState();
+      return false;
+    }
+
+    if (launchId !== this.launchSeq) {
+      rollbackFee();
+      return false;
+    }
+
     this.session = session;
     this.track = track;
     this.currentEvent = event;
@@ -496,25 +555,19 @@ export class Game {
     this.paused = false;
     this.autopilot = opts.autopilot ?? false;
     this.screen = "race";
+    this.input.reset();
+    this.input.drivingContext = true;
+    this.renderer.setShake(this.effectiveShake());
 
     this.audio.setEngineCharacter(car.id);
     this.audio.setMusicMode("race");
-    await this.renderer.startRace({
-      session,
-      environment: env,
-      quality: this.save.settings.graphics.quality,
-      cameraMode: this.save.settings.camera,
-      shake: this.save.settings.cameraShake,
-      particles: this.save.settings.graphics.particles,
-      reflections: this.save.settings.graphics.reflections,
-      playerCustomisation: this.save.ownedCars.find((c) => c.carId === carId)?.customisation,
-    });
-    if (this.session !== session || this.screen !== "race") {
-      this.renderer.endRace();
-      return false;
-    }
     this.pushState();
     return true;
+  }
+
+  private effectiveShake(): number {
+    const reduceMotion = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return effectiveCameraShake(this.save.settings.cameraShake, reduceMotion);
   }
 
   private handleRaceFinished(): void {
@@ -563,8 +616,11 @@ export class Game {
   }
 
   exitRaceToMenu(): void {
+    this.launchSeq++;
     this.paused = false;
     this.renderer.endRace();
+    this.input.reset();
+    this.input.drivingContext = false;
     this.session = null;
     this.track = null;
     this.currentEvent = null;
@@ -579,8 +635,11 @@ export class Game {
   }
 
   exitRaceToMap(): void {
+    this.launchSeq++;
     this.paused = false;
     this.renderer.endRace();
+    this.input.reset();
+    this.input.drivingContext = false;
     this.session = null;
     this.track = null;
     this.currentEvent = null;
@@ -641,13 +700,17 @@ export class Game {
   selectCar(carId: string): void {
     if (!this.save.ownedCars.some((c) => c.carId === carId)) return;
     this.save = setCurrentCar(this.save, carId);
-    saveCareer(this.save, this.storage);
+    if (this.hasSave) saveCareer(this.save, this.storage);
     this.audio.playUiClick();
     void this.showCurrentCarInShowroom(carId);
     this.pushState();
   }
 
   buyCar(carId: string): boolean {
+    if (!this.hasSave) {
+      this.hooks.onToast?.("Start a career before buying cars", "warn");
+      return false;
+    }
     const res = buyCar(this.save, carId);
     if (!res.ok) {
       this.hooks.onToast?.(res.reason ?? "Cannot buy car", "error");
@@ -663,6 +726,10 @@ export class Game {
   }
 
   buyUpgrade(carId: string, categoryId: string): boolean {
+    if (!this.hasSave) {
+      this.hooks.onToast?.("Start a career before buying upgrades", "warn");
+      return false;
+    }
     const res = buyUpgrade(this.save, carId, categoryId);
     if (!res.ok) {
       this.hooks.onToast?.(res.reason ?? "Cannot buy upgrade", "error");
@@ -677,14 +744,14 @@ export class Game {
 
   resetCarUpgrades(carId: string): void {
     this.save = resetUpgrades(this.save, carId);
-    saveCareer(this.save, this.storage);
+    if (this.hasSave) saveCareer(this.save, this.storage);
     this.audio.playUiClick();
     this.pushState();
   }
 
   customiseCar(carId: string, patch: Partial<CarCustomisation>): void {
     this.save = updateCustomisation(this.save, carId, patch);
-    saveCareer(this.save, this.storage);
+    if (this.hasSave) saveCareer(this.save, this.storage);
     this.audio.playUiClick();
     void this.showCurrentCarInShowroom(carId);
     this.pushState();
@@ -701,7 +768,8 @@ export class Game {
     this.save.settings = next;
     saveSettings(next, this.storage);
     this.applySettings();
-    saveCareer(this.save, this.storage);
+    // Settings have their own key; never materialise a career save before one exists.
+    if (this.hasSave) saveCareer(this.save, this.storage);
     if (!silent) this.pushState();
   }
 
@@ -710,10 +778,9 @@ export class Game {
     const s = this.save.settings;
     this.input.setControls(s.controls, s.steeringSensitivity);
     this.applyAudioMix();
-    this.renderer.telemetry.quality = s.graphics.quality;
+    this.renderer.setQuality(s.graphics.quality);
     // Respect the operating system's reduced-motion preference over the in-game slider.
-    const reduceMotion = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.renderer.setShake(reduceMotion ? 0 : s.cameraShake);
+    this.renderer.setShake(this.effectiveShake());
     this.renderer.setCameraMode(s.camera);
   }
 

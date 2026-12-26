@@ -331,13 +331,13 @@ export function saveCareer(save: CareerSave, storage: StorageLike): boolean {
   }
 }
 
-export function loadSettings(storage: StorageLike): SettingsState {
+export function loadSettings(storage: StorageLike, fallback?: unknown): SettingsState {
   try {
     const text = storage.getItem(SETTINGS_KEY);
-    if (!text) return defaultSettings();
+    if (!text) return fallback !== undefined ? mergeSettings(fallback) : defaultSettings();
     return mergeSettings(JSON.parse(text));
   } catch {
-    return defaultSettings();
+    return fallback !== undefined ? mergeSettings(fallback) : defaultSettings();
   }
 }
 
