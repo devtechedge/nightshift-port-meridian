@@ -12,7 +12,7 @@ import {
   type SettingsState,
 } from "../data/index";
 import { applyRaceResult, buyCar, buyUpgrade, chargeEntryFee, effectiveCarForSave, eventStatus, resetUpgrades, setCurrentCar, updateCustomisation, type SettleResult } from "../career/career";
-import { createNewCareer, loadCareer, loadSettings, saveCareer, saveSettings, type StorageLike, type LoadResult } from "../persistence/save";
+import { SAVE_BACKUP_KEY, SAVE_KEY, SETTINGS_KEY, createNewCareer, loadCareer, loadSettings, saveCareer, saveSettings, type StorageLike, type LoadResult } from "../persistence/save";
 import { buildTrack, type TrackModel } from "../race/track";
 import { RaceSession, type RaceOptions, type RaceResult } from "../race/race";
 import { WorldRenderer } from "../world/renderer";
@@ -87,15 +87,17 @@ export class Game {
   private rafId = 0;
   private resultHandled = false;
   private entryFeePaidFor: string | null = null;
+  private launching = false;
   private attemptSeeds = new Map<string, number>();
   private bootError: string | null = null;
-  private fpsAccum = 0;
-  private lastSnapshotPush = 0;
+  /** Set when stored save data could not be read, so the UI can tell the player. */
+  loadNotice: string | null = null;
   webglAvailable = true;
 
   constructor(canvas: HTMLCanvasElement, storage: StorageLike) {
     this.storage = storage;
     const loaded: LoadResult = loadCareer(storage);
+    this.loadNotice = loaded.error;
     if (loaded.save) {
       this.save = loaded.save;
       this.hasSave = true;
@@ -139,11 +141,19 @@ export class Game {
     this.renderer.resize(window.innerWidth, window.innerHeight);
   };
 
+  /** A hidden tab stops delivering frames, so pause the race instead of letting it drift. */
+  private onVisibility = (): void => {
+    if (document.hidden && this.screen === "race" && !this.paused && this.session && this.session.phase !== "finished") {
+      this.togglePause();
+    }
+  };
+
   async init(): Promise<void> {
     this.input.attach();
     this.input.clearEdges();
     this.onResize();
     window.addEventListener("resize", this.onResize);
+    document.addEventListener("visibilitychange", this.onVisibility);
     this.screen = "menu";
     await this.showCurrentCarInShowroom();
     this.applyAudioMix();
@@ -156,6 +166,7 @@ export class Game {
   stop(): void {
     cancelAnimationFrame(this.rafId);
     window.removeEventListener("resize", this.onResize);
+    document.removeEventListener("visibilitychange", this.onVisibility);
     this.input.detach();
     this.audio.dispose();
   }
@@ -183,14 +194,19 @@ export class Game {
       if (!this.paused) {
         const inputBefore = this.input.getControlInput();
         const t0 = performance.now();
-        this.session.step(dt, inputBefore);
+        const steps = this.session.step(dt, inputBefore);
         const physicsMs = performance.now() - t0;
         this.renderer.setPhysicsMs(physicsMs);
-        this.input.clearEdges();
-        this.updateAudioForRace();
+        // Key edges (manual shifts) are only consumed once a physics step has seen them:
+        // on a 144 Hz display a frame can be shorter than the 120 Hz step and run zero steps.
+        if (steps > 0) this.input.clearEdges();
+        this.updateAudioForRace(dt);
         if (this.session.phase === "finished" && !this.resultHandled) {
           this.handleRaceFinished();
         }
+      } else {
+        // Nothing pressed while paused may fire when the race resumes.
+        this.input.clearEdges();
       }
     } else if (this.screen === "race" && !this.session) {
       this.screen = "menu";
@@ -202,14 +218,8 @@ export class Game {
     }
 
     this.renderer.frame(dt, rawDt);
-    this.fpsAccum += dt;
     if (this.hooks.onFrame) {
       this.hooks.onFrame(this.snapshot());
-    }
-    if (this.fpsAccum > 0.5) {
-      this.fpsAccum = 0;
-      if (this.screen === "race" && this.session && !this.paused) this.updateAudioForRace();
-      void this.lastSnapshotPush;
     }
   }
 
@@ -227,9 +237,13 @@ export class Game {
     if (this.input.consumePress("KeyH")) {
       this.hooks.onToggleHud?.();
     }
+    // Camera and reset presses are always consumed, so a press during pause is dropped
+    // instead of firing on the first frame after resume.
+    const camera = this.input.consumePress(c.camera);
+    const reset = this.input.consumePress(c.reset);
     if (!this.paused) {
-      if (this.input.consumePress(c.camera)) this.cycleCamera();
-      if (this.input.consumePress(c.reset) && this.session) {
+      if (camera) this.cycleCamera();
+      if (reset && this.session) {
         this.session.recoverPlayer();
         this.hooks.onToast?.("Vehicle reset to the racing line", "info");
       }
@@ -240,6 +254,7 @@ export class Game {
     if (this.screen !== "race") return;
     this.paused = !this.paused;
     this.audio.setMusicMode(this.paused ? "menu" : "race");
+    if (this.paused) this.silenceRaceAudio();
     this.pushState();
   }
 
@@ -278,10 +293,10 @@ export class Game {
     this.audio.setMuted(a.muted);
   }
 
-  private updateAudioForRace(): void {
+  private updateAudioForRace(dt: number): void {
     if (!this.session) return;
     const p = this.session.player;
-    this.audio.update(0, {
+    this.audio.update(dt, {
       rpm: p.sim.state.rpm,
       redline: p.sim.car.redlineRpm,
       throttle: p.sim.state.throttle,
@@ -295,6 +310,14 @@ export class Game {
       sirenActive: !!this.session.pursuit.active,
       sirenDistance: this.session.pursuit.active ? Math.max(0, this.session.pursuit.gap) : null,
     });
+  }
+
+  /**
+   * Fade every race layer (engine, tyres, wind, siren) to silence and stop ducking the
+   * music. Called whenever the race is paused, finished or torn down.
+   */
+  private silenceRaceAudio(): void {
+    this.audio.update(0, null);
   }
 
   async unlockAudio(): Promise<boolean> {
@@ -332,7 +355,13 @@ export class Game {
   }
 
   setScreen(screen: ScreenId): void {
-    if (this.screen === "race" && screen !== "race") {
+    // A race launch in progress owns the screen until the renderer is ready. Ignoring
+    // navigation here stops a back-click from tearing down a half-built race.
+    if (this.launching && screen !== "race" && screen !== "results") return;
+    // Leaving the race or the results screen tears the race down. Previously only leaving
+    // "race" did, so "Back to map" from the results kept the finished race alive.
+    const inRaceFlow = this.screen === "race" || this.screen === "results";
+    if (inRaceFlow && screen !== "race" && screen !== "results") {
       this.renderer.endRace();
       this.session = null;
       this.track = null;
@@ -343,6 +372,7 @@ export class Game {
     }
     this.screen = screen;
     if (screen !== "race") {
+      this.silenceRaceAudio();
       this.audio.setMusicMode(screen === "garage" || screen === "collection" || screen === "briefing" ? "garage" : screen === "results" ? "results" : "menu");
       if (screen === "menu" || screen === "garage" || screen === "collection") {
         void this.showCurrentCarInShowroom(this.save.currentCarId);
@@ -365,7 +395,26 @@ export class Game {
     return { ok: true };
   }
 
+  /** True while a race is being built, so the UI can disable the start buttons. */
+  get isLaunching(): boolean {
+    return this.launching;
+  }
+
+  /**
+   * Build and start a race. Only one launch can run at a time: a second click while the
+   * first is still loading used to charge the entry fee twice and build two sessions.
+   */
   async launchRace(opts: LaunchRaceOptions): Promise<boolean> {
+    if (this.launching) return false;
+    this.launching = true;
+    try {
+      return await this.startRace(opts);
+    } finally {
+      this.launching = false;
+    }
+  }
+
+  private async startRace(opts: LaunchRaceOptions): Promise<boolean> {
     const event = opts.eventId ? EVENTS_BY_ID[opts.eventId] ?? null : null;
     if (opts.eventId && !event) return false;
     const trackId = event ? event.trackId : opts.trackId ?? "meridian-grand-loop";
@@ -445,6 +494,10 @@ export class Game {
       reflections: this.save.settings.graphics.reflections,
       playerCustomisation: this.save.ownedCars.find((c) => c.carId === carId)?.customisation,
     });
+    if (this.session !== session || this.screen !== "race") {
+      this.renderer.endRace();
+      return false;
+    }
     this.pushState();
     return true;
   }
@@ -477,6 +530,8 @@ export class Game {
     } else {
       this.screen = "results";
     }
+    // The engine, tyres, wind and siren must not keep playing over the results screen.
+    this.silenceRaceAudio();
     this.pushState();
   }
 
@@ -496,6 +551,7 @@ export class Game {
     this.settle = null;
     this.entryFeePaidFor = null;
     this.screen = "menu";
+    this.silenceRaceAudio();
     this.audio.setMusicMode("menu");
     void this.showCurrentCarInShowroom(this.save.currentCarId);
     this.pushState();
@@ -511,6 +567,7 @@ export class Game {
     this.settle = null;
     this.entryFeePaidFor = null;
     this.screen = "map";
+    this.silenceRaceAudio();
     this.audio.setMusicMode("menu");
     this.pushState();
   }
@@ -524,9 +581,29 @@ export class Game {
     this.save.settings = loadSettings(this.storage);
     this.hasSave = true;
     saveCareer(this.save, this.storage);
+    this.applySettings();
     this.audio.playUiConfirm();
     this.screen = "career";
     this.pushState();
+  }
+
+  /**
+   * Delete the career and the standalone settings, then apply the defaults right away.
+   * Without applySettings() the old key bindings, audio mix and camera stayed live.
+   */
+  eraseCareer(): void {
+    try {
+      this.storage.removeItem(SAVE_KEY);
+      this.storage.removeItem(SAVE_BACKUP_KEY);
+      this.storage.removeItem(SETTINGS_KEY);
+    } catch {
+      /* storage unavailable: the in-memory career is still reset below */
+    }
+    this.save = createNewCareer("Driver");
+    this.hasSave = false;
+    this.attemptSeeds.clear();
+    this.applySettings();
+    this.setScreen("menu");
   }
 
   selectCar(carId: string): void {
@@ -591,13 +668,19 @@ export class Game {
     };
     this.save.settings = next;
     saveSettings(next, this.storage);
-    this.input.setControls(next.controls, next.steeringSensitivity);
-    this.applyAudioMix();
-    this.renderer.telemetry.quality = next.graphics.quality;
-    this.renderer.setShake(next.cameraShake);
-    this.renderer.setCameraMode(next.camera);
+    this.applySettings();
     saveCareer(this.save, this.storage);
     if (!silent) this.pushState();
+  }
+
+  /** Push the current settings into the input, audio and renderer. */
+  applySettings(): void {
+    const s = this.save.settings;
+    this.input.setControls(s.controls, s.steeringSensitivity);
+    this.applyAudioMix();
+    this.renderer.telemetry.quality = s.graphics.quality;
+    this.renderer.setShake(s.cameraShake);
+    this.renderer.setCameraMode(s.camera);
   }
 
   /** QA helper: fast-forward the active race by running real fixed simulation steps. */
