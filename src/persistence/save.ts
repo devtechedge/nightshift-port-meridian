@@ -36,6 +36,8 @@ export class MemoryStorage implements StorageLike {
 export const SAVE_KEY = "nightshift.save.v3";
 export const SAVE_BACKUP_KEY = "nightshift.save.v3.backup";
 export const SETTINGS_KEY = "nightshift.settings.v1";
+/** Keys the game consumes itself and never lets a player action claim. */
+export const RESERVED_KEY_CODES: ReadonlySet<string> = new Set(["KeyH"]);
 export const STARTER_CAR_ID = "ardoise-rive";
 export const STARTING_CASH = 12000;
 
@@ -232,12 +234,18 @@ export function mergeSettings(raw: unknown): SettingsState {
   const base = defaultSettings();
   if (!raw || typeof raw !== "object") return base;
   const o = raw as Partial<SettingsState>;
+  const controls = { ...base.controls, ...(o.controls ?? {}) };
+  // H is reserved for the race HUD toggle. Old saves may still bind it to an action;
+  // reset those bindings to their defaults instead of letting H fire twice.
+  for (const action of ["steerLeft", "steerRight", "throttle", "brake", "handbrake", "nitro", "upshift", "downshift", "camera", "reset", "pause"] as const) {
+    if (RESERVED_KEY_CODES.has(controls[action])) controls[action] = base.controls[action];
+  }
   return {
     ...base,
     ...o,
     audio: { ...base.audio, ...(o.audio ?? {}) },
     graphics: { ...base.graphics, ...(o.graphics ?? {}) },
-    controls: { ...base.controls, ...(o.controls ?? {}) },
+    controls,
   };
 }
 
@@ -265,16 +273,41 @@ export function loadCareer(storage: StorageLike): LoadResult {
     }
   };
 
+  let sawData = false;
+  let readFailed = false;
+  let primaryProblem: string | null = null;
   for (const [key, isBackup] of [[SAVE_KEY, false], [SAVE_BACKUP_KEY, true]] as [string, boolean][]) {
     const parsed = tryParse(key);
-    if (!parsed) continue;
-    if ("error" in parsed) continue;
+    if (!parsed) {
+      if (!isBackup) primaryProblem = "missing";
+      continue;
+    }
+    if ("error" in parsed) {
+      if (parsed.error === "storage read failed") {
+        readFailed = true;
+        if (!isBackup) primaryProblem = "could not be read";
+      } else {
+        sawData = true;
+        if (!isBackup) primaryProblem = "corrupt";
+      }
+      continue;
+    }
+    sawData = true;
     const migrated = migrateSave(parsed.raw);
     if (migrated.save) {
-      return { save: migrated.save, recoveredFromBackup: isBackup, migrated: migrated.migrated, error: isBackup ? "primary save corrupt; recovered from backup" : null };
+      return {
+        save: migrated.save,
+        recoveredFromBackup: isBackup,
+        migrated: migrated.migrated,
+        error: isBackup ? `primary save ${primaryProblem ?? "unusable"}; recovered from backup` : null,
+      };
     }
+    if (!isBackup) primaryProblem = "invalid";
   }
-  return { save: null, recoveredFromBackup: false, migrated: false, error: "no valid save found" };
+  // A first-time player has no stored data at all: that is not an error. Anything else
+  // means the save could not be read, which the game must tell the player about.
+  if (readFailed) return { save: null, recoveredFromBackup: false, migrated: false, error: "save data could not be read; started a new career" };
+  return { save: null, recoveredFromBackup: false, migrated: false, error: sawData ? "save data was unreadable; started a new career" : null };
 }
 
 /** Write the career save, keeping the previous valid primary as a backup. */

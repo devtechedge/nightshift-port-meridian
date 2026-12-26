@@ -84,6 +84,21 @@ describe("save model and persistence", () => {
     expect(loaded.error).toBeTruthy();
   });
 
+  it("reports no error for a first-time player with empty storage", () => {
+    const loaded = loadCareer(new MemoryStorage());
+    expect(loaded.save).toBeNull();
+    expect(loaded.error).toBeNull();
+  });
+
+  it("moves legacy H bindings off the reserved HUD key", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ controls: { throttle: "KeyH", camera: "KeyH", manualGearbox: true } }));
+    const loaded = loadSettings(storage);
+    expect(loaded.controls.throttle).toBe("KeyW");
+    expect(loaded.controls.camera).toBe("KeyC");
+    expect(loaded.controls.manualGearbox).toBe(true);
+  });
+
   it("migrates a v1 legacy save into the v3 shape", () => {
     const legacy = {
       version: 1,
