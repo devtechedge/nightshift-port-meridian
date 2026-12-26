@@ -254,7 +254,7 @@
   {
     "id": "runway-drag-strip",
     "name": "Runway 09 Drag Strip",
-    "subtitle": "Two lanes, four hundred metres",
+      "subtitle": "Two lanes, 400 to 800 metres",
     "district": "sunport-outskirts",
     "districts": ["sunport-outskirts"],
     "layout": "sprint",
