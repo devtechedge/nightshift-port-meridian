@@ -194,6 +194,8 @@ export class UI {
       return;
     }
     if (modal.type === "new-career" && e.code === "Enter") {
+      // Let a focused button (Cancel / Begin career) handle Enter natively.
+      if ((document.activeElement as HTMLElement | null)?.tagName === "BUTTON") return;
       e.preventDefault();
       const input = this.root.querySelector('[data-testid="input-player-name"]') as HTMLInputElement | null;
       const name = (input?.value ?? this.state.playerNameDraft).trim() || "Driver";

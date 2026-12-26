@@ -2476,13 +2476,16 @@ button {
   }
 }
 
-/* Narrow screens: keep the HUD tiles readable and the top controls out of their way. */
-@media (max-width: 640px) {
-  /* The topbar wraps to two rows at these widths, so content starts below it. */
+/* The topbar wraps to two rows on narrow screens, so content starts below it. */
+@media (max-width: 700px) {
   .page,
   .menu-layout {
     padding-top: 122px;
   }
+}
+
+/* Narrow screens: keep the HUD tiles readable and the top controls out of their way. */
+@media (max-width: 640px) {
   .hud__top-left {
     top: 10px;
     left: 12px;
