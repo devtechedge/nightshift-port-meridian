@@ -739,6 +739,42 @@ describe("GameAudio with Web Audio", () => {
     expect(FakeAudioContext.instances).toHaveLength(1);
   });
 
+  it("gives up on unlock when resume() never settles, so a later gesture can retry", async () => {
+    class HangingContext extends FakeAudioContext {
+      resume(): Promise<void> {
+        this.resumeCalls++;
+        return new Promise<void>(() => {});
+      }
+    }
+    globalAudio.AudioContext = HangingContext as unknown as typeof AudioContext;
+    const audio = new GameAudio();
+    activeAudios.push(audio);
+    const started = Date.now();
+    expect(await audio.unlock()).toBe(false);
+    expect(audio.isUnlocked).toBe(false);
+    expect(Date.now() - started).toBeLessThan(5_000);
+    // The pending unlock promise was cleared, so a second gesture starts a fresh attempt
+    // instead of waiting on the first one forever.
+    expect(await audio.unlock()).toBe(false);
+    expect(FakeAudioContext.instances).toHaveLength(1);
+    expect(FakeAudioContext.instances[0]?.resumeCalls).toBe(2);
+  });
+
+  it("returns false when an already-unlocked context is suspended and resume() never settles", async () => {
+    const { audio, ctx } = await createUnlockedAudio();
+    ctx.state = "suspended";
+    ctx.resume = () => {
+      ctx.resumeCalls++;
+      return new Promise<void>(() => {});
+    };
+    ctx.resumeCalls = 0;
+
+    const started = Date.now();
+    expect(await audio.unlock()).toBe(false);
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(ctx.resumeCalls).toBe(1);
+  });
+
   it("applies the master fader and per-bus race mix to real gain nodes", async () => {
     const { audio, ctx } = await createUnlockedAudio();
     const master = ctx.gains[0];

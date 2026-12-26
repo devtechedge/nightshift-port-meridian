@@ -528,14 +528,7 @@ export class GameAudio {
     if (this.unlocked && this.ctx) {
       const state = this.ctx.state as string;
       if ((state === "suspended" || state === "interrupted") && typeof this.ctx.resume === "function") {
-        try {
-          return this.ctx.resume().then(
-            () => this.isUnlocked,
-            () => false,
-          );
-        } catch {
-          return Promise.resolve(false);
-        }
+        return this.resumeWithTimeout(this.ctx).then((resumed) => resumed && this.isUnlocked);
       }
       return Promise.resolve(true);
     }
@@ -545,6 +538,32 @@ export class GameAudio {
       this.unlockPromise = null;
     });
     return this.unlockPromise;
+  }
+
+  /**
+   * Resume a context, but never wait forever: some browsers leave resume() pending when
+   * autoplay is blocked, which used to pin unlockPromise and silenced audio for the whole
+   * session. A timeout resolves false so the next user gesture can try again.
+   */
+  private resumeWithTimeout(ctx: AudioContext, ms = 1500): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const timeout = new Promise<boolean>((resolve) => {
+      timer = setTimeout(() => resolve(false), ms);
+      const maybeUnref = timer as unknown as { unref?: () => void };
+      if (typeof maybeUnref.unref === "function") maybeUnref.unref();
+    });
+    let resumed: Promise<boolean>;
+    try {
+      resumed = ctx.resume().then(
+        () => true,
+        () => false,
+      );
+    } catch {
+      resumed = Promise.resolve(false);
+    }
+    return Promise.race([resumed, timeout]).finally(() => {
+      if (timer !== null) clearTimeout(timer);
+    });
   }
 
   private async performUnlock(): Promise<boolean> {
@@ -574,7 +593,8 @@ export class GameAudio {
       if (!ctx) return false;
       const state = ctx.state as string;
       if ((state === "suspended" || state === "interrupted") && typeof ctx.resume === "function") {
-        await ctx.resume();
+        const resumed = await this.resumeWithTimeout(ctx);
+        if (!resumed) return false;
       }
       if (this.disposed || this.ctx !== ctx || (ctx.state as string) === "closed") return false;
 
