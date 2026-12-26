@@ -1,4 +1,8 @@
 // Time-of-day, weather and district lighting presets.
+//
+// One preset describes everything the render pipeline needs for a race:
+// sky gradient + optional sun/moon, fog, the three light rigs, road wetness,
+// and the grading/bloom parameters handed to the post-processing chain.
 
 import * as THREE from "three";
 import type { DistrictConfig, TimeOfDay, Weather } from "../data/index";
@@ -6,10 +10,24 @@ import type { DistrictConfig, TimeOfDay, Weather } from "../data/index";
 export interface EnvironmentPreset {
   id: string;
   label: string;
+  // --- sky / fog -----------------------------------------------------------
   skyTop: THREE.Color;
   skyHorizon: THREE.Color;
   fogColor: THREE.Color;
   fogDensity: number;
+  /** 0..1 strength of the sun disc (or moon when `moon` is true). */
+  sunDisc: number;
+  /** 0..1 strength of the wide glow around the sun/moon. */
+  sunGlow: number;
+  /** Draw a moon disc instead of the sun. */
+  moon: boolean;
+  /** 0..1 cloud coverage in the sky dome. */
+  cloudCover: number;
+  cloudColor: THREE.Color;
+  /** 0..1 warm city-glow band hugging the horizon. */
+  horizonGlow: number;
+  horizonGlowColor: THREE.Color;
+  // --- light rig -----------------------------------------------------------
   hemiSky: THREE.Color;
   hemiGround: THREE.Color;
   hemiIntensity: number;
@@ -17,19 +35,37 @@ export interface EnvironmentPreset {
   sunIntensity: number;
   sunElevation: number; // radians above horizon
   sunAzimuth: number;
+  ambientColor: THREE.Color;
+  ambientIntensity: number;
   exposure: number;
+  // --- road / weather ------------------------------------------------------
   roadRoughness: number;
   wetness: number; // 0..1
   rain: boolean;
   stars: boolean;
   lampIntensity: number;
   windowGlow: number;
-  ambientColor: THREE.Color;
-  ambientIntensity: number;
+  /** 0..1 strength of the wet-road mirror reflection. */
+  reflectionStrength: number;
+  // --- image pipeline ------------------------------------------------------
+  envIntensity: number;
+  bloomStrength: number;
+  bloomRadius: number;
+  bloomThreshold: number;
+  vignette: number;
+  grain: number;
+  saturation: number;
+  contrast: number;
 }
 
 function c(hex: number): THREE.Color {
   return new THREE.Color(hex);
+}
+
+/** Unit vector pointing from the scene toward the sun (or moon). */
+export function sunDirection(env: EnvironmentPreset): THREE.Vector3 {
+  const ce = Math.cos(env.sunElevation);
+  return new THREE.Vector3(Math.cos(env.sunAzimuth) * ce, Math.sin(env.sunElevation), Math.sin(env.sunAzimuth) * ce).normalize();
 }
 
 export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district: DistrictConfig): EnvironmentPreset {
@@ -43,6 +79,13 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
     skyHorizon: c(district.skyHorizon).lerp(c(0x16223a), nightMix),
     fogColor: c(district.fog).lerp(c(0x0b1422), nightMix),
     fogDensity: district.fogDensity,
+    sunDisc: 0,
+    sunGlow: 0.28,
+    moon: true,
+    cloudCover: 0.24,
+    cloudColor: c(0x1b2a44),
+    horizonGlow: 0.55,
+    horizonGlowColor: c(district.accent).lerp(c(0xff9a52), 0.55),
     hemiSky: c(0x8094c4),
     hemiGround: c(0x1a1512),
     hemiIntensity: 0.8,
@@ -50,6 +93,8 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
     sunIntensity: 0.85,
     sunElevation: 0.95,
     sunAzimuth: 0.7,
+    ambientColor: c(0x334466),
+    ambientIntensity: 0.62,
     exposure: 1.05,
     roadRoughness: 0.42,
     wetness: 0,
@@ -57,8 +102,15 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
     stars: true,
     lampIntensity: 1.0,
     windowGlow: 1.0,
-    ambientColor: c(0x334466),
-    ambientIntensity: 0.62,
+    reflectionStrength: 0.55,
+    envIntensity: 1.25,
+    bloomStrength: 0.1,
+    bloomRadius: 0.35,
+    bloomThreshold: 2.6,
+    vignette: 0.4,
+    grain: 0.045,
+    saturation: 1.08,
+    contrast: 1.06,
   };
 
   switch (timeOfDay) {
@@ -74,10 +126,22 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.hemiSky = c(0x9a8fc0);
       base.hemiGround = c(0x2a1a18);
       base.hemiIntensity = 0.74;
-      base.exposure = 1.12;
-      base.stars = false;
       base.ambientColor = c(0x5a4a6a);
       base.ambientIntensity = 0.48;
+      base.exposure = 1.12;
+      base.stars = false;
+      base.sunDisc = 0.9;
+      base.sunGlow = 0.95;
+      base.moon = false;
+      base.cloudCover = 0.42;
+      base.cloudColor = c(0x5a3a4a);
+      base.horizonGlow = 0.6;
+      base.horizonGlowColor = c(0xff7a4a);
+      base.reflectionStrength = 0.7;
+      base.bloomStrength = 0.1;
+      base.bloomRadius = 0.35;
+      base.bloomThreshold = 2.8;
+      base.vignette = 0.36;
       break;
     case "golden-hour":
       base.skyTop = c(0x2f4a7a);
@@ -91,13 +155,25 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.hemiSky = c(0xffd9b0);
       base.hemiGround = c(0x3a2a20);
       base.hemiIntensity = 0.95;
-      base.exposure = 1.02;
-      base.stars = false;
-      base.stars = false;
       base.ambientColor = c(0x8a6a5a);
       base.ambientIntensity = 0.55;
+      base.exposure = 1.02;
+      base.stars = false;
       base.lampIntensity = 0.55;
       base.windowGlow = 0.5;
+      base.sunDisc = 1.0;
+      base.sunGlow = 1.0;
+      base.moon = false;
+      base.cloudCover = 0.3;
+      base.cloudColor = c(0xffc9a2);
+      base.horizonGlow = 0.4;
+      base.horizonGlowColor = c(0xffa86a);
+      base.reflectionStrength = 0.45;
+      base.bloomStrength = 0.08;
+      base.bloomRadius = 0.32;
+      base.bloomThreshold = 3.0;
+      base.vignette = 0.3;
+      base.saturation = 1.05;
       break;
     case "pre-dawn":
       base.skyTop = c(0x071226);
@@ -109,9 +185,18 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.sunElevation = 0.3;
       base.sunAzimuth = 3.6;
       base.hemiIntensity = 0.6;
+      base.ambientIntensity = 0.5;
       base.exposure = 1.08;
       base.stars = true;
-      base.ambientIntensity = 0.5;
+      base.sunDisc = 0.0;
+      base.sunGlow = 0.34;
+      base.moon = true;
+      base.cloudCover = 0.3;
+      base.cloudColor = c(0x2a3a55);
+      base.horizonGlow = 0.62;
+      base.horizonGlowColor = c(0x7a9aff);
+      base.bloomStrength = 0.1;
+      base.bloomThreshold = 2.7;
       break;
     case "dawn":
       base.skyTop = c(0x2c3e66);
@@ -123,6 +208,15 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.hemiIntensity = 0.85;
       base.exposure = 1.06;
       base.stars = false;
+      base.sunDisc = 0.95;
+      base.sunGlow = 0.9;
+      base.moon = false;
+      base.cloudCover = 0.4;
+      base.cloudColor = c(0xffb7a8);
+      base.horizonGlow = 0.45;
+      base.horizonGlowColor = c(0xff9a8b);
+      base.bloomStrength = 0.09;
+      base.bloomThreshold = 2.9;
       break;
     case "overcast":
       base.skyTop = c(0x6b7684);
@@ -136,6 +230,18 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.exposure = 1.0;
       base.lampIntensity = 0.5;
       base.windowGlow = 0.5;
+      base.sunDisc = 0;
+      base.sunGlow = 0.12;
+      base.moon = false;
+      base.cloudCover = 0.94;
+      base.cloudColor = c(0xb9c2ca);
+      base.horizonGlow = 0.16;
+      base.horizonGlowColor = c(0xc4ccd4);
+      base.reflectionStrength = 0.35;
+      base.bloomStrength = 0.05;
+      base.bloomThreshold = 3.6;
+      base.saturation = 0.94;
+      base.vignette = 0.34;
       break;
     case "night":
     default:
@@ -149,6 +255,10 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.roadRoughness = 0.2;
       base.fogDensity *= 1.22;
       base.exposure *= 1.06;
+      base.cloudCover = Math.max(base.cloudCover, 0.66);
+      base.cloudColor = base.cloudColor.clone().lerp(c(0x3a4658), 0.45);
+      base.reflectionStrength = Math.max(base.reflectionStrength, 0.8);
+      base.bloomStrength += 0.02;
       break;
     case "wet-night":
       base.wetness = 0.92;
@@ -157,6 +267,10 @@ export function environmentFor(timeOfDay: TimeOfDay, weather: Weather, district:
       base.fogDensity *= 1.35;
       base.exposure *= 1.1;
       base.skyHorizon = base.skyHorizon.clone().lerp(c(0x2a3c5a), 0.35);
+      base.cloudCover = Math.max(base.cloudCover, 0.62);
+      base.cloudColor = base.cloudColor.clone().lerp(c(0x1c2a44), 0.5);
+      base.reflectionStrength = 1.0;
+      base.bloomStrength += 0.03;
       break;
     case "clear":
     default:

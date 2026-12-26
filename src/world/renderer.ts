@@ -1,11 +1,19 @@
 // WorldRenderer owns the single WebGLRenderer and switches between the
 // showroom (menus, garage, collection) and the live race world.
+//
+// Image pipeline: the scene renders into a half-float MSAA target, bloom and a
+// film grade run in PostFX, and three's OutputPass applies ACES tone mapping
+// and the sRGB conversion. Low quality (and software WebGL) renders straight
+// to the canvas. A shadow-casting key light follows the player, the sky dome
+// is a procedural shader and each time-of-day/weather preset gets its own
+// PMREM environment map for reflections.
 
 import * as THREE from "three";
 import { CARS_BY_ID, type CarCustomisation, type VehicleConfig } from "../data/index";
 import { AssetManager } from "./assets";
 import { createCarVisual, type CarVisual } from "./carModel";
-import type { EnvironmentPreset } from "./environment";
+import { sunDirection, type EnvironmentPreset } from "./environment";
+import { createRaceEnvironment } from "./envmaps";
 import { RaceEffects } from "./effects";
 import { Showroom, createEnvironmentTexture, createNightEnvironmentTexture, type ShowroomView } from "./showroom";
 import { buildTrackScene, type TrackScene } from "./trackScene";
@@ -13,8 +21,9 @@ import { ChaseCamera, type CameraMode } from "../vehicle/camera";
 import type { RaceSession } from "../race/race";
 import { sampleAt } from "../race/track";
 import { Telemetry, type TelemetrySnapshot } from "../telemetry/metrics";
-import { getGlowTexture, hash01 } from "./textures";
-// (hash01 is used for the deterministic star field)
+import { getGlowTexture } from "./textures";
+import { PostFX, DEFAULT_POST, qualityProfile, type PostSettings, type RenderQuality } from "./postfx";
+import { createSkyDome, moveSkyDome, updateSkyDome, type SkyDome } from "./sky";
 
 export interface RaceViewOptions {
   session: RaceSession;
@@ -33,6 +42,32 @@ interface RacerVisual {
   siren: THREE.Group | null;
 }
 
+/** Grade used for the showroom / garage studio. */
+const SHOWROOM_POST: PostSettings = {
+  ...DEFAULT_POST,
+  bloomStrength: 0.12,
+  bloomRadius: 0.4,
+  bloomThreshold: 2.4,
+  vignette: 0.32,
+  grain: 0.016,
+  saturation: 1.06,
+  contrast: 1.05,
+};
+
+const SHADOW_EXTENT = 85;
+
+function postFromEnvironment(env: EnvironmentPreset): PostSettings {
+  return {
+    bloomStrength: env.bloomStrength,
+    bloomRadius: env.bloomRadius,
+    bloomThreshold: env.bloomThreshold,
+    vignette: env.vignette,
+    grain: env.grain,
+    saturation: env.saturation,
+    contrast: env.contrast,
+  };
+}
+
 export class WorldRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly assets: AssetManager;
@@ -44,6 +79,13 @@ export class WorldRenderer {
   private envTexture: THREE.Texture | null;
   private nightEnvTexture: THREE.Texture | null;
   private showroomCar: VehicleConfig | null = null;
+  private postfx: PostFX;
+  private quality: RenderQuality = "high";
+  private cssWidth = 1;
+  private cssHeight = 1;
+  private clock = 0;
+  private showroomClock = 0;
+  private envMaps = new Map<string, THREE.Texture>();
 
   // Race-specific
   private raceScene: THREE.Scene | null = null;
@@ -55,11 +97,14 @@ export class WorldRenderer {
   private roadblockVisuals: Map<number, CarVisual> = new Map();
   private headlight: THREE.SpotLight | null = null;
   private headlightTarget: THREE.Object3D | null = null;
-  private skyMat: THREE.ShaderMaterial | null = null;
-  private stars: THREE.Points | null = null;
+  private sunLight: THREE.DirectionalLight | null = null;
+  private sunDir = new THREE.Vector3(0, 1, 0);
+  private skyDome: SkyDome | null = null;
+  private raceSettings: PostSettings = { ...DEFAULT_POST };
+  /** Grade used for the showroom / garage studio. */
+  readonly showroomPost: PostSettings = { ...SHOWROOM_POST };
   private lastActiveChunks = 0;
   private lastActiveVehicles = 0;
-  private clock = 0;
   private lastPhysicsMs = 0.1;
   private smokeTimer = 0;
   private nitroTimer = 0;
@@ -68,16 +113,21 @@ export class WorldRenderer {
   constructor(canvas: HTMLCanvasElement, assets: AssetManager) {
     this.assets = assets;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance", stencil: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.renderer.shadowMap.enabled = false;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Telemetry reads the whole frame (shadow + main + post passes), so the
+    // per-render auto reset is disabled and the counter is reset once per frame.
+    this.renderer.info.autoReset = false;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.25, 3200);
     this.cameraRig = new ChaseCamera(this.camera);
     this.envTexture = createEnvironmentTexture(this.renderer);
     this.nightEnvTexture = createNightEnvironmentTexture(this.renderer);
     this.showroom = new Showroom(assets, this.envTexture);
+    this.postfx = new PostFX(this.renderer, this.quality);
     this.telemetry.gpuRenderer = this.readGpuRenderer();
   }
 
@@ -92,14 +142,42 @@ export class WorldRenderer {
     }
   }
 
+  /** Switch render quality. Called on race start and when settings change. */
+  setQuality(quality: RenderQuality): void {
+    this.quality = quality;
+    const profile = qualityProfile(quality);
+    const ratio = Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio);
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.shadowMap.enabled = profile.msaa > 0;
+    this.postfx.setQuality(quality);
+    this.telemetry.quality = quality;
+    if (this.cssWidth > 1 && this.cssHeight > 1) this.resize(this.cssWidth, this.cssHeight);
+  }
+
   resize(width: number, height: number): void {
     const w = Math.max(1, Math.floor(width));
     const h = Math.max(1, Math.floor(height));
+    this.cssWidth = w;
+    this.cssHeight = h;
+    const profile = qualityProfile(this.quality);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio));
     this.renderer.setSize(w, h, false);
+    this.postfx.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.showroom.camera.aspect = w / h;
     this.showroom.camera.updateProjectionMatrix();
+    const resizable = this.showroom as unknown as { setSize?: (width: number, height: number) => void };
+    resizable.setSize?.(w, h);
+  }
+
+  private environmentMapFor(env: EnvironmentPreset, districtId: string): THREE.Texture | null {
+    const key = `${env.id}|${districtId}|${env.skyTop.getHexString()}|${env.sunColor.getHexString()}`;
+    const cached = this.envMaps.get(key);
+    if (cached) return cached;
+    const tex = createRaceEnvironment(this.renderer, env);
+    if (tex) this.envMaps.set(key, tex);
+    return tex;
   }
 
   // -------------------------------------------------------------------------
@@ -110,6 +188,7 @@ export class WorldRenderer {
     if (this.viewMode !== "showroom") this.endRace();
     this.viewMode = "showroom";
     this.showroomCar = car;
+    this.renderer.toneMappingExposure = 1.05;
     await this.showroom.setCar(car, custom);
   }
 
@@ -131,22 +210,27 @@ export class WorldRenderer {
 
   async startRace(opts: RaceViewOptions): Promise<void> {
     this.endRace();
+    this.setQuality(opts.quality);
     this.raceOptions = opts;
     const session = opts.session;
     const track = session.track;
     const env = opts.environment;
     const quality = opts.quality;
+    this.renderer.toneMappingExposure = env.exposure;
     const scene = new THREE.Scene();
     scene.background = env.skyTop.clone();
     scene.fog = new THREE.FogExp2(env.fogColor.getHex(), env.fogDensity);
-    const raceEnv = this.nightEnvTexture ?? this.envTexture;
-    if (raceEnv) {
-      scene.environment = raceEnv;
-      scene.environmentIntensity = 1.25;
+    if (opts.reflections) {
+      const raceEnv = this.environmentMapFor(env, track.config.district) ?? this.nightEnvTexture ?? this.envTexture;
+      if (raceEnv) {
+        scene.environment = raceEnv;
+        scene.environmentIntensity = env.envIntensity;
+      }
     }
     this.raceScene = scene;
+    this.raceSettings = postFromEnvironment(env);
 
-    // Sky dome + stars centred on the track
+    // Sky dome centred on the track (procedural gradient, sun/moon, clouds, stars)
     let cx = 0;
     let cz = 0;
     for (const s of track.samples) {
@@ -155,40 +239,8 @@ export class WorldRenderer {
     }
     cx /= track.samples.length;
     cz /= track.samples.length;
-    const skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-      uniforms: {
-        topColor: { value: env.skyTop.clone() },
-        horizonColor: { value: env.skyHorizon.clone() },
-      },
-      vertexShader: "varying vec3 vLocalDir; void main(){ vLocalDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform vec3 topColor; uniform vec3 horizonColor; varying vec3 vLocalDir; void main(){ float h = normalize(vLocalDir).y; float t = pow(clamp(h, 0.0, 1.0), 0.6); gl_FragColor = vec4(mix(horizonColor, topColor, t), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}",
-    });
-    this.skyMat = skyMat;
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(1900, 24, 12), skyMat);
-    sky.position.set(cx, 0, cz);
-    sky.renderOrder = -10;
-    sky.frustumCulled = false;
-    scene.add(sky);
-
-    const starGeo = new THREE.BufferGeometry();
-    const starCount = 700;
-    const starPos = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      const az = hash01(i * 3 + 1) * Math.PI * 2;
-      const el = 0.06 + hash01(i * 3 + 2) * 1.4;
-      const r = 1750;
-      starPos[i * 3] = cx + Math.cos(el) * Math.sin(az) * r;
-      starPos[i * 3 + 1] = Math.sin(el) * r;
-      starPos[i * 3 + 2] = cz + Math.cos(el) * Math.cos(az) * r;
-    }
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    const starMat = new THREE.PointsMaterial({ color: 0xcbd8ff, size: 1.2, sizeAttenuation: false, transparent: true, opacity: env.stars ? 0.55 : 0, depthWrite: false, fog: false });
-    this.stars = new THREE.Points(starGeo, starMat);
-    this.stars.frustumCulled = false;
-    scene.add(this.stars);
+    this.skyDome = createSkyDome(env, { x: cx, z: cz });
+    scene.add(this.skyDome.mesh);
 
     // Lights
     const hemi = new THREE.HemisphereLight(env.hemiSky, env.hemiGround, env.hemiIntensity);
@@ -196,14 +248,31 @@ export class WorldRenderer {
     const ambient = new THREE.AmbientLight(env.ambientColor, env.ambientIntensity);
     scene.add(ambient);
     const sun = new THREE.DirectionalLight(env.sunColor, env.sunIntensity);
-    const sunDist = 300;
-    sun.position.set(cx + Math.cos(env.sunAzimuth) * Math.cos(env.sunElevation) * sunDist, Math.sin(env.sunElevation) * sunDist + 20, cz + Math.sin(env.sunAzimuth) * Math.cos(env.sunElevation) * sunDist);
+    const dir = sunDirection(env);
+    this.sunDir.copy(dir);
+    const sunDist = 220;
+    sun.position.set(cx + dir.x * sunDist, dir.y * sunDist + 20, cz + dir.z * sunDist);
     sun.target.position.set(cx, 0, cz);
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.06;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 560;
+    sun.shadow.camera.left = -SHADOW_EXTENT;
+    sun.shadow.camera.right = SHADOW_EXTENT;
+    sun.shadow.camera.top = SHADOW_EXTENT;
+    sun.shadow.camera.bottom = -SHADOW_EXTENT;
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.castShadow = quality !== "low";
+    const shadowSize = quality === "high" ? 2048 : 1024;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
     scene.add(sun);
     scene.add(sun.target);
+    this.sunLight = sun;
 
-    // Track and city
-    this.trackScene = buildTrackScene({ track, assets: this.assets, environment: env, quality });
+    // Track and city. Without reflective surfaces the wet sheen is dialed back
+    // and the ground stays matte.
+    const sceneEnv: EnvironmentPreset = opts.reflections ? env : { ...env, wetness: env.wetness * 0.3, reflectionStrength: 0 };
+    this.trackScene = buildTrackScene({ track, assets: this.assets, environment: sceneEnv, quality });
     scene.add(this.trackScene.group);
 
     // Racer visuals
@@ -232,8 +301,8 @@ export class WorldRenderer {
       this.trafficVisuals.set(t.id, visual);
     }
 
-    // Player headlights
-    this.headlight = new THREE.SpotLight(0xfff1d6, 190, 85, 0.56, 0.72, 1.45);
+    // Player headlights (real spot light plus the soft ground wash on CarVisual).
+    this.headlight = new THREE.SpotLight(0xfff1d6, 150, 85, 0.54, 0.78, 1.45);
     this.headlight.position.set(0, 1, 0);
     this.headlightTarget = new THREE.Object3D();
     scene.add(this.headlight);
@@ -297,14 +366,11 @@ export class WorldRenderer {
       if (this.trackScene) this.trackScene.dispose();
       if (this.effects) this.effects.dispose();
       if (this.headlight) this.headlight.dispose();
-      if (this.stars) {
-        this.stars.geometry.dispose();
-        (this.stars.material as THREE.Material).dispose();
+      if (this.sunLight) {
+        this.sunLight.dispose();
+        this.sunLight.shadow.map?.dispose();
       }
-      if (this.skyMat) this.skyMat.dispose();
-      if (this.raceScene.background instanceof THREE.Color) {
-        /* no-op */
-      }
+      if (this.skyDome) this.skyDome.dispose();
     }
     this.racerVisuals.clear();
     this.trafficVisuals.clear();
@@ -314,9 +380,9 @@ export class WorldRenderer {
     this.effects = null;
     this.headlight = null;
     this.headlightTarget = null;
+    this.sunLight = null;
+    this.skyDome = null;
     this.raceOptions = null;
-    this.skyMat = null;
-    this.stars = null;
     this.viewMode = "showroom";
     this.telemetry.reset();
   }
@@ -331,7 +397,8 @@ export class WorldRenderer {
       this.renderRace(dt, rawDt);
     } else {
       this.showroom.update(dt);
-      this.renderer.render(this.showroom.scene, this.showroom.camera);
+      this.showroomClock += Math.min(dt, 0.1);
+      this.renderView(this.showroom.scene, this.showroom.camera, this.showroomPost, this.showroomClock);
       this.telemetry.frame(rawDt, {
         drawCalls: this.renderer.info.render.calls,
         triangles: this.renderer.info.render.triangles,
@@ -343,6 +410,13 @@ export class WorldRenderer {
     return this.telemetry.snapshot();
   }
 
+  /** Render one scene through the post chain (falls back to direct rendering). */
+  private renderView(scene: THREE.Scene, camera: THREE.Camera, settings: PostSettings, time: number): void {
+    this.renderer.info.reset();
+    if (this.quality !== "low" && this.postfx.render(scene, camera, settings, time)) return;
+    this.renderer.render(scene, camera);
+  }
+
   private renderRace(dt: number, rawDt: number): void {
     const scene = this.raceScene as THREE.Scene;
     const opts = this.raceOptions as RaceViewOptions;
@@ -350,6 +424,7 @@ export class WorldRenderer {
     const env = opts.environment;
     const dtClamped = Math.min(dt, 0.1);
     this.clock += dtClamped;
+    if (this.skyDome) updateSkyDome(this.skyDome, this.clock);
 
     // Camera first so vehicles right in front of the lens can be hidden.
     const camX = this.camera.position.x;
@@ -419,18 +494,27 @@ export class WorldRenderer {
     const pElev = sampleAt(session.track, player.location.s).y;
     this.cameraRig.groundY = pElev;
     this.cameraRig.update(dtClamped, pst, { mode: opts.cameraMode, shake: opts.shake, carHeight: pst.wheels.length ? player.sim.car.dimensions.height : 1.3 });
+    if (this.skyDome) moveSkyDome(this.skyDome, this.camera.position.x, this.camera.position.z);
     if (pst.nitroActive) {
       this.camera.fov = Math.min(92, this.camera.fov + 3.5);
       this.camera.updateProjectionMatrix();
     }
 
-    // Headlights
+    // Key light follows the player so the shadow frustum stays dense.
+    if (this.sunLight) {
+      const dir = this.sunDir;
+      this.sunLight.position.set(pst.x + dir.x * 220, pElev + dir.y * 220 + 20, pst.z + dir.z * 220);
+      this.sunLight.target.position.set(pst.x, pElev, pst.z);
+      this.sunLight.target.updateMatrixWorld();
+    }
+
+    // Headlights (spot sits just ahead of the front bumper so it lights road, not hood)
     if (this.headlight && this.headlightTarget) {
       const fx = Math.sin(pst.yaw);
       const fz = Math.cos(pst.yaw);
-      this.headlight.position.set(pst.x + fx * 1.8, pElev + 0.7, pst.z + fz * 1.8);
-      this.headlightTarget.position.set(pst.x + fx * 28, pElev + 0.2, pst.z + fz * 28);
-      this.headlight.intensity = 190 * env.lampIntensity + 40;
+      this.headlight.position.set(pst.x + fx * 2.25, pElev + 0.68, pst.z + fz * 2.25);
+      this.headlightTarget.position.set(pst.x + fx * 28, pElev + 0.15, pst.z + fz * 28);
+      this.headlight.intensity = 125 * env.lampIntensity + 25;
     }
 
     // Effects
@@ -460,7 +544,15 @@ export class WorldRenderer {
         this.nitroTimer = 0.03;
         this.effects.emitNitro(pst.x, pElev, pst.z, fx, fz, rx, rz);
       }
-      this.effects.update(dtClamped, this.camera, pst.x, pst.z, pst.speedMs, env.wetness > 0.3);
+      const skidding = (pst.drifting && pst.speedMs > 4) || (pst.handbrake && pst.speedMs > 4) || pst.wheelspin > 0.55;
+      this.effects.update(dtClamped, this.camera, pst.x, pst.z, pst.speedMs, env.wetness > 0.3, {
+        y: pElev,
+        yaw: pst.yaw,
+        skidding,
+        halfTrack: car.dimensions.trackRear / 2,
+        wheelbase: car.dimensions.wheelbase,
+        rain: env.rain,
+      });
     }
 
     // Chunk streaming
@@ -468,7 +560,7 @@ export class WorldRenderer {
     this.lastActiveChunks = activeChunks;
     this.lastActiveVehicles = session.racers.length + session.traffic.filter((t) => t.speedMs > 0.01).length;
 
-    this.renderer.render(scene, this.camera);
+    this.renderView(scene, this.camera, this.raceSettings, this.clock);
     this.telemetry.frame(rawDt, {
       drawCalls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
@@ -484,5 +576,12 @@ export class WorldRenderer {
 
   get activeChunkCount(): number {
     return this.lastActiveChunks;
+  }
+
+  dispose(): void {
+    this.endRace();
+    this.postfx.dispose();
+    for (const tex of this.envMaps.values()) tex.dispose();
+    this.envMaps.clear();
   }
 }
