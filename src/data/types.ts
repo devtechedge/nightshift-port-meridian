@@ -276,7 +276,6 @@ export interface SettingsState {
   camera: "chase" | "hood" | "cockpit";
   steeringSensitivity: number;
   cameraShake: number;
-  motionBlur: boolean;
   trafficEnabled: boolean;
   difficulty: "casual" | "street" | "elite" | "custom";
   customAiSkill: number;

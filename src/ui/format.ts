@@ -26,6 +26,11 @@ export function timeStr(seconds: number | null | undefined): string {
   return `${String(m).padStart(2, "0")}:${s.toFixed(3).padStart(6, "0")}`;
 }
 
+/** Format a speed given in km/h in the player's chosen unit, e.g. "254 km/h" or "158 mph". */
+export function speedStr(kmh: number, units: "kmh" | "mph"): string {
+  return units === "mph" ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+}
+
 export function carName(car: VehicleConfig): string {
   return `${car.manufacturer} ${car.model}`;
 }

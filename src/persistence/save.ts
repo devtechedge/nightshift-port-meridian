@@ -47,7 +47,6 @@ export function defaultSettings(): SettingsState {
     camera: "chase",
     steeringSensitivity: 1,
     cameraShake: 0.6,
-    motionBlur: false,
     trafficEnabled: true,
     // Casual is the default because circuit and sprint events only clear on a win: the
     // reference autopilot driver completes the whole 34-event season on Casual, and stalls

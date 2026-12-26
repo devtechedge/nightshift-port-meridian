@@ -27,6 +27,43 @@ import type { CarCustomisation, OwnedCar } from "../data/types";
 
 export type EventStatus = "locked" | "available" | "completed";
 
+export interface AchievementDef {
+  id: string;
+  name: string;
+  description: string;
+}
+
+/** Base achievements, in the order they appear on the career screen. */
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: "first-win", name: "First Win", description: "Win an event." },
+  { id: "clean-run", name: "Clean Run", description: "Clear an event without touching a wall." },
+  { id: "drift-5000", name: "Slide Artist", description: "Score 5,000 drift points in one event." },
+  { id: "escaped-the-law", name: "Escaped the Law", description: "Escape a police pursuit." },
+  { id: "meridian-crown", name: "Meridian Crown", description: "Win the Meridian Crown finale." },
+  { id: "completionist", name: "Completionist", description: "Clear all 34 events." },
+];
+
+/** Every achievement the game can award: the base list plus one per reward car. */
+export function allAchievements(): AchievementDef[] {
+  const byId = new Map<string, AchievementDef>();
+  for (const a of ACHIEVEMENTS) byId.set(a.id, a);
+  for (const ev of EVENTS) {
+    const carId = ev.rewards.car;
+    if (!carId || byId.has(`car:${carId}`)) continue;
+    const car = CARS_BY_ID[carId];
+    byId.set(`car:${carId}`, {
+      id: `car:${carId}`,
+      name: `New Ride: ${car ? `${car.manufacturer} ${car.model}` : carId}`,
+      description: `Win ${ev.title} to unlock it.`,
+    });
+  }
+  return [...byId.values()];
+}
+
+export function achievementName(id: string): string {
+  return allAchievements().find((a) => a.id === id)?.name ?? id;
+}
+
 export function chapterEvents(chapterId: string): EventConfig[] {
   return EVENTS.filter((e) => e.chapter === chapterId).sort((a, b) => a.order - b.order);
 }

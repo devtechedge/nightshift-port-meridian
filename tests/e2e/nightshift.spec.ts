@@ -324,6 +324,8 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await page.waitForSelector('[data-testid="screen-results"]', { timeout: 30_000 });
     await expect(page.getByTestId("result-status")).toHaveText("Event cleared");
     await expect(page.getByTestId("result-verdict")).toBeVisible();
+    await expect(page.getByTestId("result-achievements")).toContainText("First Win");
+    await expect(page.getByTestId("btn-next-event")).toContainText("Learning the Loop");
     const payout = await page.evaluate(() => {
       const api = window.__NIGHTSHIFT__;
       const snap = api.getState();
@@ -408,6 +410,14 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     const cCount = await page.locator(".car-tile").count();
     expect(cCount).toBe(4);
     await page.getByTestId("filter-all").click();
+    // Clicking a tile opens that car in the Garage as a preview, with its buy button.
+    await page.locator('[data-testid="car-tile-fennec-r19"]').click({ position: { x: 40, y: 20 } });
+    await page.waitForSelector('[data-testid="screen-garage"]');
+    await expect(page.getByTestId("garage-car-name")).toHaveText("Fennec R19");
+    await expect(page.getByTestId("screen-garage")).toContainText("Preview");
+    await expect(page.getByTestId("btn-buy-car")).toBeVisible();
+    await page.getByTestId("btn-garage-collection").click();
+    await page.waitForSelector('[data-testid="screen-collection"]');
     await page.getByTestId("buy-fennec-r19").click();
     await page.waitForSelector('[data-testid="modal-confirm"]');
     expect(await page.getByTestId("modal-confirm").textContent()).toContain("$38,500");
@@ -438,6 +448,11 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     expect(await page.locator('[data-testid="track-card-docks-9-circuit"]').count()).toBe(1);
     await page.getByTestId("map-all").click();
     expect(await page.locator(".track-card").count()).toBe(13);
+    // The HTML district buttons work the same way as the SVG nodes.
+    await page.getByTestId("map-district-east-docks").click();
+    await page.waitForTimeout(150);
+    expect(await page.locator(".track-card").count()).toBe(3);
+    await page.getByTestId("map-all").click();
     expect(errors).toEqual([]);
   });
 
@@ -561,6 +576,24 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
   test("mobile layout fits the viewport without horizontal overflow", async ({ page }) => {
     test.skip(test.info().project.name !== "mobile-chromium", "mobile layout check");
     const errors = await boot(page);
+    // The menu can be taller than a phone screen, so its layout must scroll.
+    const menuScroll = await page.evaluate(() => {
+      const m = document.querySelector(".menu-layout") as HTMLElement;
+      return { scrollHeight: m.scrollHeight, clientHeight: m.clientHeight, overflowY: getComputedStyle(m).overflowY };
+    });
+    expect(menuScroll.overflowY).toBe("auto");
+    await page.evaluate(() => {
+      const m = document.querySelector(".menu-layout") as HTMLElement;
+      m.scrollTop = m.scrollHeight;
+    });
+    const tabs = await page.evaluate(() => {
+      const r = document.querySelector(".view-tabs")!.getBoundingClientRect();
+      return { bottom: r.bottom, innerHeight: window.innerHeight };
+    });
+    expect(tabs.bottom).toBeLessThanOrEqual(tabs.innerHeight);
+    await page.evaluate(() => {
+      (document.querySelector(".menu-layout") as HTMLElement).scrollTop = 0;
+    });
     const widths: Record<string, number> = {};
     for (const step of ["menu", "career", "garage", "map", "collection", "settings", "credits"] as const) {
       if (step === "career") {
@@ -624,6 +657,57 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await expect(page.getByTestId("screen-race")).toHaveClass(/hud--hidden/);
     await page.keyboard.press("KeyH");
     await expect(page.getByTestId("screen-race")).not.toHaveClass(/hud--hidden/);
+    // Hiding the HUD is per race: the next race starts with it visible again.
+    await page.keyboard.press("KeyH");
+    await expect(page.getByTestId("screen-race")).toHaveClass(/hud--hidden/);
+    await page.evaluate(() => window.__NIGHTSHIFT__.game.exitRaceToMap());
+    await page.waitForSelector('[data-testid="screen-map"]');
+    await page.evaluate(() => window.__NIGHTSHIFT__.startFreeRoam("meridian-grand-loop"));
+    await page.waitForSelector('[data-testid="screen-race"]');
+    await expect(page.getByTestId("screen-race")).not.toHaveClass(/hud--hidden/);
+    expect(errors).toEqual([]);
+  });
+
+  test("keyboard: modals close on Escape, Enter starts a career, focus survives a toggle and reset waits for green", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "keyboard scenario");
+    const errors = await boot(page);
+    await page.getByTestId("btn-new-career").click();
+    await expect(page.getByTestId("modal-new-career")).toBeVisible();
+    await expect(page.locator(".modal")).toHaveAttribute("role", "dialog");
+    await expect(page.locator(".modal")).toHaveAttribute("aria-modal", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("modal-new-career")).toHaveCount(0);
+    await page.getByTestId("btn-new-career").click();
+    await page.getByTestId("input-player-name").fill("Keyboard Driver");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector('[data-testid="screen-career"]');
+
+    // Toggling a setting keeps keyboard focus on the control instead of dropping it to body.
+    await page.evaluate(() => window.__NIGHTSHIFT__.go("settings"));
+    await page.waitForSelector('[data-testid="screen-settings"]');
+    await page.getByTestId("setting-show-fps").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("setting-show-fps");
+
+    // Free roam police heat is reachable from settings and spawns units at that heat.
+    await page.getByTestId("heat-2").click();
+    await page.waitForTimeout(150);
+    await page.evaluate(async () => {
+      await window.__NIGHTSHIFT__.startFreeRoam("meridian-grand-loop", { autopilot: false });
+    });
+    await page.waitForSelector('[data-testid="screen-race"]');
+    const pursuit = await page.evaluate(() => {
+      const s = window.__NIGHTSHIFT__.getState().session;
+      return { racers: s.racers.length, police: s.racers.filter((r: any) => r.isPolice).length, active: s.pursuit.active, heat: s.pursuit.heat };
+    });
+    expect(pursuit).toEqual({ racers: 3, police: 2, active: true, heat: 2 });
+
+    // R during the countdown is ignored: no rolling start.
+    await page.keyboard.press("KeyR");
+    await page.waitForTimeout(250);
+    const speed = await page.evaluate(() => window.__NIGHTSHIFT__.getState().session.player.sim.state.speedKmh);
+    expect(speed).toBeLessThan(1);
     expect(errors).toEqual([]);
   });
 

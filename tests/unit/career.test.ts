@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CARS_BY_ID, EVENTS_BY_ID } from "../../src/data/index";
 import {
+  achievementName,
+  allAchievements,
   applyRaceResult,
   buyCar,
   buyUpgrade,
@@ -264,5 +266,19 @@ describe("career progression", () => {
     expect(careerProgress(save)).toBe(0);
     save.completedEvents.push("pro-01");
     expect(careerProgress(save)).toBeCloseTo(1 / 34, 5);
+  });
+
+  it("exposes a unique achievement catalogue including every reward car", () => {
+    const all = allAchievements();
+    const ids = all.map((a) => a.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("first-win");
+    expect(ids).toContain("completionist");
+    for (const id of ["car:ardoise-rive-cup", "car:kestrel-sable-rs", "car:fennec-r19-gtp", "car:aurelis-nerva"]) {
+      expect(ids).toContain(id);
+      expect(achievementName(id)).toMatch(/^New Ride: /);
+    }
+    expect(all.length).toBe(10);
+    expect(achievementName("unknown-id")).toBe("unknown-id");
   });
 });

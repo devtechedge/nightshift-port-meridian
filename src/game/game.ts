@@ -11,7 +11,7 @@ import {
   type EventConfig,
   type SettingsState,
 } from "../data/index";
-import { applyRaceResult, buyCar, buyUpgrade, chargeEntryFee, effectiveCarForSave, eventStatus, resetUpgrades, setCurrentCar, updateCustomisation, type SettleResult } from "../career/career";
+import { achievementName, applyRaceResult, buyCar, buyUpgrade, chargeEntryFee, effectiveCarForSave, eventStatus, resetUpgrades, setCurrentCar, updateCustomisation, type SettleResult } from "../career/career";
 import { SAVE_BACKUP_KEY, SAVE_KEY, SETTINGS_KEY, createNewCareer, loadCareer, loadSettings, saveCareer, saveSettings, type StorageLike, type LoadResult } from "../persistence/save";
 import { buildTrack, type TrackModel } from "../race/track";
 import { RaceSession, type RaceOptions, type RaceResult } from "../race/race";
@@ -52,6 +52,8 @@ export interface GameSnapshot {
   autopilot: boolean;
   result: RaceResult | null;
   settle: SettleResult | null;
+  /** Achievements unlocked by the race that just finished (shown on the results screen). */
+  unlockedAchievements: string[];
   telemetry: TelemetrySnapshot;
   audioUnlocked: boolean;
   session: RaceSession | null;
@@ -79,6 +81,7 @@ export class Game {
   currentEvent: EventConfig | null = null;
   result: RaceResult | null = null;
   settle: SettleResult | null = null;
+  unlockedAchievements: string[] = [];
   paused = false;
   autopilot = false;
   showroomView: ShowroomView = "front34";
@@ -88,6 +91,7 @@ export class Game {
   private resultHandled = false;
   private entryFeePaidFor: string | null = null;
   private launching = false;
+  private lastCollisionHits = 0;
   private attemptSeeds = new Map<string, number>();
   private bootError: string | null = null;
   /** Set when stored save data could not be read, so the UI can tell the player. */
@@ -244,8 +248,10 @@ export class Game {
     if (!this.paused) {
       if (camera) this.cycleCamera();
       if (reset && this.session) {
-        this.session.recoverPlayer();
-        this.hooks.onToast?.("Vehicle reset to the racing line", "info");
+        if (this.session.phase !== "countdown") {
+          this.session.recoverPlayer();
+          this.hooks.onToast?.("Vehicle reset to the racing line", "info");
+        }
       }
     }
   }
@@ -296,6 +302,12 @@ export class Game {
   private updateAudioForRace(dt: number): void {
     if (!this.session) return;
     const p = this.session.player;
+    // Collisions are counted on the racer state; turn a new hit into one synthesized impact.
+    const hits = p.wallHits + p.trafficHits;
+    if (hits > this.lastCollisionHits) {
+      this.audio.playCollision(Math.min(1, Math.max(0.25, 0.35 + p.sim.state.wallImpact * 0.65)));
+    }
+    this.lastCollisionHits = hits;
     this.audio.update(dt, {
       rpm: p.sim.state.rpm,
       redline: p.sim.car.redlineRpm,
@@ -308,7 +320,7 @@ export class Game {
       onKerb: p.sim.state.surface === "kerb",
       wet: this.currentEvent ? this.currentEvent.conditions.weather !== "clear" : this.track ? this.track.config.weather !== "clear" : false,
       sirenActive: !!this.session.pursuit.active,
-      sirenDistance: this.session.pursuit.active ? Math.max(0, this.session.pursuit.gap) : null,
+      sirenDistance: this.session.pursuit.active ? this.session.pursuit.nearestDistance : null,
     });
   }
 
@@ -354,7 +366,7 @@ export class Game {
     this.renderer.rotateShowroom(delta);
   }
 
-  setScreen(screen: ScreenId): void {
+  setScreen(screen: ScreenId, showroomCarId?: string): void {
     // A race launch in progress owns the screen until the renderer is ready. Ignoring
     // navigation here stops a back-click from tearing down a half-built race.
     if (this.launching && screen !== "race" && screen !== "results") return;
@@ -368,6 +380,7 @@ export class Game {
       this.currentEvent = null;
       this.result = null;
       this.settle = null;
+      this.unlockedAchievements = [];
       this.paused = false;
     }
     this.screen = screen;
@@ -375,7 +388,7 @@ export class Game {
       this.silenceRaceAudio();
       this.audio.setMusicMode(screen === "garage" || screen === "collection" || screen === "briefing" ? "garage" : screen === "results" ? "results" : "menu");
       if (screen === "menu" || screen === "garage" || screen === "collection") {
-        void this.showCurrentCarInShowroom(this.save.currentCarId);
+        void this.showCurrentCarInShowroom(showroomCarId ?? this.save.currentCarId);
       }
     }
     if (screen !== "results") this.entryFeePaidFor = null;
@@ -477,6 +490,8 @@ export class Game {
     this.currentEvent = event;
     this.result = null;
     this.settle = null;
+    this.unlockedAchievements = [];
+    this.lastCollisionHits = 0;
     this.resultHandled = false;
     this.paused = false;
     this.autopilot = opts.autopilot ?? false;
@@ -510,6 +525,7 @@ export class Game {
     if (this.result.success) this.audio.playReward();
     if (this.currentEvent) {
       const res = this.result;
+      const previousAchievements = this.save.achievements;
       const { save, settle } = applyRaceResult(this.save, this.currentEvent, {
         mode: res.mode,
         position: res.position,
@@ -524,7 +540,12 @@ export class Game {
       });
       this.save = save;
       this.settle = settle;
+      this.unlockedAchievements = save.achievements.filter((a) => !previousAchievements.includes(a));
       saveCareer(this.save, this.storage);
+      if (this.unlockedAchievements.length > 0) {
+        const names = this.unlockedAchievements.map((a) => achievementName(a));
+        this.hooks.onToast?.(`Achievement unlocked: ${names.join(", ")}`, "success");
+      }
       this.audio.setMusicMode("results");
       this.screen = "results";
     } else {
@@ -606,6 +627,17 @@ export class Game {
     this.setScreen("menu");
   }
 
+  /** Wanted level for Free Roam: 0 turns police off, 1-5 sets pursuit heat. */
+  setFreeRoamHeat(heat: number): void {
+    const next = Math.max(0, Math.min(5, Math.floor(heat)));
+    if (next === this.save.heat) return;
+    this.save.heat = next;
+    this.save.updatedAt = new Date().toISOString();
+    if (this.hasSave) saveCareer(this.save, this.storage);
+    this.audio.playUiClick();
+    this.pushState();
+  }
+
   selectCar(carId: string): void {
     if (!this.save.ownedCars.some((c) => c.carId === carId)) return;
     this.save = setCurrentCar(this.save, carId);
@@ -679,7 +711,9 @@ export class Game {
     this.input.setControls(s.controls, s.steeringSensitivity);
     this.applyAudioMix();
     this.renderer.telemetry.quality = s.graphics.quality;
-    this.renderer.setShake(s.cameraShake);
+    // Respect the operating system's reduced-motion preference over the in-game slider.
+    const reduceMotion = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.renderer.setShake(reduceMotion ? 0 : s.cameraShake);
     this.renderer.setCameraMode(s.camera);
   }
 
@@ -714,6 +748,7 @@ export class Game {
       autopilot: this.autopilot,
       result: this.result,
       settle: this.settle,
+      unlockedAchievements: this.unlockedAchievements,
       telemetry: this.renderer.getMetrics(),
       audioUnlocked: this.audio.isUnlocked,
       session: this.session,

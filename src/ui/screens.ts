@@ -16,7 +16,7 @@ import {
   type CarCustomisation,
   type EventConfig,
 } from "../data/index";
-import { carUnlockState, chapterEvents, effectiveCarForOwned, effectiveCarForSave, eventStatus, isCarOwned, lockReason, nextObjective, ownedCar } from "../career/career";
+import { achievementName, allAchievements, carUnlockState, chapterEvents, effectiveCarForOwned, effectiveCarForSave, eventStatus, isCarOwned, lockReason, nextObjective, ownedCar } from "../career/career";
 import {
   AERO_OPTIONS,
   FINISH_OPTIONS,
@@ -36,9 +36,10 @@ import type { GameSnapshot } from "../game/game";
 import { buildTrack, formatTrackLength, sampleAt, type TrackModel } from "../race/track";
 import { keyLabel } from "../game/input";
 import { BUILD_COMMIT_SHORT } from "../build";
+import { REVISION } from "three";
 import { trackOutline } from "./tracksvg";
 import { themeActionLabel, themeToggleInner, type ThemeName } from "./theme";
-import { cap, carName, cash, crewColour, cssVar, esc, modeGlyph, modeLabel, num, pct, timeStr, timeOfDayLabel, weatherLabel } from "./format";
+import { cap, carName, cash, crewColour, cssVar, esc, modeGlyph, modeLabel, num, pct, speedStr, timeStr, timeOfDayLabel, weatherLabel } from "./format";
 
 export interface ToastMsg {
   id: number;
@@ -93,7 +94,7 @@ export function topbar(snap: GameSnapshot, ui: UIState): string {
       <div class="chip" data-testid="chip-cash"><span class="chip__label">Cash</span><span class="chip__value">${cash(save.cash)}</span></div>
       <div class="chip chip--amber" data-testid="chip-rep"><span class="chip__label">Rep</span><span class="chip__value">${num(save.rep)}</span></div>
       <div class="chip" data-testid="chip-car"><span class="chip__label">Car</span><span class="chip__value">${esc(carName(cur))}</span></div>
-      <button class="chip interactive" data-action="unlock-audio" data-testid="btn-audio" title="Toggle audio">${snap.audioUnlocked ? "Sound On" : "Enable Sound"}</button>
+      <button class="chip interactive" data-action="unlock-audio" data-testid="btn-audio" title="${snap.audioUnlocked ? "Toggle sound" : "Enable sound"}">${!snap.audioUnlocked ? "Enable Sound" : save.settings.audio.muted ? "Sound Off" : "Sound On"}</button>
       <button class="theme-toggle interactive" data-action="toggle-theme" data-testid="btn-theme-toggle" aria-label="${esc(themeActionLabel(theme))}" title="${esc(themeActionLabel(theme))}">${themeToggleInner()}</button>
     </div>
   </header>`;
@@ -181,7 +182,7 @@ export function menuScreen(snap: GameSnapshot, ui: UIState): string {
             <span>Mass <b>${car.massKg} kg</b></span>
             <span>0-100 <b>${ratings.zeroToHundred.toFixed(1)} s</b></span>
             <span>Drivetrain <b>${car.drivetrain}</b></span>
-            <span>Top speed <b>${Math.round(estimateTopSpeedKmh(car))} km/h</b></span>
+            <span>Top speed <b>${speedStr(estimateTopSpeedKmh(car), save.settings.units)}</b></span>
           </div>
         </div>
         ${viewTabs()}
@@ -203,6 +204,8 @@ export function careerScreen(snap: GameSnapshot, ui: UIState): string {
   const evs = chapterEvents(selected.id);
   const next = nextObjective(save);
   const ownedCount = save.ownedCars.length;
+  const ach = allAchievements();
+  const earnedCount = ach.filter((a) => save.achievements.includes(a.id)).length;
   const crewIds = ["gantry-union", "saltline", "redwood-static", "crown-nine"];
   return `<div class="screen" data-testid="screen-career">
     <div class="scrim scrim--panel"></div>
@@ -290,6 +293,21 @@ export function careerScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="stat-line"><span class="stat-line__label">Cars owned</span><span class="stat-line__value">${ownedCount} / ${CARS.length}</span></div>
               <div class="stat-line"><span class="stat-line__label">Districts found</span><span class="stat-line__value">${save.discoveredDistricts.length} / ${DISTRICTS.length}</span></div>
               <div class="progress" style="margin-top:8px"><div class="progress__fill" style="width:${pct(save.completedEvents.length, EVENTS.length)}%"></div></div>
+            </div>
+            <div class="panel panel--pad" data-testid="achievements-panel">
+              <div class="panel__head"><span class="panel__title">Achievements</span><span class="badge badge--muted" data-testid="achievements-count">${earnedCount} / ${ach.length}</span></div>
+              <div class="stack" style="margin-top:6px">
+                ${ach
+                  .map((a) => {
+                    const earned = save.achievements.includes(a.id);
+                    return `<div class="achievement-row ${earned ? "achievement-row--earned" : "achievement-row--locked"}" data-testid="achievement-${a.id.replace(/[^a-zA-Z0-9-]/g, "-")}">
+                      <div class="achievement-row__name">${esc(a.name)}</div>
+                      <div class="achievement-row__desc">${esc(a.description)}</div>
+                      <div class="achievement-row__state">${earned ? "Earned" : "Locked"}</div>
+                    </div>`;
+                  })
+                  .join("")}
+              </div>
             </div>
             <div class="panel panel--pad">
               <div class="kicker kicker--muted">Rival crews</div>
@@ -388,7 +406,7 @@ export function mapScreen(snap: GameSnapshot, ui: UIState): string {
         const active = selectedDistrict === n.id || selectedDistrict === "all";
         const discovered = save.discoveredDistricts.includes(n.id);
         const count = TRACKS.filter((t) => t.district === n.id || t.districts.includes(n.id)).length;
-        return `<g data-action="map-district" data-district="${n.id}" data-testid="map-node-${n.id}" style="cursor:pointer" opacity="${active ? 1 : 0.55}">
+        return `<g data-action="map-district" data-district="${n.id}" data-testid="map-node-${n.id}" role="button" tabindex="0" aria-label="Show ${esc(n.label)} routes" aria-pressed="${selectedDistrict === n.id}" style="cursor:pointer" opacity="${active ? 1 : 0.55}">
           <circle cx="${n.x}" cy="${n.y}" r="${selectedDistrict === n.id ? 15 : 11}" fill="${discovered ? "#ffb347" : "#2a3442"}" stroke="#05070b" stroke-width="2.5"/>
           <circle cx="${n.x}" cy="${n.y}" r="22" fill="none" stroke="rgba(255,179,71,${selectedDistrict === n.id ? 0.6 : 0.18})" stroke-width="1.2"/>
           <text x="${n.x}" y="${n.y + 36}" text-anchor="middle" fill="#eef2f6" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="19" letter-spacing="2">${esc(n.label.toUpperCase())}</text>
@@ -409,7 +427,7 @@ export function mapScreen(snap: GameSnapshot, ui: UIState): string {
           <h1 class="page__title">Port Meridian</h1>
         </div>
         <div class="row">
-          <button class="btn btn--sm ${selectedDistrict === "all" ? "btn--active" : ""}" data-action="map-district" data-district="all" data-testid="map-all">All Districts</button>
+          <button class="btn btn--sm ${selectedDistrict === "all" ? "btn--active" : ""}" data-action="map-district" data-district="all" data-testid="map-all" aria-pressed="${selectedDistrict === "all"}">All Districts</button>
           <button class="btn btn--sm btn--ghost" data-action="go" data-screen="career" data-testid="btn-map-career">Career</button>
           <button class="btn btn--sm btn--ghost" data-action="go" data-screen="menu" data-testid="btn-map-back">Main Menu</button>
         </div>
@@ -419,6 +437,12 @@ export function mapScreen(snap: GameSnapshot, ui: UIState): string {
           <div class="panel map-svg-wrap">
             ${mapSvg}
             <div class="map-legend"><span><span class="legend-dot" style="background:var(--amber)"></span>Discovered district</span><span><span class="legend-dot" style="background:var(--muted)"></span>Undiscovered</span><span>${save.completedEvents.length} / ${EVENTS.length} events cleared</span></div>
+            <div class="map-district-filters" data-testid="map-district-filters">
+              ${DISTRICTS.map((d) => {
+                const count = TRACKS.filter((t) => t.district === d.id || t.districts.includes(d.id)).length;
+                return `<button class="btn btn--sm ${selectedDistrict === d.id ? "btn--active" : ""}" data-action="map-district" data-district="${d.id}" data-testid="map-district-${d.id}" aria-pressed="${selectedDistrict === d.id}">${esc(d.name)} <span class="muted">${count}</span></button>`;
+              }).join("")}
+            </div>
             <div class="stack" style="margin-top:10px">
               ${DISTRICTS.map((d) => `<div class="stat-line" style="border:0;padding:3px 0"><span class="stat-line__label"><b style="color:${save.discoveredDistricts.includes(d.id) ? "var(--amber)" : "var(--muted)"}">${esc(d.name)}</b> · ${esc(d.tagline)}</span></span></div>`).join("")}
             </div>
@@ -522,7 +546,7 @@ export function garageScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="stat-line"><span class="stat-line__label">Torque</span><span class="stat-line__value">${Math.round(eff.torqueNm)} Nm</span></div>
               <div class="stat-line"><span class="stat-line__label">Mass</span><span class="stat-line__value">${Math.round(eff.massKg)} kg</span></div>
               <div class="stat-line"><span class="stat-line__label">0-100 km/h (est.)</span><span class="stat-line__value">${estimateZeroToHundred(eff).toFixed(2)} s</span></div>
-              <div class="stat-line"><span class="stat-line__label">Top speed (est.)</span><span class="stat-line__value">${Math.round(estimateTopSpeedKmh(eff))} km/h</span></div>
+              <div class="stat-line"><span class="stat-line__label">Top speed (est.)</span><span class="stat-line__value">${speedStr(estimateTopSpeedKmh(eff), save.settings.units)}</span></div>
               <div class="stat-line"><span class="stat-line__label">Drivetrain</span><span class="stat-line__value">${eff.drivetrain}</span></div>
               <div class="stat-line"><span class="stat-line__label">Gears</span><span class="stat-line__value">${eff.gears.length === 1 ? "Single-speed" : `${eff.gears.length}-speed`}</span></div>
               ${isOwned ? `<div class="row" style="margin-top:10px"><button class="btn btn--sm btn--danger" data-action="reset-upgrades" data-car="${carId}" data-testid="btn-reset-upgrades">Reset to stock</button>${current ? `<span class="badge badge--amber">Current</span>` : `<button class="btn btn--sm btn--primary" data-action="select-car" data-car="${carId}" data-testid="btn-select-car">Set as current</button>`}</div>` : `<div class="row" style="margin-top:10px"><button class="btn btn--sm btn--primary" data-action="buy-car" data-car="${carId}" data-testid="btn-buy-car" ${carUnlockState(save, car) === "buyable" || carUnlockState(save, car) === "too-expensive" ? "" : "disabled"}>Buy for ${cash(car.cost)}</button><span class="hint-line">${esc(carUnlockState(save, car) === "event-locked" ? "Win the linked event to unlock" : "")}</span></div>`}
@@ -653,7 +677,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
   const effCar = effectiveCarForSave(save, save.currentCarId);
   const canStart = status !== "locked" && save.cash >= ev.entryCost && !ui.starting;
   const rec = save.eventRecords[ev.id];
-  const opponentNames = crew ? crew.driverNames.slice(0, Math.max(1, ev.opponents)) : [];
+  const opponentNames = crew && ev.opponents > 0 ? crew.driverNames.slice(0, ev.opponents) : [];
   const rules: Record<string, string> = {
     circuit: `${ev.laps ?? trackCfg.laps} laps. Finish ahead of every rival. Complete checkpoints in order.`,
     sprint: "Point-to-point sprint. Pass every checkpoint and cross the finish first.",
@@ -696,7 +720,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
                     <div class="stat-line"><span class="stat-line__label">Opponents</span><span class="stat-line__value">${ev.opponents}</span></div>
                     <div class="stat-line"><span class="stat-line__label">Conditions</span><span class="stat-line__value">${timeOfDayLabel(ev.conditions.timeOfDay)} · ${weatherLabel(ev.conditions.weather)}</span></div>
                     <div class="stat-line"><span class="stat-line__label">Traffic</span><span class="stat-line__value">${ev.conditions.traffic === 0 ? "Closed road" : `${ev.conditions.traffic} civilian vehicles`}</span></div>
-                    <div class="stat-line"><span class="stat-line__label">Rivals</span><span class="stat-line__value">${esc(opponentNames.join(", ") || crew?.name || "-")}</span></div>
+                    <div class="stat-line"><span class="stat-line__label">Rivals</span><span class="stat-line__value">${esc(ev.opponents === 0 ? "None" : opponentNames.join(", ") || crew?.name || "-")}</span></div>
                   </div>
                 </div>
               </div>
@@ -764,7 +788,8 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
   if (!session) return "";
   const ev = session.event;
   const title = ev ? ev.title : `Free Roam · ${session.track.config.name}`;
-  const sub = ev ? `${modeLabel(ev.mode)} · ${session.track.config.name}` : "Free Roam · No timer";
+  const sub = ev ? `${modeLabel(ev.mode)} · ${session.track.config.name}` : "Free Roam · Open run";
+  const c = snap.save.settings.controls;
   const outline = trackOutline(session.track, { width: 190, height: 130, padding: 10, stroke: "#ffb347", strokeWidth: 3 });
   const [px, py] = outline.project(session.player.sim.state.x, session.player.sim.state.z);
   const checkpointDots = session.track.checkpoints
@@ -784,7 +809,7 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
     </div>
     <div class="hud__event"><div class="hud__event-title">${esc(title)}</div><div class="hud__event-sub">${esc(sub)}</div></div>
     <div class="hud__top-right">
-      <span class="mono" data-testid="fps-counter" style="font-size:12px;color:#b6c0ce;min-width:48px;text-align:right"></span>
+      ${snap.save.settings.graphics.showFps ? `<span class="mono" data-testid="fps-counter" style="font-size:12px;color:#b6c0ce;min-width:48px;text-align:right"></span>` : ""}
       <button class="btn btn--sm" data-action="cycle-camera" data-testid="btn-hud-camera">Cam · ${esc(cap(snap.save.settings.camera))}</button>
       <button class="btn btn--sm" data-action="toggle-hud" data-testid="btn-hud-hide">Hide HUD</button>
       <button class="btn btn--sm btn--primary" data-action="pause" data-testid="btn-hud-pause">Pause</button>
@@ -792,13 +817,13 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
     <div class="hud__pursuit" id="hud-pursuit" style="display:none" data-testid="hud-pursuit"><span class="dot"></span><span id="hud-pursuit-text">PURSUIT</span></div>
     <div class="hud__center">
       <div class="hud__countdown" id="hud-countdown" data-testid="hud-countdown" style="display:none">3</div>
-      <div class="hud__warn" id="hud-wrongway" data-testid="hud-wrong-way" style="display:none">Wrong Way</div>
-      <div class="hud__warn hud__warn--amber" id="hud-roadblock" data-testid="hud-roadblock" style="display:none">Roadblock Ahead</div>
+      <div class="hud__warn" id="hud-wrongway" data-testid="hud-wrong-way" style="display:none" role="status" aria-live="assertive">Wrong Way</div>
+      <div class="hud__warn hud__warn--amber" id="hud-roadblock" data-testid="hud-roadblock" style="display:none" role="status" aria-live="assertive">Roadblock Ahead</div>
       <div class="hud__launch" id="hud-launch" data-testid="hud-launch"></div>
     </div>
     <div class="hud__bottom-left">
       <div class="hud__map" data-testid="hud-minimap">${mapSvg.replace("<svg ", '<svg id="hud-map-svg" ')}</div>
-      <div class="hud__drift" id="hud-drift" data-testid="hud-drift" style="display:none"><div class="hud__drift-label">Drift Score</div><div class="hud__drift-value" id="hud-drift-value" data-testid="hud-drift-value">0</div><div class="hud__drift-target" id="hud-drift-target"></div></div>
+      <div class="hud__drift" id="hud-drift" data-testid="hud-drift" style="display:none"><div class="hud__drift-label">Drift Score</div><div class="hud__drift-value" id="hud-drift-value" data-testid="hud-drift-value">0</div><div class="hud__drift-target" id="hud-drift-target" data-testid="hud-drift-target"></div></div>
     </div>
     <div class="hud__speedo">
       <div class="hud__speed-row"><div class="hud__speed" data-testid="hud-speed">0</div><div class="hud__speed-unit" data-testid="hud-speed-unit">KM/H</div></div>
@@ -806,7 +831,7 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
       <div class="hud__rpm"><div class="hud__rpm-fill" id="hud-rpm-fill" data-testid="hud-rpm-fill"></div></div>
       <div class="hud__nitro" id="hud-nitro" data-testid="hud-nitro"><span class="hud__nitro-label">N2O</span><div class="hud__nitro-track">${Array.from({ length: 10 }, () => `<span class="hud__nitro-seg"></span>`).join("")}</div></div>
     </div>
-    <div class="hud__hints">W/S accelerate · brake &nbsp; A/D steer &nbsp; Space handbrake &nbsp; Shift nitro &nbsp; C camera &nbsp; R reset &nbsp; Esc pause &nbsp; H hide HUD</div>
+    <div class="hud__hints">${esc(keyLabel(c.throttle))}/${esc(keyLabel(c.brake))} accelerate · brake &nbsp; ${esc(keyLabel(c.steerLeft))}/${esc(keyLabel(c.steerRight))} steer &nbsp; ${esc(keyLabel(c.handbrake))} handbrake &nbsp; ${esc(keyLabel(c.nitro))} nitro &nbsp; ${esc(keyLabel(c.camera))} camera &nbsp; ${esc(keyLabel(c.reset))} reset &nbsp; ${esc(keyLabel(c.pause))} pause &nbsp; H hide HUD</div>
   </div>`;
 }
 
@@ -852,6 +877,8 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
   const ev = snap.currentEventId ? EVENTS_BY_ID[snap.currentEventId] : null;
   if (!res) return "";
   const win = res.success && res.position === 1;
+  const nextRaw = nextObjective(snap.save);
+  const nextEvent = nextRaw && nextRaw.id !== ev?.id ? nextRaw : null;
   let verdict: string;
   if (res.mode === "drift") verdict = res.success ? "Trial complete" : "Trial incomplete";
   else if (res.mode === "time-attack") verdict = res.success ? "Time attack complete" : "Time attack incomplete";
@@ -884,7 +911,7 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
                 <div class="payout"><span class="payout__label">Position</span><span class="payout__value" data-testid="result-position">P${res.position}<span style="font-size:20px;color:var(--muted)">/${res.totalRacers}</span></span></div>
                 <div class="payout"><span class="payout__label">Total time</span><span class="payout__value" data-testid="result-time" style="font-size:30px">${timeStr(res.totalTime)}</span></div>
                 <div class="payout"><span class="payout__label">Best lap</span><span class="payout__value" style="font-size:30px">${res.bestLap === null ? "--" : timeStr(res.bestLap)}</span></div>
-                <div class="payout"><span class="payout__label">Top speed</span><span class="payout__value" style="font-size:30px">${res.topSpeedKmh} <small style="font-size:16px;color:var(--muted)">km/h</small></span></div>
+                <div class="payout"><span class="payout__label">Top speed</span><span class="payout__value" data-testid="result-top-speed" style="font-size:30px">${speedStr(res.topSpeedKmh, snap.save.settings.units)}</span></div>
               </div>
               <hr class="rule" />
               <div class="grid-3">
@@ -902,6 +929,7 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
                       <div class="payout"><span class="payout__label">Reputation</span><span class="payout__value payout__value--teal" data-testid="result-rep">+${num(settle.rep)}</span></div>
                       ${settle.cleanBonus > 0 ? `<div class="payout"><span class="payout__label">Clean bonus</span><span class="payout__value" style="font-size:26px">${cash(settle.cleanBonus)}</span></div>` : ""}
                       ${settle.unlockedCar ? `<div class="payout"><span class="payout__label">Vehicle unlocked</span><span class="payout__value" style="font-size:26px;color:var(--teal)" data-testid="result-unlocked-car">${esc(carName(CARS_BY_ID[settle.unlockedCar]))}</span></div>` : ""}
+                      ${snap.unlockedAchievements.length > 0 ? `<div class="payout"><span class="payout__label">Achievements unlocked</span><span class="payout__value" style="font-size:26px;color:var(--amber)" data-testid="result-achievements">${snap.unlockedAchievements.map((a) => esc(achievementName(a))).join(" · ")}</span></div>` : ""}
                     </div>`
                   : ""
               }
@@ -909,7 +937,8 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
             <div class="panel panel--pad">
               <div class="panel__head"><span class="panel__title">Next move</span></div>
               <div class="row">
-                ${ev ? `<button class="btn btn--primary" data-action="retry-race" data-testid="btn-retry">Retry event</button>` : ""}
+                ${nextEvent ? `<button class="btn btn--primary" data-action="open-event" data-event="${nextEvent.id}" data-testid="btn-next-event">Next event · ${esc(nextEvent.title)}</button>` : ""}
+                ${ev ? `<button class="btn ${nextEvent ? "" : "btn--primary"}" data-action="retry-race" data-testid="btn-retry">Retry event</button>` : ""}
                 <button class="btn" data-action="go" data-screen="map" data-testid="btn-results-map">Back to map</button>
                 <button class="btn" data-action="go" data-screen="garage" data-testid="btn-results-garage">Garage</button>
                 <button class="btn btn--ghost" data-action="go" data-screen="menu" data-testid="btn-results-menu">Main menu</button>
@@ -947,12 +976,12 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
 
 export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
   const s = snap.save.settings;
-  const toggle = (set: string, value: boolean, testid: string, label = ""): string =>
-    `<button class="toggle ${value ? "toggle--on" : ""}" data-action="toggle-setting" data-set="${set}" data-testid="${testid}" role="switch" aria-checked="${value}"><span class="toggle__track"><span class="toggle__thumb"></span></span><span>${esc(label || (value ? "On" : "Off"))}</span></button>`;
-  const range = (set: string, value: number, min: number, max: number, step: number, testid: string): string =>
-    `<input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-set-input="${set}" data-testid="${testid}" />`;
-  const seg = (set: string, options: [string, string][], current: string, testidPrefix: string): string =>
-    `<div class="option-grid">${options.map(([val, label]) => `<button class="option-btn ${current === val ? "option-btn--active" : ""}" data-action="set-option" data-set="${set}" data-value="${val}" data-testid="${testidPrefix}-${val}">${esc(label)}</button>`).join("")}</div>`;
+  const toggle = (set: string, value: boolean, testid: string, label: string): string =>
+    `<button class="toggle ${value ? "toggle--on" : ""}" data-action="toggle-setting" data-set="${set}" data-testid="${testid}" role="switch" aria-checked="${value}" aria-label="${esc(label)}"><span class="toggle__track"><span class="toggle__thumb"></span></span><span>${value ? "On" : "Off"}</span></button>`;
+  const range = (set: string, value: number, min: number, max: number, step: number, testid: string, label: string, disabled = false): string =>
+    `<input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-set-input="${set}" data-testid="${testid}" aria-label="${esc(label)}"${disabled ? " disabled" : ""} />`;
+  const seg = (set: string, options: [string, string][], current: string, testidPrefix: string, label: string): string =>
+    `<div class="option-grid" role="group" aria-label="${esc(label)}">${options.map(([val, text]) => `<button class="option-btn ${current === val ? "option-btn--active" : ""}" data-action="set-option" data-set="${set}" data-value="${val}" data-testid="${testidPrefix}-${val}" aria-pressed="${current === val}">${esc(text)}</button>`).join("")}</div>`;
 
   const keyActions: [string, string][] = [
     ["throttle", "Throttle"],
@@ -974,7 +1003,7 @@ export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
       const code = (s.controls as unknown as Record<string, string>)[action];
       const conflict = usedKeys.filter(([k, v]) => v === code && k !== action).length > 0;
       const listening = ui.rebinding === action;
-      return `<div class="setting-row"><span class="setting-row__label">${esc(label)}</span><span class="setting-row__control"><button class="keybind-btn ${listening ? "keybind-btn--listening" : ""} ${conflict ? "keybind-btn--conflict" : ""}" data-action="rebind" data-bind="${action}" data-testid="keybind-${action}">${listening ? "Press a key…" : esc(keyLabel(code))}</button></span></div>`;
+      return `<div class="setting-row"><span class="setting-row__label">${esc(label)}</span><span class="setting-row__control"><button class="keybind-btn ${listening ? "keybind-btn--listening" : ""} ${conflict ? "keybind-btn--conflict" : ""}" data-action="rebind" data-bind="${action}" data-testid="keybind-${action}" aria-label="Rebind ${esc(label)}, currently ${esc(keyLabel(code))}">${listening ? "Press a key…" : esc(keyLabel(code))}</button></span></div>`;
     })
     .join("");
 
@@ -997,39 +1026,41 @@ export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Graphics &amp; Display</span></div>
             <div class="field-label">Render quality (applies next race)</div>
-            ${seg("graphics.quality", [["low", "Low"], ["medium", "Medium"], ["high", "High"]], s.graphics.quality, "quality")}
-            <div class="setting-row"><span class="setting-row__label">Speed units</span><span class="setting-row__control">${seg("units", [["kmh", "km/h"], ["mph", "mph"]], s.units, "units")}</span></div>
-            <div class="setting-row"><span class="setting-row__label">Show FPS counter</span>${toggle("graphics.showFps", s.graphics.showFps, "setting-show-fps")}</div>
-            <div class="setting-row"><span class="setting-row__label">Show race HUD</span>${toggle("graphics.showHud", s.graphics.showHud, "setting-show-hud")}</div>
-            <div class="setting-row"><span class="setting-row__label">Particle effects</span>${toggle("graphics.particles", s.graphics.particles, "setting-particles")}</div>
-            <div class="setting-row"><span class="setting-row__label">Reflective surfaces</span>${toggle("graphics.reflections", s.graphics.reflections, "setting-reflections")}</div>
-            <div class="setting-row"><span class="setting-row__label">Motion blur hint</span>${toggle("motionBlur", s.motionBlur, "setting-motion-blur")}</div>
+            ${seg("graphics.quality", [["low", "Low"], ["medium", "Medium"], ["high", "High"]], s.graphics.quality, "quality", "Render quality")}
+            <div class="setting-row"><span class="setting-row__label">Speed units</span><span class="setting-row__control">${seg("units", [["kmh", "km/h"], ["mph", "mph"]], s.units, "units", "Speed units")}</span></div>
+            <div class="setting-row"><span class="setting-row__label">Show FPS counter</span>${toggle("graphics.showFps", s.graphics.showFps, "setting-show-fps", "Show FPS counter")}</div>
+            <div class="setting-row"><span class="setting-row__label">Show race HUD</span>${toggle("graphics.showHud", s.graphics.showHud, "setting-show-hud", "Show race HUD")}</div>
+            <div class="setting-row"><span class="setting-row__label">Particle effects</span>${toggle("graphics.particles", s.graphics.particles, "setting-particles", "Particle effects")}</div>
+            <div class="setting-row"><span class="setting-row__label">Reflective surfaces</span>${toggle("graphics.reflections", s.graphics.reflections, "setting-reflections", "Reflective surfaces")}</div>
           </div>
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Audio</span></div>
-            <div class="setting-row"><span class="setting-row__label">Master volume</span><span class="setting-row__control">${range("audio.master", s.audio.master, 0, 1, 0.05, "range-master")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.master * 100)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Music</span><span class="setting-row__control">${range("audio.music", s.audio.music, 0, 1, 0.05, "range-music")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.music * 100)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Engine</span><span class="setting-row__control">${range("audio.engine", s.audio.engine, 0, 1, 0.05, "range-engine")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.engine * 100)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Tyres</span><span class="setting-row__control">${range("audio.tyres", s.audio.tyres, 0, 1, 0.05, "range-tyres")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.tyres * 100)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Effects</span><span class="setting-row__control">${range("audio.effects", s.audio.effects, 0, 1, 0.05, "range-effects")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.effects * 100)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Mute all audio</span>${toggle("audio.muted", s.audio.muted, "setting-muted")}</div>
+            <div class="setting-row"><span class="setting-row__label">Master volume</span><span class="setting-row__control">${range("audio.master", s.audio.master, 0, 1, 0.05, "range-master", "Master volume")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.master * 100)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Music</span><span class="setting-row__control">${range("audio.music", s.audio.music, 0, 1, 0.05, "range-music", "Music volume")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.music * 100)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Engine</span><span class="setting-row__control">${range("audio.engine", s.audio.engine, 0, 1, 0.05, "range-engine", "Engine volume")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.engine * 100)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Tyres</span><span class="setting-row__control">${range("audio.tyres", s.audio.tyres, 0, 1, 0.05, "range-tyres", "Tyre volume")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.tyres * 100)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Effects</span><span class="setting-row__control">${range("audio.effects", s.audio.effects, 0, 1, 0.05, "range-effects", "Effects volume")}<span class="mono" style="width:36px;text-align:right">${Math.round(s.audio.effects * 100)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Mute all audio</span>${toggle("audio.muted", s.audio.muted, "setting-muted", "Mute all audio")}</div>
             <div class="hint-line" style="margin-top:8px">Audio starts after your first interaction (browser autoplay rules).</div>
           </div>
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Driving &amp; Difficulty</span></div>
             <div class="field-label">Difficulty preset</div>
-            ${seg("difficulty", [["casual", "Casual"], ["street", "Street"], ["elite", "Elite"], ["custom", "Custom"]], s.difficulty, "difficulty")}
-            <div class="setting-row"><span class="setting-row__label">Custom AI skill</span><span class="setting-row__control">${range("customAiSkill", s.customAiSkill, 0.7, 1.05, 0.01, "range-ai-skill")}<span class="mono" style="width:36px;text-align:right">${s.customAiSkill.toFixed(2)}</span></span></div>
+            ${seg("difficulty", [["casual", "Casual"], ["street", "Street"], ["elite", "Elite"], ["custom", "Custom"]], s.difficulty, "difficulty", "Difficulty preset")}
+            <div class="setting-row"><span class="setting-row__label">Custom AI skill${s.difficulty === "custom" ? "" : " (Custom preset)"}</span><span class="setting-row__control">${range("customAiSkill", s.customAiSkill, 0.7, 1.05, 0.01, "range-ai-skill", "Custom AI skill", s.difficulty !== "custom")}<span class="mono" style="width:36px;text-align:right">${s.customAiSkill.toFixed(2)}</span></span></div>
             <div class="field-label">Chase camera</div>
-            ${seg("camera", [["chase", "Chase"], ["hood", "Hood"], ["cockpit", "Cockpit"]], s.camera, "camera")}
-            <div class="setting-row"><span class="setting-row__label">Camera shake</span><span class="setting-row__control">${range("cameraShake", s.cameraShake, 0, 1, 0.05, "range-shake")}<span class="mono" style="width:36px;text-align:right">${s.cameraShake.toFixed(2)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Steering sensitivity</span><span class="setting-row__control">${range("steeringSensitivity", s.steeringSensitivity, 0.5, 1.5, 0.05, "range-sensitivity")}<span class="mono" style="width:36px;text-align:right">${s.steeringSensitivity.toFixed(2)}</span></span></div>
-            <div class="setting-row"><span class="setting-row__label">Civilian traffic</span>${toggle("trafficEnabled", s.trafficEnabled, "setting-traffic")}</div>
+            ${seg("camera", [["chase", "Chase"], ["hood", "Hood"], ["cockpit", "Cockpit"]], s.camera, "camera", "Chase camera")}
+            <div class="setting-row"><span class="setting-row__label">Camera shake</span><span class="setting-row__control">${range("cameraShake", s.cameraShake, 0, 1, 0.05, "range-shake", "Camera shake")}<span class="mono" style="width:36px;text-align:right">${s.cameraShake.toFixed(2)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Steering sensitivity</span><span class="setting-row__control">${range("steeringSensitivity", s.steeringSensitivity, 0.5, 1.5, 0.05, "range-sensitivity", "Steering sensitivity")}<span class="mono" style="width:36px;text-align:right">${s.steeringSensitivity.toFixed(2)}</span></span></div>
+            <div class="setting-row"><span class="setting-row__label">Civilian traffic</span>${toggle("trafficEnabled", s.trafficEnabled, "setting-traffic", "Civilian traffic")}</div>
+            <div class="field-label">Free roam police heat</div>
+            ${snap.hasSave ? seg("heat", [["0", "Off"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], String(snap.save.heat), "heat", "Free roam police heat") : `<div class="hint-line">Start a career to set a wanted level for Free Roam.</div>`}
+            <div class="hint-line" style="margin-top:6px">Off keeps Free Roam traffic-only. 1-5 spawns Meridian PD units at that heat.</div>
           </div>
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Controls</span></div>
-            <div class="setting-row"><span class="setting-row__label">Manual gearbox (E / Q)</span>${toggle("controls.manualGearbox", s.controls.manualGearbox, "setting-manual")}</div>
-            <div class="setting-row"><span class="setting-row__label">Gamepad enabled</span>${toggle("controls.gamepadEnabled", s.controls.gamepadEnabled, "setting-gamepad")}</div>
+            <div class="setting-row"><span class="setting-row__label">Manual gearbox (E / Q)</span>${toggle("controls.manualGearbox", s.controls.manualGearbox, "setting-manual", "Manual gearbox")}</div>
+            <div class="setting-row"><span class="setting-row__label">Gamepad enabled</span>${toggle("controls.gamepadEnabled", s.controls.gamepadEnabled, "setting-gamepad", "Gamepad enabled")}</div>
             <hr class="rule" />
             ${keybindRows}
             <div class="hint-line" style="margin-top:8px">Click a binding, then press the new key. Conflicting bindings are flagged in red. H is reserved for the race HUD toggle.</div>
@@ -1096,7 +1127,7 @@ export function creditsScreen(snap: GameSnapshot, ui: UIState): string {
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Design &amp; build</span></div>
             <div class="stat-line"><span class="stat-line__label">Direction, design, engineering, 3D, QA</span><span class="stat-line__value">Devayan Mandal · devtechedge</span></div>
-            <div class="stat-line"><span class="stat-line__label">Runtime</span><span class="stat-line__value">Vite 7 · TypeScript 5.9 · Three.js 0.186 · WebGL2 · Web Audio</span></div>
+            <div class="stat-line"><span class="stat-line__label">Runtime</span><span class="stat-line__value">Vite 7 · TypeScript 5.9 · Three.js 0.${REVISION} · WebGL2 · Web Audio</span></div>
             <div class="stat-line"><span class="stat-line__label">Authoring</span><span class="stat-line__value">Blender 5.3.1 · Cycles CPU</span></div>
             <div class="stat-line"><span class="stat-line__label">Version</span><span class="stat-line__value">1.0.0 · build ${esc(BUILD_COMMIT_SHORT)}</span></div>
           </div>
@@ -1115,8 +1146,8 @@ export function modalHtml(ui: UIState): string {
   if (!m) return "";
   if (m.type === "new-career") {
     return `<div class="modal-backdrop" data-testid="modal-new-career">
-      <div class="modal">
-        <h2 class="modal__title">Start a new career</h2>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-new-career">
+        <h2 class="modal__title" id="modal-title-new-career">Start a new career</h2>
         <p class="modal__body">You arrive in Port Meridian with a borrowed Ardoise Rive and ${cash(12000)}. Enter your driver name. This replaces any saved career.</p>
         <input class="modal__input" id="new-career-name" data-testid="input-player-name" value="${esc(ui.playerNameDraft)}" maxlength="20" autocomplete="off" aria-label="Driver name" />
         <div class="modal__actions">
@@ -1128,8 +1159,8 @@ export function modalHtml(ui: UIState): string {
   }
   if (m.type === "confirm") {
     return `<div class="modal-backdrop" data-testid="modal-confirm">
-      <div class="modal">
-        <h2 class="modal__title">${esc(m.title)}</h2>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-confirm">
+        <h2 class="modal__title" id="modal-title-confirm">${esc(m.title)}</h2>
         <p class="modal__body">${esc(m.body)}</p>
         <div class="modal__actions">
           <button class="btn btn--ghost" data-action="close-modal" data-testid="btn-confirm-cancel">Cancel</button>
@@ -1142,8 +1173,7 @@ export function modalHtml(ui: UIState): string {
 }
 
 export function toastsHtml(ui: UIState): string {
-  if (ui.toasts.length === 0) return "";
-  return `<div class="toast-host" data-testid="toast-host">${ui.toasts.map((t) => `<div class="toast toast--${t.kind}" role="status">${esc(t.message)}</div>`).join("")}</div>`;
+  return `<div class="toast-host" data-testid="toast-host" role="status" aria-live="polite" aria-atomic="false">${ui.toasts.map((t) => `<div class="toast toast--${t.kind}">${esc(t.message)}</div>`).join("")}</div>`;
 }
 
 export function bootHtml(ui: UIState, error: string | null): string {

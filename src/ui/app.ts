@@ -86,6 +86,8 @@ export class UI {
   private bootEl: HTMLElement | null = null;
   private lastScreen: ScreenId | null = null;
   private touchPointers = new Map<number, TouchControl>();
+  /** Set when the collection opens a car in the garage, so the entry reset keeps it. */
+  private previewGarage = false;
 
   constructor(game: Game, root: HTMLElement) {
     this.game = game;
@@ -105,6 +107,7 @@ export class UI {
     this.root.addEventListener("input", this.onInput);
     this.root.addEventListener("change", this.onChange);
     window.addEventListener("keydown", this.onKeyDownCapture, true);
+    window.addEventListener("keydown", this.onActivateKey);
     window.addEventListener("pointerdown", this.onPointerDown);
     window.addEventListener("pointermove", this.onPointerMove);
     window.addEventListener("pointerup", this.onPointerUp);
@@ -158,36 +161,95 @@ export class UI {
   };
 
   private onKeyDownCapture = (e: KeyboardEvent): void => {
-    if (!this.state.rebinding) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.code === "Escape") {
+    if (this.state.rebinding) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code === "Escape") {
+        this.state.rebinding = null;
+        this.state.rebindConflict = null;
+        this.render(this.game.snapshot());
+        return;
+      }
+      const action = this.state.rebinding;
       this.state.rebinding = null;
-      this.state.rebindConflict = null;
+      if (RESERVED_KEY_CODES.has(e.code)) {
+        this.state.rebindConflict = `${keyName(e.code)} is reserved for the race HUD toggle. Pick another key.`;
+        this.render(this.game.snapshot());
+        return;
+      }
+      const controls = { ...this.game.save.settings.controls } as unknown as Record<string, string | boolean>;
+      const conflict = Object.entries(controls).find(([k, v]) => k !== action && typeof v === "string" && v === e.code);
+      controls[action] = e.code;
+      this.state.rebindConflict = conflict ? `${keyName(e.code)} is already bound to "${conflict[0]}". Pick another key for one of them.` : null;
+      this.game.updateSettings({ controls: controls as unknown as typeof this.game.save.settings.controls });
       this.render(this.game.snapshot());
       return;
     }
-    const action = this.state.rebinding;
-    this.state.rebinding = null;
-    if (RESERVED_KEY_CODES.has(e.code)) {
-      this.state.rebindConflict = `${keyName(e.code)} is reserved for the race HUD toggle. Pick another key.`;
+    const modal = this.state.modal;
+    if (!modal) return;
+    if (e.code === "Escape") {
+      e.preventDefault();
+      this.state.modal = null;
       this.render(this.game.snapshot());
       return;
     }
-    const controls = { ...this.game.save.settings.controls } as unknown as Record<string, string | boolean>;
-    const conflict = Object.entries(controls).find(([k, v]) => k !== action && typeof v === "string" && v === e.code);
-    controls[action] = e.code;
-    this.state.rebindConflict = conflict ? `${keyName(e.code)} is already bound to "${conflict[0]}". Pick another key for one of them.` : null;
-    this.game.updateSettings({ controls: controls as unknown as typeof this.game.save.settings.controls });
-    this.render(this.game.snapshot());
+    if (modal.type === "new-career" && e.code === "Enter") {
+      e.preventDefault();
+      const input = this.root.querySelector('[data-testid="input-player-name"]') as HTMLInputElement | null;
+      const name = (input?.value ?? this.state.playerNameDraft).trim() || "Driver";
+      this.state.modal = null;
+      this.game.newCareer(name);
+      return;
+    }
+    if (e.code === "Tab") {
+      // Keep keyboard focus inside the dialog while it is open.
+      const focusables = Array.from(this.root.querySelectorAll<HTMLElement>(".modal button, .modal input, .modal [tabindex='0']")).filter((el) => !el.hasAttribute("disabled"));
+      if (focusables.length === 0) return;
+      const current = focusables.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey) {
+        if (current <= 0) {
+          e.preventDefault();
+          focusables[focusables.length - 1].focus();
+        }
+      } else if (current === -1 || current === focusables.length - 1) {
+        e.preventDefault();
+        focusables[0].focus();
+      }
+    }
+  };
+
+  /** Enter / Space activates non-button elements that carry data-action (for example map nodes). */
+  private onActivateKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const target = e.target as Element | null;
+    if (!target || typeof target.closest !== "function") return;
+    const el = target.closest("[data-action]") as HTMLElement | null;
+    if (!el) return;
+    const tag = el.tagName.toLowerCase();
+    if (tag === "button" || tag === "a" || tag === "input" || tag === "select" || tag === "textarea") return;
+    e.preventDefault();
+    const action = el.getAttribute("data-action");
+    if (action) this.handleAction(action, el);
   };
 
   handleAction(action: string, el: HTMLElement, _ev?: MouseEvent): void {
     const snap = this.game.snapshot();
     switch (action) {
-      case "unlock-audio":
-        void this.game.unlockAudio();
+      case "unlock-audio": {
+        if (this.game.audio.isUnlocked) {
+          const a = this.game.save.settings.audio;
+          this.game.updateSettings({ audio: { ...a, muted: !a.muted } });
+          this.game.audio.playUiClick();
+        } else {
+          void this.game.unlockAudio().then((ok) => {
+            if (ok) {
+              const a = this.game.save.settings.audio;
+              if (a.muted) this.game.updateSettings({ audio: { ...a, muted: false } });
+            }
+          });
+        }
         break;
+      }
       case "toggle-theme": {
         this.state.theme = applyTheme(nextTheme(this.state.theme), document, safeLocalStorage());
         this.game.audio.playUiClick();
@@ -282,8 +344,15 @@ export class UI {
         const carId = el.getAttribute("data-car");
         if (!carId || !CARS_BY_ID[carId]) break;
         this.state.garageCarId = carId;
-        void this.game.showCurrentCarInShowroom(carId);
-        this.render(snap);
+        if (this.game.screen === "collection") {
+          // The collection tiles are a preview route into the garage: keep the chosen car
+          // instead of letting the garage entry reset fall back to the current car.
+          this.previewGarage = true;
+          this.game.setScreen("garage", carId);
+        } else {
+          void this.game.showCurrentCarInShowroom(carId);
+          this.render(snap);
+        }
         break;
       }
       case "select-car": {
@@ -425,6 +494,10 @@ export class UI {
         const path = el.getAttribute("data-set");
         const value = el.getAttribute("data-value");
         if (!path || value === null) break;
+        if (path === "heat") {
+          this.game.setFreeRoamHeat(Number(value));
+          break;
+        }
         this.game.updateSettings(pathToPatch(path, value));
         this.render(this.game.snapshot());
         break;
@@ -520,9 +593,12 @@ export class UI {
 
   private renderToastsOnly(): void {
     const existing = this.root.querySelector('[data-testid="toast-host"]');
-    if (existing) existing.remove();
-    const html = toastsHtml(this.state);
-    if (html) this.root.insertAdjacentHTML("beforeend", html);
+    if (existing) {
+      // Keep the live region in place so screen readers announce new toasts.
+      existing.innerHTML = this.state.toasts.map((t) => `<div class="toast toast--${t.kind}">${esc(t.message)}</div>`).join("");
+    } else {
+      this.root.insertAdjacentHTML("beforeend", toastsHtml(this.state));
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -531,14 +607,24 @@ export class UI {
 
   render(snap: GameSnapshot): void {
     if (!this.bootDone) return;
-    // Entering the garage always starts on the current car (and shows it in the 3D showroom).
+    // Entering the garage starts on the current car (and shows it in the 3D showroom),
+    // unless the car collection opened a specific car for preview.
     if (snap.screen === "garage" && this.lastScreen !== "garage") {
-      this.state.garageCarId = snap.save.currentCarId;
-      void this.game.showCurrentCarInShowroom(this.state.garageCarId);
+      if (this.previewGarage) {
+        this.previewGarage = false;
+      } else {
+        this.state.garageCarId = snap.save.currentCarId;
+        void this.game.showCurrentCarInShowroom(this.state.garageCarId);
+      }
     }
+    // The HUD hide toggle is per race, not a permanent preference for the whole session.
+    if (snap.screen === "race" && this.lastScreen !== "race") this.state.hudHidden = false;
     this.lastScreen = snap.screen;
     this.state.hudEnabled = snap.save.settings.graphics.showHud;
     if (snap.screen !== "race") this.releaseAllTouch();
+    // Remember the focused control so a full re-render does not drop keyboard focus.
+    const active = document.activeElement instanceof HTMLElement && this.root.contains(document.activeElement) ? document.activeElement : null;
+    const activeTestId = active?.getAttribute("data-testid") ?? null;
     let html = "";
     switch (snap.screen) {
       case "menu":
@@ -581,6 +667,15 @@ export class UI {
     this.lastText.clear();
     if (snap.screen === "race") this.setupHud(snap);
     this.applyShowroomViewTabs();
+    if (activeTestId) {
+      const target = this.root.querySelector(`[data-testid="${activeTestId.replace(/"/g, '\\"')}"]`) as HTMLElement | null;
+      if (target && target !== document.activeElement) target.focus({ preventScroll: true });
+    }
+    const modalEl = this.root.querySelector(".modal");
+    if (this.state.modal && modalEl && !modalEl.contains(document.activeElement)) {
+      const fallback = modalEl.querySelector(this.state.modal.type === "confirm" ? '[data-testid="btn-confirm-ok"]' : "input") as HTMLElement | null;
+      fallback?.focus({ preventScroll: true });
+    }
   }
 
   private pauseOverlay(snap: GameSnapshot): string {
@@ -666,7 +761,7 @@ export class UI {
     if (fpsEl) fpsEl.textContent = `${snap.telemetry.fps.toFixed(0)} FPS`;
     const audioBtn = this.root.querySelector('[data-testid="btn-audio"]') as HTMLElement | null;
     if (audioBtn) {
-      const label = snap.audioUnlocked ? "Sound On" : "Enable Sound";
+      const label = !snap.audioUnlocked ? "Enable Sound" : snap.save.settings.audio.muted ? "Sound Off" : "Sound On";
       if (audioBtn.textContent !== label) audioBtn.textContent = label;
     }
     if (snap.screen !== "race" || !snap.session) return;
@@ -712,7 +807,7 @@ export class UI {
     let lapSmall = `/${s.lapsTotal}`;
     if (s.mode === "drag") {
       lapLabel = "Dist";
-      const dist = Math.max(0, Math.min(s.dragDistance, p.location.s - (s.track.startS + 7)));
+      const dist = Math.max(0, Math.min(s.dragDistance, p.location.s - s.dragStartS));
       lapValue = `${Math.round(dist)}`;
       lapSmall = `/${s.dragDistance}m`;
     } else if (s.mode === "pursuit" || s.mode === "free-roam") {
@@ -739,7 +834,7 @@ export class UI {
       let text = "";
       if (s.phase === "countdown") {
         if (s.mode === "drag") text = s.countdown <= 0.42 ? "GO!" : s.countdown > 2.0 ? "3" : s.countdown > 1.0 ? "2" : "1";
-        else text = String(Math.max(1, Math.ceil(s.countdown)));
+        else text = String(Math.min(3, Math.max(1, Math.ceil(s.countdown))));
       } else if (s.phase === "racing" && s.raceTime < 0.7) {
         text = "GO!";
       }
@@ -761,7 +856,7 @@ export class UI {
         let text = "";
         let cls = "";
         if (pursuit.active) {
-          const gap = Math.round(pursuit.gap);
+          const gap = Math.round(Math.abs(pursuit.gap));
           const rem = s.mode === "pursuit" ? ` · ${Math.max(0, Math.ceil(pursuit.remaining))}s` : "";
           if (pursuit.state === "searching") {
             text = `SEARCHING · BREAK AWAY · ${gap}m${rem}`;
@@ -788,7 +883,7 @@ export class UI {
     if (h.launch) {
       let text = "";
       if (s.mode === "drag") {
-        if (s.phase === "countdown") text = s.countdown <= 0.42 ? "LAUNCH WINDOW · GREEN" : "STAGE · HOLD THROTTLE";
+        if (s.phase === "countdown") text = s.countdown <= 0.42 ? "LAUNCH WINDOW · GREEN" : "STAGE · WAIT FOR GREEN";
         else if (s.raceTime < 3 && s.launchQuality) text = `${s.launchQuality.toUpperCase()} LAUNCH`;
       }
       if (text) {
