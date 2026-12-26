@@ -60,6 +60,19 @@ export function mapGamepadToControl(pad: GamepadLike, steeringSensitivity = 1): 
   return { throttle, brake, steer, handbrake, nitro, upshift, downshift };
 }
 
+/**
+ * Pick the first connected pad in the Gamepad API list. Browsers keep the slot of a
+ * disconnected controller as null, so a pad can sit at index 1 with index 0 empty.
+ */
+export function firstGamepad(pads: ArrayLike<GamepadLike | null> | null | undefined): GamepadLike | null {
+  if (!pads) return null;
+  for (let i = 0; i < pads.length; i++) {
+    const pad = pads[i];
+    if (pad) return pad;
+  }
+  return null;
+}
+
 export class InputManager {
   private keys = new Set<string>();
   private justPressed = new Set<string>();
@@ -69,6 +82,11 @@ export class InputManager {
   private attached = false;
   private prevGamepadUpshift = false;
   private prevGamepadDownshift = false;
+  /**
+   * True only on the active race screen (driving or paused). Outside it, keys belong to
+   * the UI so Space activates buttons and arrow keys scroll or move between controls.
+   */
+  drivingContext = false;
   gamepadConnected = false;
   gamepadId = "";
 
@@ -106,9 +124,13 @@ export class InputManager {
     if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
     if (!this.keys.has(e.code)) this.justPressed.add(e.code);
     this.keys.add(e.code);
-    const gameKeys = Object.values(this.controls);
-    if (gameKeys.includes(e.code) || e.code === "Space" || e.code.startsWith("Arrow")) {
-      e.preventDefault();
+    // Track held keys everywhere (settings probes read getControlInput), but only cancel
+    // browser defaults during a race so Space clicks buttons and arrows scroll menus.
+    if (this.drivingContext) {
+      const gameKeys = Object.values(this.controls);
+      if (gameKeys.includes(e.code) || e.code === "Space" || e.code.startsWith("Arrow")) {
+        e.preventDefault();
+      }
     }
   };
 
@@ -118,6 +140,7 @@ export class InputManager {
 
   private onBlur = (): void => {
     this.keys.clear();
+    this.justPressed.clear();
     this.touchHeld.clear();
   };
 
@@ -143,14 +166,27 @@ export class InputManager {
   pollGamepadPresence(): boolean {
     try {
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const pad = pads && pads.length ? pads[0] : null;
+      const pad = firstGamepad(pads as ArrayLike<GamepadLike | null>);
       this.gamepadConnected = !!pad;
       this.gamepadId = pad?.id ?? "";
+      if (!pad) {
+        this.prevGamepadUpshift = false;
+        this.prevGamepadDownshift = false;
+      }
       return this.gamepadConnected;
     } catch {
       this.gamepadConnected = false;
       return false;
     }
+  }
+
+  /** Drop held keys, pending edges and touch holds (on race start or leaving a run). */
+  reset(): void {
+    this.keys.clear();
+    this.justPressed.clear();
+    this.touchHeld.clear();
+    this.prevGamepadUpshift = false;
+    this.prevGamepadDownshift = false;
   }
 
   isDown(code: string): boolean {
@@ -186,10 +222,10 @@ export class InputManager {
     if (c.gamepadEnabled) {
       try {
         const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-        const pad = pads && pads.length ? pads[0] : null;
+        const pad = firstGamepad(pads as ArrayLike<GamepadLike | null>);
         if (pad) {
           this.gamepadConnected = true;
-          this.gamepadId = pad.id;
+          this.gamepadId = pad.id ?? "";
           // Sensitivity is applied once below, together with the keyboard and touch axes.
           const g = mapGamepadToControl(pad, 1);
           if (Math.abs(g.steer) > 0.01) steer = g.steer;

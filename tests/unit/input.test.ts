@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InputManager, mapGamepadToControl, type GamepadLike } from "../../src/game/input";
+import { InputManager, firstGamepad, mapGamepadToControl, type GamepadLike } from "../../src/game/input";
 import { defaultSettings } from "../../src/persistence/save";
 
 function makeInput(manualGearbox = false): InputManager {
@@ -93,5 +93,91 @@ describe("InputManager gamepad", () => {
       pad.buttons[4] = { pressed: true, value: 1 };
       expect(input.getControlInput().upshift).toBe(true);
     });
+  });
+
+  it("finds a pad in a non-zero slot when slot 0 is null", () => {
+    const pad = fakePad({ axisX: 1 });
+    const nav = globalThis.navigator as unknown as { getGamepads?: () => unknown };
+    const prev = nav.getGamepads;
+    Object.defineProperty(nav, "getGamepads", { value: () => [null, pad], configurable: true, writable: true });
+    try {
+      expect(firstGamepad([null, pad])?.id).toBe("Test Pad");
+      const input = makeInput();
+      expect(input.pollGamepadPresence()).toBe(true);
+      expect(input.gamepadId).toBe("Test Pad");
+      const out = input.getControlInput();
+      expect(out.steer).toBeGreaterThan(0.5);
+      expect(input.gamepadConnected).toBe(true);
+    } finally {
+      if (prev === undefined) delete nav.getGamepads;
+      else Object.defineProperty(nav, "getGamepads", { value: prev, configurable: true, writable: true });
+    }
+  });
+});
+
+describe("InputManager keyboard contexts", () => {
+  function attachWithFakeWindow() {
+    const listeners = new Map<string, (e: unknown) => void>();
+    const fakeWindow = {
+      addEventListener: (type: string, fn: (e: unknown) => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+    };
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = fakeWindow;
+    const input = makeInput();
+    input.attach();
+    const keyEvent = (code: string, tag = "BUTTON") => {
+      let prevented = false;
+      const e = {
+        code,
+        target: { tagName: tag },
+        preventDefault: () => {
+          prevented = true;
+        },
+      };
+      listeners.get("keydown")?.(e);
+      return () => prevented;
+    };
+    const cleanup = () => {
+      input.detach();
+      (globalThis as { window?: unknown }).window = prevWindow;
+    };
+    return { input, keyEvent, listeners, cleanup };
+  }
+
+  it("never preventDefaults Space or arrow keys outside the driving context, while still tracking held keys", () => {
+    const { input, keyEvent, cleanup } = attachWithFakeWindow();
+    try {
+      input.drivingContext = false;
+      expect(keyEvent("Space")()).toBe(false);
+      expect(keyEvent("ArrowDown")()).toBe(false);
+      // Held state remains queryable for binding checks, and reset() clears it.
+      expect(input.isDown("Space")).toBe(true);
+      expect(input.getControlInput().handbrake).toBe(true);
+      // Typing in inputs never drives.
+      input.drivingContext = true;
+      expect(keyEvent("Space", "INPUT")()).toBe(false);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("prevents default driving keys and tracks edges during a race, and clears edges on blur/reset", () => {
+    const { input, keyEvent, listeners, cleanup } = attachWithFakeWindow();
+    try {
+      input.drivingContext = true;
+      expect(keyEvent("Space")()).toBe(true);
+      expect(keyEvent("ArrowLeft")()).toBe(true);
+      expect(input.consumePress("Space")).toBe(true);
+      expect(input.consumePress("Space")).toBe(false);
+      listeners.get("blur")?.({});
+      expect(input.isDown("Space")).toBe(false);
+      expect(input.isDown("ArrowLeft")).toBe(false);
+      keyEvent("KeyR");
+      input.reset();
+      expect(input.consumePress("KeyR")).toBe(false);
+    } finally {
+      cleanup();
+    }
   });
 });
