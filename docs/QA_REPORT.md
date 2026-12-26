@@ -13,8 +13,8 @@ This is a self-assessment: every number below was produced by a command in this 
 | Suite | Command | Result |
 |---|---|---|
 | Strict typecheck (app + tests) | `bun run typecheck` | pass, 0 diagnostics |
-| Unit + integration (Vitest) | `bun run test` | **11 files, 179 tests, 179 passed, 0 failed, 0 skipped** |
-| Browser E2E (Playwright, hardware Chrome on Adreno X1-45) | `bun run test:e2e` | **34 tests in 2 projects: 21 passed, 13 skipped (by design), 0 failed** (59.3 s) |
+| Unit + integration (Vitest) | `bun run test` | **12 files, 187 tests, 187 passed, 0 failed, 0 skipped** |
+| Browser E2E (Playwright, hardware Chrome on Adreno X1-45) | `bun run test:e2e` | **36 tests in 2 projects: 22 passed, 14 skipped (by design), 0 failed** (58.2 s) |
 | Data + track validation | `bun run validate:data` | pass: 24 cars, 12 marques, 5 districts, 13 tracks (29.44 km), 34 events, 6 modes, 0 problems |
 | GLB manifest validation | `bun run validate:manifest` | pass: 24 cars / 48 GLBs / 285,046 main triangles; 19 city GLBs |
 | Dependency audit | `bun audit --production` / `bun audit` | 0 vulnerabilities (4 production packages / 110 packages) |
@@ -27,20 +27,21 @@ This is a self-assessment: every number below was produced by a command in this 
 | File | Tests | Covers |
 |---|---:|---|
 | `tests/unit/audio.test.ts` | 49 | engine profiles for all 24 cars, firing frequency, mixer gains, siren distance gain, no-Web-Audio safety, unlock timeout and suspended-context retry |
-| `tests/unit/race.test.ts` | 34 | countdown, all six modes, free roam, traffic, ranking, wrong-way, barriers, nitro drain/recharge, drift chain, restart, recover, roadblocks, pursuit searching/escaped, balancing, open-route police lanes, drag grid and late launch, reset progress, fixed-step count |
-| `tests/unit/career.test.ts` | 18 | event/chapter locks, rep gates, cash/rep rewards, clean-run and medal bonuses, purchases, upgrades, reset, customisation, progress |
+| `tests/unit/race.test.ts` | 38 | countdown, all six modes, free roam, traffic, ranking, wrong-way, barriers (outer wheels stay on asphalt), nitro drain/recharge, drift chain, restart, recover, roadblocks, pursuit searching/escaped, bust distance when units are ahead, difficulty-resolved police skill, near-miss re-arming, balancing, open-route police lanes, drag grid and late launch, exact drag finish distance, reset progress, fixed-step count |
+| `tests/unit/career.test.ts` | 19 | event/chapter locks, rep gates, cash/rep rewards, clean-run and medal bonuses, purchases, upgrades, reset, customisation, progress, achievement catalogue |
 | `tests/unit/physics.test.ts` | 17 | acceleration, braking, determinism, steering signs, gearbox, reverse, nitro, drivetrain, surfaces, handbrake, collisions, NaN safety, reset, assists |
 | `tests/unit/theme.test.ts` | 13 | theme names, toggle order, storage key, stored-value fallback, `data-theme` + `theme-color` + `color-scheme` application, persistence, storage failure tolerance, icon and aria-label mapping |
 | `tests/unit/data.test.ts` | 12 | dataset counts, uniqueness, completeness, all classes and archetypes, chapter/event shape |
 | `tests/unit/save.test.ts` | 13 | new career, validation, round-trip, backup recovery, first-run vs unreadable save, reserved-H migration, v1 and v2 migration, unsupported version, settings merge, storage failures |
 | `tests/unit/engine.test.ts` | 8 | torque curve, rev limiter, rpm/gear math, steering lock, drive force, drive split, ratings, estimates |
 | `tests/unit/track.test.ts` | 9 | all 13 tracks: length, curvature, checkpoints, tangents, self-clearance, interpolation, lateral location, wrap, surfaces, determinism |
-| `tests/unit/input.test.ts` | 2 | held on-screen controls map to throttle/brake/steer/handbrake/nitro; touch driving keeps the gearbox automatic |
+| `tests/unit/input.test.ts` | 4 | held on-screen controls map to throttle/brake/steer/handbrake/nitro; touch driving keeps the gearbox automatic; gamepad sensitivity applied once; gamepad shift buttons fire once per press |
+| `tests/unit/format.test.ts` | 1 | speed formatting in km/h and mph |
 | `tests/integration/career-season.test.ts` | 4 | new career -> race -> payout -> save -> reload; full 34-event season on default Casual; garage select/upgrade/persist; audio fallback |
 
 ### E2E tests (Playwright, 2 projects)
 
-Desktop `1440x900` (`desktop-chromium`): 15 passed, 2 skipped (mobile-only scenarios). Mobile `390x844` (`mobile-chromium`): 6 passed, 11 skipped (desktop-only scenarios). Skipped tests are explicit `test.skip` guards on the project name, not failures.
+Desktop `1440x900` (`desktop-chromium`): 16 passed, 2 skipped (mobile-only scenarios). Mobile `390x844` (`mobile-chromium`): 6 passed, 12 skipped (desktop-only scenarios). Skipped tests are explicit `test.skip` guards on the project name, not failures.
 
 Covered flows:
 1. Boots to the main menu with the Blender showroom, 19 city GLBs + car GLB loaded from `/assets`, `fromGlb === true`, canvas has real dimensions, no runtime errors.
@@ -48,18 +49,19 @@ Covered flows:
 3. Keyboard driving: W accelerates, speed and distance advance, HUD speed updates, Shift drains nitro, C cycles camera, Esc pauses the simulation clock, Resume continues.
 4. Autopilot completes the pro-01 sprint, results screen appears, cash and reputation are paid, leaving results tears the finished race down, and the payout survives a reload.
 5. Garage: upgrade purchase with cost confirmation modal ($1,800 intake), cash deducted, level shown, reset to stock with confirmation.
-6. Collection: all 24 fictional cars listed, class filter works, buying the Fennec R19 for $38,500 with confirmation deducts cash and makes it current.
-7. Map: 13 routes and 34 events listed; East Docks filter shows 3 routes; All restores 13.
+6. Collection: all 24 fictional cars listed, class filter works, clicking a car tile opens it in the Garage as a preview with its buy button, and buying the Fennec R19 for $38,500 with confirmation deducts cash and makes it current.
+7. Map: 13 routes and 34 events listed; East Docks filter (SVG node or district button) shows 3 routes; All restores 13.
 8. Settings: mph units, FPS toggle and rebinding throttle to I persist across reload.
 9. Free roam: traffic = 7, racers = 1, no event, hiding the tab pauses once, repeated visibility events do not toggle, W drives, pause -> Exit to map.
 10. GLB failure fallback: aborting the Fennec R19 GLB causes `fromGlb === false` and the race still runs with a procedural fallback car.
-11. Mobile layout (mobile project): menu, career, garage, map, collection, settings and credits do not overflow 390 px horizontally, in the dark and the light theme.
+11. Mobile layout (mobile project): the menu scrolls to reach the showroom view tabs, and menu, career, garage, map, collection, settings and credits do not overflow 390 px horizontally, in the dark and the light theme.
 12. Theme toggle (both projects): the toggle sits in the top-right cluster of every non-race screen, flips `data-theme` to light, updates `theme-color` and `color-scheme`, stores `nightshift.theme.v1`, restores the stored theme through the pre-paint boot script on a reload, and flips back to dark with zero console errors.
 13. Race launch safety: the Start button and briefing navigation disable while a launch is in flight, Back is ignored until the renderer is ready, two simultaneous launches charge one entry fee and create one session with matching racer visuals, and camera presses while paused are dropped.
 14. HUD settings and keys: Show race HUD off hides the HUD in the next race, H remains reserved and cannot be rebound, legacy H bindings migrate to defaults, touch controls stay hidden on desktop, and H toggles the HUD when enabled.
 15. Career erase: resetting the career clears stored save, backup and settings, restores default throttle binding and audio mix, and the live input manager uses the defaults immediately.
 16. Unreadable save: corrupt stored JSON shows an "unreadable" warning toast and starts fresh rather than silently overwriting.
 17. Touch controls (mobile, light theme): Gas/steer left and right/brake/nitro/handbrake work through CDP touch input, two-finger holds release independently, pointer cancel clears a held control, camera cycles, Pause opens the overlay, all eight buttons fit the 390 px viewport, the top-right cluster and mode tile are hidden, and fixed-dark HUD/touch labels keep light text.
+18. Keyboard and dialogs (desktop): Escape closes the new-career dialog, Enter starts the career from the name field, dialogs expose `role="dialog"` and `aria-modal`, a settings toggle keeps keyboard focus, Free roam police heat 2 launches a free roam with two police units and an active pursuit, R during the countdown is ignored, and hiding the HUD with H lasts only for that race.
 
 ## 2. Completed end-to-end race scenarios
 
@@ -171,6 +173,8 @@ Screenshots were captured from the running browser build with `scripts/capture-s
 
 **Cycle 2 - re-capture (22 screenshots, 0 console/page errors):** all 12 issues verified fixed in the refreshed captures. The scene is crisp at full resolution, the five districts read distinctly (golden-hour coast with palms and hotels, misty green Ironwood Hills with rocks and pines, wet orange-crane docks, salmon-sky Sunport with turbines, navy Meridian Core towers), the pursuit HUD reads `P1/3 · HEAT 3 · GAP 22M`, and the garage shows the selected car and all 13 upgrade rows.
 
+**Cycle 3 - UI/UX and responsive pass (26 Dec 2026):** all 32 runtime captures were regenerated from the current build, including the 10 light-theme captures that `scripts/capture-screenshots.mjs` now produces itself. Measured at 1440x900, 700x500, 390x844 and 844x390: zero HUD cluster overlaps after hiding the mode tile under 900 px, capping the phone drift panel at 150 px and dropping the minimap on short landscape screens. The main menu scrolls on phones (390x844 scrollHeight 1007 vs 844 client, showroom tabs reachable) and in 844x390 landscape. The light-theme menu scrim now fades out by 44% so the showroom car sits on the dark stage instead of a washed-out grey background. Coarse-pointer controls get 44 px touch targets, and the light-theme teal and accent gradients were darkened to clear AA contrast. The new clean 1280x640 social preview (no ticker overlap) is at `docs/screenshots/social-preview.png` and mirrored byte-for-byte to `public/social-preview.png`.
+
 Additional Blender render critique/refinement (separate from the runtime): `qa/blender_visual_critique.md` - pass 1 had cropped cars, very dark exposure, a floor/backdrop seam and a white softbox blob; the finals use new cameras, +0.45 exposure, stronger key/fill/rim lighting and a regenerated city kit with dimmer, varied windows.
 
 ## 5. AA-3D v2 quality matrix (self-review, not a benchmark score)
@@ -181,10 +185,10 @@ I read the public AA-3D v2 dimensions and used them as a checklist. **This game 
 |---|---|---|---|
 | **Form** | 24 distinct fictional cars (9 body styles, distinct proportions, wheels, aero, lights, interiors), 13 coherent routes across 5 districts, correct scale (metres, 14-24 m roads), modular city kit (19 GLBs), barriers, kerbs, lamps, gantries. | `qa/blender_cars_report.md`, `qa/blender_city_report.md`, `qa/screenshots/*` | Cars are procedural low-poly-to-mid-poly (~11.5k tris), not photoreal scans. Some buildings repeat and windows look blocky at speed. |
 | **Animation** | Wheel rotation, front steering, suspension load transfer affecting body roll/pitch, brake-light boost, engine/tyre pitch, traffic movement, nitro exhaust particles, police siren flash, showroom turntable, HUD transitions. | `src/vehicle/physics.ts`, `src/world/carModel.ts`, `src/world/effects.ts`, `docs/AUDIO.md` | No wheel compression visuals beyond model ride height; no crash deformation; intro camera sweep not implemented. |
-| **Simulation** | Four-wheel raycast-style model: per-wheel load, Pacejka lateral curve, friction ellipse, torque curve, 6-speed gearbox, reverse, FWD/RWD/AWD, surface grip, downforce, drag, handbrake drift, nitro, deterministic 120 Hz timestep, power/brake/upgrade effects. | `tests/unit/physics.test.ts` (17), `tests/unit/engine.test.ts` (8), `qa/performance_report.json` physics 0.3-0.6 ms | Simplified compared with a rigid-body engine; no true 3D suspension travel or jumps; traction control affects torque only; FWD is traction-limited off the line by design. |
+| **Simulation** | Four-wheel raycast-style model: per-wheel load, Pacejka lateral curve, friction ellipse, torque curve, 6/7-speed gearbox, reverse, FWD/RWD/AWD, surface grip, downforce, drag, handbrake drift, nitro, deterministic 120 Hz timestep, power/brake/upgrade effects. | `tests/unit/physics.test.ts` (17), `tests/unit/engine.test.ts` (8), `qa/performance_report.json` physics 0.3-0.6 ms | Simplified compared with a rigid-body engine; no true 3D suspension travel or jumps; FWD is traction-limited off the line by design. |
 | **Behaviour** | AI racing line, corner-speed braking horizon, overtaking avoidance, personalities, mistakes, nitro, stuck recovery; lane-following traffic; police pursuit with heat, search, escape, bust and roadblocks. | `tests/unit/race.test.ts` (34), season simulation | AI does not defend aggressively or plan strategies; traffic only moves with race direction; roadblocks only at heat 3+ in Pursuit events; the 34-event season bot won 34/34 (23 first attempt, 107 attempts total, default Casual). |
 | **Look** | Night-lit districts with distinct palettes, wet/dry road roughness, emissive lamps and windows, headlight cone, braking/tail lights, fog, sky gradient, stars, rain, pooled smoke/nitro/sparks, 5 camera views in showroom, ACES tone mapping, dark and light interface themes. | 32 runtime screenshots, 12 Cycles renders | Not photorealistic; WebGL look is stylised compared with the Cycles renders. Window emissive is simple. Rain is thin line streaks only, no tyre spray. |
-| **Interaction** | Keyboard + gamepad + on-screen touch controls, rebindable keys with conflict warning, camera cycle, reset, pause/resume/restart/exit, HUD hide and HUD setting, 9 screens, light/dark theme toggle with persistence, garage upgrades and 9 customisation systems, car purchase, settings persistence, save/load with migration, audio sliders, difficulty presets. | E2E 21 passed, 13 skipped; unit/integration 179 | Touch driving keeps the gearbox automatic; no replay/photo mode; no time-attack ghost. |
+| **Interaction** | Keyboard + gamepad + on-screen touch controls, rebindable keys with conflict warning, camera cycle, reset, pause/resume/restart/exit, HUD hide and HUD setting, 9 screens, light/dark theme toggle with persistence, achievements panel and unlock toasts, next-event shortcut, collection-to-garage preview, dialog keyboard support and focus retention, garage upgrades and 9 customisation systems, car purchase, settings persistence, save/load with migration, audio sliders, difficulty presets, free roam police heat. | E2E 22 passed, 14 skipped; unit/integration 187 | Touch driving keeps the gearbox automatic; no replay/photo mode; no time-attack ghost. |
 | **Grounding** | Fully fictional, clearly labelled: 24 original fictional cars of 12 fictional marques; no real-brand models; provenance manifest for every asset; no downloaded assets; web content and renders clearly separated; performance measured, not assumed. | `ASSET_PROVENANCE.md`, this report | No real manufacturer licensing (0 licensed manufacturers); physics constants are tuned for arcade-sim feel, not validated against automotive measurements. |
 
 ## 6. Deployment evidence

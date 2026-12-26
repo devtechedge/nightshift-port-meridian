@@ -43,7 +43,7 @@ All in `src/data/types.ts`, loaded from `/data/*.json` through `src/data/index.t
 | `TrackConfig` | `id, name, subtitle, district, districts[], layout, closed, laps, width, controlPoints[], elevation, surfaces[{from,to,surface}], timeOfDay, weather, recommendedClass, difficulty, reward, landmark, description` |
 | `EventConfig` | `id, chapter, order, title, mode, trackId, crewId, opponents, aiSkill, entryCost, rewards{cash,rep,car?}, prerequisites{events[],rep?}, recommendedClass, conditions{timeOfDay,weather,traffic}, laps?, driftTarget?, dragDistance?, pursuitSeconds?, medals?, description` |
 | `CareerSave` | `schemaVersion: 3, playerName, cash, rep, heat, ownedCars[{carId, upgrades[], customisation}], currentCarId, completedEvents[], eventRecords{}, achievements[], discoveredDistricts[], settings, createdAt, updatedAt` |
-| `SettingsState` | `units, camera, steeringSensitivity, cameraShake, motionBlur, trafficEnabled, difficulty, customAiSkill, audio{...}, graphics{...}, controls{...}` |
+| `SettingsState` | `units, camera, steeringSensitivity, cameraShake, trafficEnabled, difficulty, customAiSkill, audio{...}, graphics{...}, controls{...}` |
 
 Runtime validation: `validateDataset()` in `src/data/index.ts` checks uniqueness, references, ranges and required
 quantities; `validateSave()` in `src/persistence/save.ts` checks the save schema.
@@ -81,7 +81,7 @@ step:
 
 1. **Steering**: input is smoothed, scaled by `maxSteerAngle(speed) = 0.06 + 0.5 / (1 + v/20)` radians, with
    steering assist trimming lock at speed and opening it slightly while sliding. Steer rate 3.6 rad/s.
-2. **Gearbox**: 6-speed (or single-speed EV) with auto shift up at 93% redline and down at 44%; manual
+2. **Gearbox**: 6- or 7-speed (or single-speed EV) with auto shift up at 93% redline and down at 44%; manual
    shifting via `upshift`/`downshift` inputs; 0.14 s shift cut. Reverse is engaged by holding brake at
    standstill for 0.35 s; in reverse the brake pedal drives and the throttle brakes until stopped.
 3. **Engine**: torque curve (`torqueFactor`) with a broad plateau from 45% to 85% of redline, a hard cut above
@@ -118,8 +118,8 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
 - Speed target from corner speed `sqrt(aLatMax / curvature)` with a braking-distance horizon
   `sqrt(vCorner² + 2·brakeDecel·d)` over `15 + 2.4·speed` metres, scaled by the driver's `skill`.
 - Parameters per opponent: `skill` (event `aiSkill` × difficulty multiplier: Casual 0.88, Street 0.96,
-  Elite 1.02, Custom direct), `aggression`, `lineBias` and `mistakeRate` (Casual 4, Street 2.2, Elite 1.1
-  mistakes/min). Opponents also use nitro on straights.
+  Elite 1.02, Custom direct), `aggression`, `lineBias` and `mistakeRate` (relative chance weights: Casual 4,
+  Street 2.2, Elite 1.1, rolled every 3-11 s to trigger a brief lift). Opponents also use nitro on straights.
 - Drift mode: conservative handbrake initiation on corners (`0.48 s`), then brake + counter-steer to hold the
   slide, used by the autopilot in drift trials.
 - Stuck recovery in `RaceSession.fixedStep`: an AI car below 2.2 m/s for 2 s is re-oriented on the centreline
@@ -146,10 +146,14 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
   subtracts 250 and resets the chain.
 - **Nitro recharge**: `rechargeRate·dt` while driving cleanly above 8 m/s, +150% while drifting, +100% while
   drafting within 4-22 m behind another racer, +4 per checkpoint, +6 per near miss.
-- **Pursuit**: heat 1-5, units spawn behind on the route, gap drives `pursuing` → `searching` (> 85 m for
-  0.6 s) → `escaped` (> 6 s searching); timer expiry = `called-off`; `busted` when a unit is within 8 m while
-  the player is under 18 km/h for 4 s. Heat 3+ spawns roadblocks 170 m ahead on one side of the road,
-  leaving the other lane open.
+- **Pursuit**: heat 1-5, units spawn behind on the route, and the signed track gap drives `pursuing` →
+  `searching` when the nearest unit is more than 85 m behind → `escaped` after 6 s of searching; timer expiry =
+  `called-off`. `busted` uses the true straight-line distance: a unit within 8 m while the player is under
+  18 km/h for 4 s. Units that get close to a crawling player match its speed so the bust timer can run, and
+  each unit's difficulty-resolved AI skill is kept (only a small catch-up nudge is applied per step). Heat 3+
+  spawns roadblocks 170 m ahead on one side of the road, leaving the other lane open. Free Roam uses the
+  player's wanted level (`CareerSave.heat`, set via Settings → Driving & Difficulty → Free roam police heat)
+  to start the same pursuit system when it is above 0.
 - **Results**: `RaceResult` carries mode, position, total time, best lap, lap times, drift score, top speed,
   wall/traffic hits, near misses, launch quality (drag), medal and full standings. `buildResult` decides
   success per mode; `src/career/career.ts` turns it into cash/rep/medals/unlocks.
@@ -204,10 +208,15 @@ gesture, safe no-ops when Web Audio is unavailable.
 
 ## 11. UI (`src/ui/`)
 
-- `screens.ts` holds pure template functions for the boot screen, menu, career, map, garage, collection,
-  briefing, race HUD, results, settings, credits, modals and toasts. All user strings pass through `esc()`.
+- `screens.ts` holds pure template functions for the boot screen, menu, career (including the achievements
+  panel), map (SVG district nodes plus HTML district filter buttons), garage, collection, briefing, race
+  HUD, results (including next-event shortcut and unlocked achievements), settings, credits, modals and
+  toasts. All user strings pass through `esc()`.
 - `app.ts` (`UI`) owns the screen controller: event delegation on `[data-action]`, live HUD updates in
   `onFrame` (only writing text when values change), showroom drag rotation, rebind capture and boot overlay.
+- Dialogs use `role="dialog"` and `aria-modal`, close on Escape, accept Enter in the new-career name field,
+  trap Tab, and restore keyboard focus after full re-renders. Settings controls carry accessible names and
+  pressed state.
 - `game.ts` (`Game`) owns the loop (`requestAnimationFrame`), screen state, race launch/retry/exit, save
   mutations, settings application and the QA hook `window.__NIGHTSHIFT__` (documented, used by the E2E suite
   and the production verification script).

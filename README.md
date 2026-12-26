@@ -1,6 +1,6 @@
 # NIGHTSHIFT: PORT MERIDIAN
 
-An original browser street-racing game set in a five-district coastal night city: 24 fictional cars, 13 hand-authored routes, nitro, drift scoring, rival crews, police heat and a 34-event four-chapter career. Authored with Blender 5.3.1 assets, strict TypeScript, Three.js and WebGL2.
+An original browser street-racing game set in a five-district coastal night city: 24 fictional cars, 13 hand-authored routes, nitro, drift scoring, rival crews, police heat and a 34-event career across six chapters. Authored with Blender 5.3.1 assets, strict TypeScript, Three.js and WebGL2.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-nightshift--port--meridian.vercel.app-ffb347?style=for-the-badge&logo=vercel&logoColor=black)](https://nightshift-port-meridian.vercel.app)
 [![CI](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/ci.yml/badge.svg)](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/ci.yml)
@@ -42,6 +42,7 @@ The full set of 32 runtime captures (every screen, every district, all six event
 - **Audio**: synthesized engine per car type, tyres, wind, nitro, collisions, gear shifts, countdown, sirens and a procedural electronic score, all unlocked on the first click/key press.
 - **Keyboard, gamepad and on-screen touch controls**: rebindable keys with conflict warnings; coarse-pointer devices get steering, throttle, brake, handbrake, nitro, camera and pause buttons over a compact phone HUD.
 - **Dark and light interface**: a sun/moon toggle in the top bar of every non-race screen switches the whole interface between the night slate theme and a cool titanium light theme, stores the choice in `localStorage` (`nightshift.theme.v1`) and applies it before first paint.
+- **Achievements**: 10 tracked achievements (first win, clean run, slide artist, escaped the law, Meridian Crown, completionist and one per reward car) shown on the career screen, with the unlocked ones announced on the results screen and as a toast.
 - **Save system** with schema validation, v1/v2 migration and automatic backup recovery.
 
 ### By the numbers (from the shipped data and manifests)
@@ -85,6 +86,8 @@ The full set of 32 runtime captures (every screen, every district, all six event
 
 Every keyboard binding except H can be rebound in **Settings → Controls**, which flags conflicts. Manual gearbox and gamepad can be toggled there too. On phones and other coarse-pointer devices, on-screen steering, throttle, brake, handbrake, nitro, camera and pause controls appear during a race; touch driving keeps the gearbox automatic so no shift paddles are needed.
 
+Menus and dialogs are keyboard reachable: Escape closes a dialog, Enter starts a career from the name field, and the HUD hint bar and pause overlay show your current bindings.
+
 ## Game modes
 
 | Mode | How it works |
@@ -95,7 +98,7 @@ Every keyboard binding except H can be rebound in **Settings → Controls**, whi
 | **Drag** | Staged lights, perfect-launch window, 400 / 600 / 800 m, automatic or manual shifts. |
 | **Time Attack** | One timed lap against the clock with bronze / silver / gold thresholds. |
 | **Pursuit / Escape** | Survive Meridian PD for the event timer. Break line of sight (>85 m for 6 s) to trigger search and escape, or keep the pursuit alive until it is called off. Roadblocks appear at heat 3+. |
-| **Free Roam** | Any of the 13 routes with civilian traffic and optional heat-driven police. No timer, no rewards. |
+| **Free Roam** | Any of the 13 routes with civilian traffic and optional heat-driven police (set Free roam police heat to Off or 1-5 in Settings). No timer, no rewards. |
 
 ## Port Meridian and its routes
 
@@ -147,7 +150,7 @@ Track geometry is generated from authored control points with centripetal Catmul
 - **Chapter 1 - First Shift** (6): intro sprints, circuits, first drift trial, drag, time attack; finale unlocks the Ardoise Rive Cup.
 - **Chapter 2 - Industrial Nights** (6): East Docks circuits, container-lane traffic, wet drift trial, first police pursuit; finale unlocks the Kestrel Sable RS.
 - **Chapter 3 - The Coastline Run** (6): golden-hour coastal sprint, Breakwater circuit, Ironwood drift and climb, Ridge Crown; finale unlocks the Fennec R19 GTP.
-- **Chapter 4 - Meridian Crown** (6): cross-district sprint, wet Nightline circuit, Sunport sprint, 800 m drag, heat-3 pursuit; finale unlocks the Aurelis Nerva.
+- **Chapter 4 - Meridian Crown** (6): cross-district sprint, wet Nightline circuit, Sunport sprint, 800 m drag, heat-4 pursuit; finale unlocks the Aurelis Nerva.
 - **After Hours** (8): post-championship elite circuits, sprints, time attack, drift and pursuit events.
 
 Four rival crews have their own district, palette, personality, speciality and driver names:
@@ -157,7 +160,7 @@ Progression: events unlock through prerequisites and reputation; chapters unlock
 
 ## Vehicle simulation, AI and police
 
-- **Physics**: 120 Hz fixed timestep, four wheels with individual surface grip, load transfer, Pacejka-style lateral tyre curve, friction ellipse, engine torque curve, 6-speed automatic/manual gearbox (single-speed EVs), reverse, handbrake, engine braking, drag, downforce, rolling resistance, per-car handling profiles and assists. See [docs/ARCHITECTURE.md §5](docs/ARCHITECTURE.md).
+- **Physics**: 120 Hz fixed timestep, four wheels with individual surface grip, load transfer, Pacejka-style lateral tyre curve, friction ellipse, engine torque curve, 6- or 7-speed automatic/manual gearbox (single-speed EVs), reverse, handbrake, engine braking, drag, downforce, rolling resistance, per-car handling profiles and assists. See [docs/ARCHITECTURE.md §5](docs/ARCHITECTURE.md).
 - **Nitro**: 10-segment tank (100 units), 1.42-1.56× torque boost, drains 19-26 units/s, recharges from clean driving, drifting (+150%), drafting, checkpoints and near misses. Nitro never persists across a reset or event end.
 - **AI opponents**: pure-pursuit line following with corner-speed braking horizon, personality parameters (skill, aggression, line bias, mistake rate), rival avoidance, nitro on straights, stuck recovery that never moves a car forward. Performance-balanced near the player's car.
 - **Traffic**: same-direction lane following, moves aside and slows for racers, collision slowdown and near-miss detection.
@@ -238,7 +241,7 @@ bun run preview
 
 # checks
 bun run typecheck          # strict TypeScript, app + tests
-bun run test               # 179 unit + integration tests
+bun run test               # 187 unit + integration tests
 bun run validate:data      # datasets + track geometry + asset references
 bun run validate:manifest  # GLB hashes, sizes, nodes, materials, triangle counts
 bun run validate:docs      # docs links, social preview mirror, public text rules
@@ -252,8 +255,8 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 ## Testing and QA
 
-- **Unit + integration (Vitest)**: 11 test files, **179 tests, 179 passed**, including 49 audio tests, 34 race-session tests, 18 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 13 save/migration tests, 9 track tests, 8 engine tests, 2 input tests and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
-- **E2E (Playwright, real Chrome on the Adreno X1-45)**: 34 tests in 2 projects - desktop 15 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 11 skipped (desktop-only scenarios); 21 passed, 13 skipped, 0 failed (59.3 s). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout in both themes, and the touch controls (including light-theme contrast and two-finger holds).
+- **Unit + integration (Vitest)**: 12 test files, **187 tests, 187 passed**, including 49 audio tests, 38 race-session tests, 19 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 13 save/migration tests, 9 track tests, 8 engine tests, 4 input tests, 1 speed-format test and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
+- **E2E (Playwright, real Chrome on the Adreno X1-45)**: 36 tests in 2 projects - desktop 16 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 12 skipped (desktop-only scenarios); 22 passed, 14 skipped, 0 failed (58.2 s). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, garage upgrade with cost confirmation and reset, collection purchase and collection-to-garage preview, map routes/events/filter and district buttons, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout and menu scroll in both themes, the touch controls (including light-theme contrast and two-finger holds), and keyboard modals, focus retention, free roam heat and countdown reset handling.
 - **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app at 2026-12-26T16:48:07Z (deployed commit f1d8943480cdf3d249798fb58c4c011112af5bce, Adreno X1-45, 58.1-60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: two explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §5](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`).
@@ -282,7 +285,7 @@ Stated plainly:
 - **No replay / photo mode or time-attack ghost.** The HUD can be hidden (H) for a clean view.
 - **Three-second countdown** and short skippable-free intros are minimal; there is no cinematic camera sweep before events.
 - **Difficulty balance** was calibrated with scripted autopilot runs on the default Casual preset (the bot won 34/34 events, 23 on its first attempt, using 107 attempts in total with other owned cars, affordable upgrades and fresh seeds); human win rates have not been measured in a formal playtest.
-- **Light theme scope.** The light theme restyles the interface (panels, text, controls, map and cards). The 3D stage stays a night scene in both themes, and the race HUD and pause overlay are fixed dark surfaces.
+- **Light theme scope.** The light theme restyles the interface (panels, text, controls, map event list and cards). The district chart stays a dark nautical map, the 3D stage stays a night scene in both themes, and the race HUD and pause overlay are fixed dark surfaces.
 - **Social preview** must be uploaded manually in GitHub repository Settings (GitHub has no API for it); the 1280×640 PNG is committed at `docs/screenshots/social-preview.png` and `public/social-preview.png`.
 - **No native Windows build.** The browser game on Vercel is the deliverable.
 
