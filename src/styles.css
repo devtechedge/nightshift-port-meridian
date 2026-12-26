@@ -72,12 +72,12 @@
   --amber: #9a4205;
   --amber-hot: #b45309;
   --red: #b91c1c;
-  --teal: #0f766e;
+  --teal: #0b665f;
   --blue: #1d4ed8;
   --green: #047857;
   --on-accent: #fffaf2;
-  --accent-grad: linear-gradient(135deg, #c2610f 0%, #9a4205 100%);
-  --accent-grad-hover: linear-gradient(135deg, #d1701c 0%, #a94a08 100%);
+  --accent-grad: linear-gradient(135deg, #a94a08 0%, #8a3a04 100%);
+  --accent-grad-hover: linear-gradient(135deg, #9a3d06 0%, #7c3303 100%);
   --danger-fg: #b91c1c;
   --chip-bg: rgba(240, 244, 249, 0.88);
   --card-bg: rgba(240, 244, 249, 0.9);
@@ -91,7 +91,7 @@
   --input-bg: rgba(255, 255, 255, 0.72);
   --toggle-on-bg: rgba(154, 66, 5, 0.22);
   --scrim: linear-gradient(180deg, rgba(223, 229, 236, 0.95) 0%, rgba(223, 229, 236, 0.6) 22%, rgba(223, 229, 236, 0.22) 46%, rgba(223, 229, 236, 0.78) 82%, rgba(223, 229, 236, 0.97) 100%), radial-gradient(120% 90% at 50% 40%, rgba(223, 229, 236, 0) 40%, rgba(223, 229, 236, 0.72) 100%);
-  --scrim-left: linear-gradient(90deg, rgba(223, 229, 236, 0.97) 0%, rgba(223, 229, 236, 0.93) 24%, rgba(223, 229, 236, 0.62) 38%, rgba(223, 229, 236, 0.16) 50%, rgba(223, 229, 236, 0) 58%), linear-gradient(180deg, rgba(223, 229, 236, 0.92) 0%, rgba(223, 229, 236, 0) 20%, rgba(223, 229, 236, 0) 76%, rgba(223, 229, 236, 0.94) 100%);
+  --scrim-left: linear-gradient(90deg, rgba(223, 229, 236, 0.97) 0%, rgba(223, 229, 236, 0.93) 24%, rgba(223, 229, 236, 0.7) 33%, rgba(223, 229, 236, 0.18) 39%, rgba(223, 229, 236, 0) 44%), linear-gradient(180deg, rgba(223, 229, 236, 0.92) 0%, rgba(223, 229, 236, 0) 18%, rgba(223, 229, 236, 0) 80%, rgba(223, 229, 236, 0.94) 100%);
   --scrim-panel: linear-gradient(180deg, rgba(223, 229, 236, 0.92) 0%, rgba(223, 229, 236, 0.78) 30%, rgba(223, 229, 236, 0.9) 100%);
   --backdrop: rgba(223, 229, 236, 0.82);
   --boot-bg: radial-gradient(120% 90% at 50% 40%, #f3f6fa 0%, #dfe5ec 70%);
@@ -579,6 +579,9 @@ button {
   gap: 28px;
   padding: 96px var(--pad-x) 30px;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .menu-left {
   display: flex;
@@ -1073,6 +1076,50 @@ button {
   border-radius: 50%;
   margin-right: 6px;
   vertical-align: middle;
+}
+.map-district-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+/* Career achievements panel. */
+.achievement-row {
+  position: relative;
+  padding: 6px 9px;
+  border-left: 2px solid var(--line-strong);
+  background: var(--card-bg-soft);
+}
+.achievement-row--earned {
+  border-left-color: var(--amber);
+}
+.achievement-row__name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding-right: 62px;
+}
+.achievement-row--locked .achievement-row__name {
+  color: var(--text-dim);
+}
+.achievement-row__desc {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.achievement-row__state {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.achievement-row--earned .achievement-row__state {
+  color: var(--teal);
 }
 .track-card {
   display: grid;
@@ -2202,11 +2249,12 @@ button {
 [data-theme="light"] .boot-error {
   color: var(--red);
 }
-/* Locked affordance: opacity dimming pushed secondary text under 4.5:1 on light
-   glass, so the light theme marks locked items with a dashed border instead. */
-[data-theme="light"] .chapter-tab--locked,
-[data-theme="light"] .event-card--locked,
-[data-theme="light"] .car-tile--locked {
+/* Locked affordance: opacity dimming pushed secondary text under 4.5:1 on dark
+   and light glass, so both themes keep locked items at full opacity and mark
+   them with a dashed border instead. */
+.chapter-tab--locked,
+.event-card--locked,
+.car-tile--locked {
   opacity: 1;
   border-style: dashed;
 }
@@ -2231,6 +2279,10 @@ button {
 @media (max-width: 900px) {
   :root {
     --pad-x: 16px;
+  }
+  /* The menu scrolls under the topbar on small screens, so keep the bar opaque. */
+  .topbar {
+    background: var(--ink);
   }
   .menu-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -2324,6 +2376,9 @@ button {
     font-size: 11px;
     padding: 4px 9px;
   }
+  .hud__tile[data-testid="hud-mode-tile"] {
+    display: none;
+  }
   .briefing-facts {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2396,6 +2451,14 @@ button {
   .hud__map {
     display: none;
   }
+  .hud__drift {
+    max-width: 150px;
+    min-width: 0;
+  }
+  .hud__drift-target {
+    font-size: 10px;
+    line-height: 1.25;
+  }
   .pause-card__title {
     font-size: 42px;
   }
@@ -2415,6 +2478,11 @@ button {
 
 /* Narrow screens: keep the HUD tiles readable and the top controls out of their way. */
 @media (max-width: 640px) {
+  /* The topbar wraps to two rows at these widths, so content starts below it. */
+  .page,
+  .menu-layout {
+    padding-top: 122px;
+  }
   .hud__top-left {
     top: 10px;
     left: 12px;
@@ -2514,6 +2582,33 @@ button {
   .hud__speedo,
   .hud__bottom-left {
     bottom: 176px;
+  }
+  /* Comfortable touch targets on the settings, garage, map and collection screens. */
+  .btn,
+  .btn--sm,
+  .option-btn,
+  .view-tab,
+  .toggle,
+  .keybind-btn,
+  .topbar .chip {
+    min-height: 44px;
+  }
+  .swatch {
+    width: 44px;
+    height: 44px;
+  }
+  input[type="range"] {
+    min-height: 36px;
+  }
+}
+
+/* Short landscape phones: the minimap would collide with the top tiles, so drop it. */
+@media (hover: none) and (pointer: coarse) and (max-height: 520px) {
+  .hud__map {
+    display: none;
+  }
+  .hud__pursuit {
+    top: 64px;
   }
 }
 
