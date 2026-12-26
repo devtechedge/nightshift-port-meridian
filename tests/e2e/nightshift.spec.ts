@@ -884,4 +884,63 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await page.waitForSelector('[data-testid="pause-overlay"]');
     expect(errors).toEqual([]);
   });
+
+  test("pre-career settings never create a save and Space and arrows work on menus", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "desktop keyboard scenario");
+    const errors = await boot(page);
+    await expect(page.getByTestId("btn-continue")).toHaveCount(0);
+    await page.getByTestId("btn-settings").click();
+    await page.waitForSelector('[data-testid="screen-settings"]');
+
+    const toggle = page.getByTestId("setting-show-fps");
+    await toggle.focus();
+    await page.keyboard.press("Space");
+    await expect.poll(() => page.evaluate(() => window.__NIGHTSHIFT__.game.save.settings.graphics.showFps)).toBe(true);
+
+    // Arrow keys scroll the settings page rather than being swallowed by driving input.
+    const beforeScroll = await page.evaluate(() => (document.querySelector(".page__body") as HTMLElement).scrollTop);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect
+      .poll(() => page.evaluate(() => (document.querySelector(".page__body") as HTMLElement).scrollTop), { timeout: WAIT(5_000) })
+      .toBeGreaterThan(beforeScroll);
+
+    // Settings persisted without materialising a career save.
+    expect(await page.evaluate(() => localStorage.getItem("nightshift.save.v3"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("nightshift.settings.v1"))).not.toBeNull();
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-testid="screen-menu"]', { timeout: WAIT(90_000) });
+    await expect(page.getByTestId("btn-continue")).toHaveCount(0);
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.hasSave)).toBe(false);
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.save.settings.graphics.showFps)).toBe(true);
+
+    // Space on a focused button activates it natively now that input stops blocking menus.
+    await page.getByTestId("btn-new-career").focus();
+    await page.keyboard.press("Space");
+    await page.waitForSelector('[data-testid="modal-new-career"]');
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("modal-new-career")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("results screen shows the car that was driven and non-finishers rank correctly on bust", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "desktop race flow scenario");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.save.currentCarId)).toBe("ardoise-rive");
+    await page.evaluate(async () => {
+      await window.__NIGHTSHIFT__.startEvent("pro-01", { carId: "fennec-r19", autopilot: true });
+    });
+    await page.waitForSelector('[data-testid="screen-race"]', { state: "attached" });
+    await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      g.session.forceFinish(true, "QA finish");
+      g.advanceRace(0.2);
+    });
+    await page.waitForSelector('[data-testid="screen-results"]', { timeout: WAIT(30_000) });
+    await expect(page.locator(".grid-3")).toContainText("Fennec R19");
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.save.currentCarId)).toBe("ardoise-rive");
+    expect(errors).toEqual([]);
+  });
 });

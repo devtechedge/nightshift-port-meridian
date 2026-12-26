@@ -196,4 +196,20 @@ describe("save model and persistence", () => {
     const loaded = loadCareer(failing);
     expect(loaded.save).toBeNull();
   });
+
+  it("uses settings inside a career save as fallback when the standalone settings key is missing", () => {
+    const storage = new MemoryStorage();
+    const save = createNewCareer("Dev");
+    save.settings = { ...save.settings, units: "mph", audio: { ...save.settings.audio, master: 0.4 } };
+    expect(saveCareer(save, storage)).toBe(true);
+    expect(storage.getItem(SETTINGS_KEY)).toBeNull();
+    const standalone = loadSettings(storage);
+    expect(standalone.units).toBe("kmh");
+    const merged = loadSettings(storage, save.settings);
+    expect(merged.units).toBe("mph");
+    expect(merged.audio.master).toBe(0.4);
+    // Standalone settings still win once saved.
+    saveSettings({ ...defaultSettings(), units: "kmh" }, storage);
+    expect(loadSettings(storage, save.settings).units).toBe("kmh");
+  });
 });
