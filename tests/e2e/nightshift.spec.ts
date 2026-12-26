@@ -154,6 +154,75 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     expect(errors).toEqual([]);
   });
 
+  test("charges the entry fee once when a race launch is triggered twice", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "desktop interaction");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    // Unlock a paid event by editing the local save, then reload.
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem("nightshift.save.v3") || "null");
+      save.cash = 100000;
+      save.rep = 9999;
+      save.completedEvents = ["pro-01", "pro-02", "ch1-01", "ch1-02", "ch1-03", "ch1-04", "ch1-05"];
+      localStorage.setItem("nightshift.save.v3", JSON.stringify(save));
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-testid="screen-menu"]', { timeout: 90_000 });
+    await page.evaluate(() => {
+      const api = window.__NIGHTSHIFT__;
+      api.ui.state.selectedEventId = "ch1-final";
+      api.game.setScreen("briefing");
+    });
+    await page.waitForSelector('[data-testid="btn-start-event"]');
+    const before = await page.evaluate(() => window.__NIGHTSHIFT__.getState().save.cash);
+
+    // Delay the renderer load so navigation during an in-flight launch can be tested.
+    await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      const realStart = g.renderer.startRace.bind(g.renderer);
+      g.renderer.startRace = async (opts: any) => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        return realStart(opts);
+      };
+    });
+
+    // The button disables itself on the first click.
+    await page.getByTestId("btn-start-event").click();
+    expect(await page.getByTestId("btn-start-event").isDisabled()).toBe(true);
+    await expect(page.getByTestId("btn-briefing-back")).toBeDisabled();
+    // Back navigation is ignored while the launch owns the screen, so the fee is not
+    // lost to a half-built race.
+    await page.evaluate(() => window.__NIGHTSHIFT__.game.setScreen("map"));
+    await page.waitForSelector('[data-testid="screen-race"]', { timeout: 60_000 });
+    expect(before - (await page.evaluate(() => window.__NIGHTSHIFT__.getState().save.cash))).toBe(500);
+    expect(
+      await page.evaluate(() => {
+        const g = window.__NIGHTSHIFT__.game;
+        return { screen: g.screen, session: !!g.session, raceScene: !!g.renderer.raceScene };
+      }),
+    ).toEqual({ screen: "race", session: true, raceScene: true });
+
+    // Two launches fired together (a double click before the first finishes loading) start
+    // one race and charge one fee.
+    await page.evaluate(() => window.__NIGHTSHIFT__.game.exitRaceToMap());
+    await page.evaluate(() => {
+      const api = window.__NIGHTSHIFT__;
+      api.ui.state.selectedEventId = "ch1-final";
+      api.game.setScreen("briefing");
+    });
+    const pair = await page.evaluate(async () => {
+      const g = window.__NIGHTSHIFT__.game;
+      const cashBefore = g.save.cash;
+      const [first, second] = await Promise.all([g.launchRace({ eventId: "ch1-final" }), g.launchRace({ eventId: "ch1-final" })]);
+      return { first, second, charged: cashBefore - g.save.cash, racers: g.session?.racers.length ?? 0, visuals: g.renderer.racerVisuals.size };
+    });
+    expect(pair.first).toBe(true);
+    expect(pair.second).toBe(false);
+    expect(pair.charged).toBe(500);
+    expect(pair.visuals).toBe(pair.racers);
+    expect(errors).toEqual([]);
+  });
+
   test("drives with the keyboard, boosts with nitro, pauses and resumes", async ({ page }) => {
     test.skip(test.info().project.name === "mobile-chromium", "keyboard driving is a desktop scenario");
     const errors = await boot(page);
@@ -219,11 +288,17 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await page.keyboard.press("Escape");
     await page.waitForSelector('[data-testid="pause-overlay"]');
     const tPaused = await page.evaluate(() => window.__NIGHTSHIFT__.getState().session.raceTime);
+    const camPaused = await page.evaluate(() => window.__NIGHTSHIFT__.getState().save.settings.camera);
+    // Camera and reset presses while paused are consumed and must not fire on resume.
+    await page.keyboard.press("KeyC");
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.getState().save.settings.camera)).toBe(camPaused);
     await page.waitForTimeout(900);
     const tStill = await page.evaluate(() => window.__NIGHTSHIFT__.getState().session.raceTime);
     expect(Math.abs(tStill - tPaused)).toBeLessThan(0.05);
     await page.getByTestId("btn-resume").click();
     await page.waitForSelector('[data-testid="pause-overlay"]', { state: "detached" });
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.getState().save.settings.camera)).toBe(camPaused);
     await page.waitForFunction(
       (t) => {
         const s = window.__NIGHTSHIFT__?.getState().session;
@@ -261,6 +336,16 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     const save = await readSave(page);
     expect(save.cash).toBe(payout.cash);
     expect(save.completedEvents).toContain("pro-01");
+
+    // Leaving the results screen tears the finished race down.
+    await page.getByTestId("btn-results-map").click();
+    await page.waitForSelector('[data-testid="screen-map"]');
+    expect(
+      await page.evaluate(() => {
+        const g = window.__NIGHTSHIFT__.game;
+        return { session: g.session, track: g.track, result: g.result, raceScene: g.renderer.raceScene };
+      }),
+    ).toEqual({ session: null, track: null, result: null, raceScene: null });
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-testid="screen-menu"]', { timeout: 90_000 });
@@ -402,6 +487,22 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     expect(info.racers).toBe(1);
     expect(info.event).toBeNull();
     await waitForRacing(page);
+    // Hiding the tab pauses the race once, and repeated visibility events do not toggle it back.
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForSelector('[data-testid="pause-overlay"]');
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.paused)).toBe(true);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.paused)).toBe(true);
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.getByTestId("btn-resume").click();
+    await page.waitForSelector('[data-testid="pause-overlay"]', { state: "detached" });
+
     await page.keyboard.down("KeyW");
     await page.waitForFunction(
       () => {
@@ -484,6 +585,219 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
       expect(m.theme).toBe("light");
       expect(m.scroll, `${step} (light) should not overflow horizontally`).toBeLessThanOrEqual(m.inner + 1);
     }
+    expect(errors).toEqual([]);
+  });
+
+  test("the race HUD follows the Show race HUD setting and H stays reserved", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "desktop settings scenario");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    await page.evaluate(() => window.__NIGHTSHIFT__.go("settings"));
+    await page.waitForSelector('[data-testid="screen-settings"]');
+
+    // H is hard-wired to the HUD toggle, so it cannot be bound to an action.
+    await page.getByTestId("keybind-camera").click();
+    await page.keyboard.press("KeyH");
+    await page.waitForTimeout(150);
+    await expect(page.getByTestId("keybind-camera")).toHaveText("C");
+    await expect(page.getByTestId("screen-settings")).toContainText("reserved");
+
+    // Turning the setting off hides the HUD in the next race.
+    await page.getByTestId("setting-show-hud").click();
+    await page.evaluate(() => window.__NIGHTSHIFT__.startFreeRoam("meridian-grand-loop"));
+    // A hidden HUD is not "visible", so wait for it to be attached instead.
+    await page.waitForSelector('[data-testid="screen-race"]', { state: "attached" });
+    await expect(page.getByTestId("screen-race")).toHaveClass(/hud--hidden/);
+    // On-screen controls are for touch devices only.
+    await expect(page.getByTestId("touch-controls")).toBeHidden();
+
+    // With the setting back on the HUD returns, and H still toggles it.
+    await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      g.exitRaceToMap();
+      g.updateSettings({ graphics: { showHud: true } });
+    });
+    await page.evaluate(() => window.__NIGHTSHIFT__.startFreeRoam("meridian-grand-loop"));
+    await page.waitForSelector('[data-testid="screen-race"]');
+    await expect(page.getByTestId("screen-race")).not.toHaveClass(/hud--hidden/);
+    await page.keyboard.press("KeyH");
+    await expect(page.getByTestId("screen-race")).toHaveClass(/hud--hidden/);
+    await page.keyboard.press("KeyH");
+    await expect(page.getByTestId("screen-race")).not.toHaveClass(/hud--hidden/);
+    expect(errors).toEqual([]);
+  });
+
+  test("erasing the career restores the default bindings and audio mix", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "desktop settings scenario");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    await page.evaluate(() => window.__NIGHTSHIFT__.game.updateSettings({ audio: { master: 0.2 }, controls: { throttle: "KeyI" } }));
+    await page.keyboard.down("KeyI");
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.input.getControlInput().throttle)).toBe(1);
+    await page.keyboard.up("KeyI");
+
+    await page.evaluate(() => window.__NIGHTSHIFT__.go("settings"));
+    await page.waitForSelector('[data-testid="screen-settings"]');
+    await page.getByTestId("btn-reset-career").click();
+    await page.waitForSelector('[data-testid="modal-confirm"]');
+    await page.getByTestId("btn-confirm-ok").click();
+    await page.waitForSelector('[data-testid="screen-menu"]');
+
+    const after = await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      return {
+        hasSave: g.hasSave,
+        throttle: g.save.settings.controls.throttle,
+        master: g.audio.getMix().master,
+        stored: localStorage.getItem("nightshift.save.v3"),
+        storedSettings: localStorage.getItem("nightshift.settings.v1"),
+      };
+    });
+    expect(after.hasSave).toBe(false);
+    expect(after.throttle).toBe("KeyW");
+    expect(after.master).toBeCloseTo(0.85, 5);
+    expect(after.stored).toBeNull();
+    expect(after.storedSettings).toBeNull();
+
+    // The live input manager uses the default binding again, not the erased one.
+    await page.keyboard.down("KeyI");
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.input.getControlInput().throttle)).toBe(0);
+    await page.keyboard.up("KeyI");
+    await page.keyboard.down("KeyW");
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.input.getControlInput().throttle)).toBe(1);
+    await page.keyboard.up("KeyW");
+    expect(errors).toEqual([]);
+  });
+
+  test("reports an unreadable save instead of silently starting over", async ({ page }) => {
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    await page.evaluate(() => {
+      localStorage.setItem("nightshift.save.v3", "{ not json");
+      localStorage.removeItem("nightshift.save.v3.backup");
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-testid="screen-menu"]', { timeout: 90_000 });
+    await expect(page.getByTestId("toast-host")).toContainText("unreadable");
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.hasSave)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test("drives with the on-screen touch controls", async ({ page }) => {
+    test.skip(test.info().project.name !== "mobile-chromium", "touch controls are a mobile scenario");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    // Run this in the light theme, where fixed-dark controls must keep their light labels.
+    await page.getByTestId("btn-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.evaluate(() => window.__NIGHTSHIFT__.startFreeRoam("meridian-grand-loop"));
+    await page.waitForSelector('[data-testid="screen-race"]');
+    await expect(page.getByTestId("touch-controls")).toBeVisible();
+    await waitForRacing(page);
+
+    const touchColours = await page.evaluate(() => ({
+      touch: getComputedStyle(document.querySelector('[data-testid="touch-throttle"]') as Element).color,
+      hud: getComputedStyle(document.querySelector('[data-testid="hud-speed"]') as Element).color,
+    }));
+    expect(touchColours).toEqual({ touch: "rgb(238, 242, 246)", hud: "rgb(238, 242, 246)" });
+
+    // On a phone the touch controls replace the crowded top-right HUD cluster, and every
+    // button fits inside the 390 px viewport.
+    await expect(page.getByTestId("btn-hud-pause")).toBeHidden();
+    await expect(page.getByTestId("hud-mode-tile")).toBeHidden();
+    const fitted = await page.evaluate(() => {
+      const buttons = [...document.querySelectorAll('[data-testid="touch-controls"] button')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { label: el.getAttribute("aria-label") ?? "", left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      return { buttons, width: window.innerWidth, height: window.innerHeight };
+    });
+    expect(fitted.buttons.length).toBe(8);
+    for (const b of fitted.buttons) {
+      expect(b.left, `${b.label} left`).toBeGreaterThanOrEqual(0);
+      expect(b.right, `${b.label} right`).toBeLessThanOrEqual(fitted.width);
+      expect(b.top, `${b.label} top`).toBeGreaterThanOrEqual(0);
+      expect(b.bottom, `${b.label} bottom`).toBeLessThanOrEqual(fitted.height);
+    }
+
+    // The touch camera control cycles the view without needing the hidden top-right button.
+    const cameraBefore = await page.evaluate(() => window.__NIGHTSHIFT__.game.save.settings.camera);
+    await page.getByTestId("touch-camera").tap();
+    await expect.poll(() => page.evaluate(() => window.__NIGHTSHIFT__.game.save.settings.camera)).not.toBe(cameraBefore);
+
+    // Real touch input through the DevTools protocol, so the whole pointer path is exercised.
+    const cdp = await page.context().newCDPSession(page);
+    const centre = async (testId: string): Promise<{ x: number; y: number }> => {
+      const box = await page.getByTestId(testId).boundingBox();
+      if (!box) throw new Error(`missing ${testId}`);
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const input = () => page.evaluate(() => window.__NIGHTSHIFT__.game.input.getControlInput());
+
+    // Holding Gas drives the car; releasing it lets go.
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...(await centre("touch-throttle")), id: 1 }] });
+    expect((await input()).throttle).toBe(1);
+    await page.waitForFunction(
+      () => {
+        const s = window.__NIGHTSHIFT__?.getState().session;
+        return !!s && s.player.sim.state.speedKmh > 15;
+      },
+      undefined,
+      { timeout: WAIT(90_000) },
+    );
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await input()).throttle).toBe(0);
+
+    // Steering and braking work the same way.
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...(await centre("touch-left")), id: 2 }] });
+    expect((await input()).steer).toBe(-1);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await input()).steer).toBe(0);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...(await centre("touch-brake")), id: 3 }] });
+    expect((await input()).brake).toBe(1);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await input()).brake).toBe(0);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...(await centre("touch-right")), id: 4 }] });
+    expect((await input()).steer).toBe(1);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await input()).steer).toBe(0);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...(await centre("touch-nitro")), id: 5 }] });
+    expect((await input()).nitro).toBe(true);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await input()).nitro).toBe(false);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...(await centre("touch-handbrake")), id: 6 }] });
+    expect((await input()).handbrake).toBe(true);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await input()).handbrake).toBe(false);
+
+    // Two fingers held together: releasing one control keeps the other held.
+    const twoFinger = await page.evaluate(() => {
+      const fire = (type: string, pointerId: number, control: string) => {
+        const el = document.querySelector(`[data-touch="${control}"]`);
+        if (!el) throw new Error(`missing ${control}`);
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, pointerType: "touch", isPrimary: pointerId === 101 }));
+      };
+      const read = () => window.__NIGHTSHIFT__.game.input.getControlInput();
+      fire("pointerdown", 101, "throttle");
+      fire("pointerdown", 102, "left");
+      const both = { throttle: read().throttle, steer: read().steer };
+      fire("pointerup", 101, "throttle");
+      const afterThrottleUp = { throttle: read().throttle, steer: read().steer };
+      fire("pointerup", 102, "left");
+      const released = { throttle: read().throttle, steer: read().steer };
+      fire("pointerdown", 103, "brake");
+      fire("pointercancel", 103, "brake");
+      const cancelled = { brake: read().brake };
+      return { both, afterThrottleUp, released, cancelled };
+    });
+    expect(twoFinger.both).toEqual({ throttle: 1, steer: -1 });
+    expect(twoFinger.afterThrottleUp).toEqual({ throttle: 0, steer: -1 });
+    expect(twoFinger.released).toEqual({ throttle: 0, steer: 0 });
+    expect(twoFinger.cancelled).toEqual({ brake: 0 });
+
+    // The on-screen Pause button opens the pause menu.
+    await page.getByTestId("touch-pause").tap();
+    await page.waitForSelector('[data-testid="pause-overlay"]');
     expect(errors).toEqual([]);
   });
 });

@@ -41,6 +41,8 @@ function fatalBoot(canvas: HTMLCanvasElement, message: string): void {
         mapDistrict: "all",
         toasts: [],
         hudHidden: false,
+        hudEnabled: true,
+        starting: false,
         rebinding: null,
         rebindConflict: null,
         bootProgress: 0,
@@ -127,6 +129,8 @@ async function boot(): Promise<void> {
   };
   ui.setBootProgress(100, "Ready");
   ui.hideBoot();
+  // Stored save data that could not be read is reported instead of silently replaced.
+  if (game.loadNotice) ui.toast(game.loadNotice, "warn");
 
   // QA / automation hook. Used by the Playwright suite, performance capture
   // and the production verification script; harmless to normal players.

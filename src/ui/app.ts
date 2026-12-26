@@ -18,14 +18,16 @@ import {
   resultsScreen,
   settingsScreen,
   toastsHtml,
+  touchControlsHtml,
   type UIState,
 } from "./screens";
 import { esc, num, timeStr } from "./format";
 import { UPGRADE_BY_ID, applyUpgrades, upgradeCost } from "../garage/upgrades";
 import { trackOutline } from "./tracksvg";
-import { createNewCareer } from "../persistence/save";
 import { firstOpenChapter } from "./nav";
 import { applyTheme, nextTheme, readStoredTheme } from "./theme";
+import type { TouchControl } from "../game/input";
+import { RESERVED_KEY_CODES } from "../persistence/save";
 
 interface HudEls {
   speed: HTMLElement | null;
@@ -65,6 +67,8 @@ export class UI {
     mapDistrict: "all",
     toasts: [],
     hudHidden: false,
+    hudEnabled: true,
+    starting: false,
     rebinding: null,
     rebindConflict: null,
     bootProgress: 0,
@@ -81,6 +85,7 @@ export class UI {
   private dragState: { x: number; active: boolean } = { x: 0, active: false };
   private bootEl: HTMLElement | null = null;
   private lastScreen: ScreenId | null = null;
+  private touchPointers = new Map<number, TouchControl>();
 
   constructor(game: Game, root: HTMLElement) {
     this.game = game;
@@ -103,6 +108,11 @@ export class UI {
     window.addEventListener("pointerdown", this.onPointerDown);
     window.addEventListener("pointermove", this.onPointerMove);
     window.addEventListener("pointerup", this.onPointerUp);
+    // On-screen driving controls: pointerdown may need preventDefault, so it is not passive.
+    window.addEventListener("pointerdown", this.onTouchDown, { passive: false });
+    window.addEventListener("pointerup", this.onTouchUp);
+    window.addEventListener("pointercancel", this.onTouchUp);
+    window.addEventListener("blur", this.releaseAllTouch);
     // Unlock audio on the first real user gesture. "click" (not pointerdown) so the
     // button that was clicked completes its action before any audio side effects.
     document.addEventListener("click", this.onFirstGesture, { once: true });
@@ -159,6 +169,11 @@ export class UI {
     }
     const action = this.state.rebinding;
     this.state.rebinding = null;
+    if (RESERVED_KEY_CODES.has(e.code)) {
+      this.state.rebindConflict = `${keyName(e.code)} is reserved for the race HUD toggle. Pick another key.`;
+      this.render(this.game.snapshot());
+      return;
+    }
     const controls = { ...this.game.save.settings.controls } as unknown as Record<string, string | boolean>;
     const conflict = Object.entries(controls).find(([k, v]) => k !== action && typeof v === "string" && v === e.code);
     controls[action] = e.code;
@@ -207,6 +222,7 @@ export class UI {
       case "go": {
         const screen = el.getAttribute("data-screen") as ScreenId | null;
         if (!screen) break;
+        if (this.state.starting) break;
         if (!this.game.hasSave && screen !== "menu" && screen !== "settings" && screen !== "credits" && screen !== "collection") {
           this.state.modal = { type: "new-career" };
           this.render(snap);
@@ -230,21 +246,31 @@ export class UI {
       }
       case "start-event": {
         const id = el.getAttribute("data-event");
-        if (!id) break;
-        void this.game.launchRace({ eventId: id });
+        if (!id || this.state.starting || this.game.isLaunching) break;
+        // Disable the button straight away: a second click while the first launch is still
+        // loading used to charge the entry fee twice and build two races.
+        this.state.starting = true;
+        this.render(snap);
+        void this.game.launchRace({ eventId: id }).finally(() => {
+          this.state.starting = false;
+          this.render(this.game.snapshot());
+        });
         break;
       }
       case "free-roam": {
+        if (this.game.isLaunching) break;
         const trackId = el.getAttribute("data-track") ?? "meridian-grand-loop";
         void this.game.launchRace({ eventId: null, trackId });
         break;
       }
       case "test-drive": {
+        if (this.game.isLaunching) break;
         const carId = el.getAttribute("data-car") ?? this.game.save.currentCarId;
         void this.game.launchRace({ eventId: null, trackId: "meridian-grand-loop", carId });
         break;
       }
       case "retry-race":
+        if (this.game.isLaunching) break;
         void this.game.retryRace();
         break;
       case "map-district": {
@@ -372,6 +398,7 @@ export class UI {
         this.game.resume();
         break;
       case "restart-race":
+        if (this.game.isLaunching) break;
         void this.game.retryRace();
         break;
       case "exit-race":
@@ -427,16 +454,7 @@ export class UI {
   }
 
   private eraseCareer(): void {
-    try {
-      localStorage.removeItem("nightshift.save.v3");
-      localStorage.removeItem("nightshift.save.v3.backup");
-      localStorage.removeItem("nightshift.settings.v1");
-    } catch {
-      /* ignore */
-    }
-    this.game.hasSave = false;
-    this.game.save = createNewCareer("Driver");
-    this.game.setScreen("menu");
+    this.game.eraseCareer();
     this.toast("Career erased", "info");
   }
 
@@ -457,6 +475,36 @@ export class UI {
 
   private onPointerUp = (): void => {
     this.dragState.active = false;
+  };
+
+  /** Press on an on-screen driving control. */
+  private onTouchDown = (ev: PointerEvent): void => {
+    const el = (ev.target as Element | null)?.closest?.("[data-touch]") as HTMLElement | null;
+    if (!el || this.game.screen !== "race") return;
+    const control = el.getAttribute("data-touch") as TouchControl | null;
+    if (!control) return;
+    ev.preventDefault();
+    this.touchPointers.set(ev.pointerId, control);
+    this.game.input.setTouchHeld(control, true);
+    el.classList.add("touch-btn--active");
+  };
+
+  /** Release whichever control this pointer was holding, even if the button is gone. */
+  private onTouchUp = (ev: PointerEvent): void => {
+    const control = this.touchPointers.get(ev.pointerId);
+    if (!control) return;
+    this.touchPointers.delete(ev.pointerId);
+    if (!Array.from(this.touchPointers.values()).includes(control)) {
+      this.game.input.setTouchHeld(control, false);
+      this.root.querySelectorAll(`[data-touch="${control}"]`).forEach((btn) => btn.classList.remove("touch-btn--active"));
+    }
+  };
+
+  private releaseAllTouch = (): void => {
+    if (this.touchPointers.size === 0) return;
+    this.touchPointers.clear();
+    this.game.input.clearTouch();
+    this.root.querySelectorAll("[data-touch]").forEach((btn) => btn.classList.remove("touch-btn--active"));
   };
 
   toast(message: string, kind: "info" | "success" | "warn" | "error" = "info"): void {
@@ -489,6 +537,8 @@ export class UI {
       void this.game.showCurrentCarInShowroom(this.state.garageCarId);
     }
     this.lastScreen = snap.screen;
+    this.state.hudEnabled = snap.save.settings.graphics.showHud;
+    if (snap.screen !== "race") this.releaseAllTouch();
     let html = "";
     switch (snap.screen) {
       case "menu":
@@ -510,7 +560,7 @@ export class UI {
         html = briefingScreen(snap, this.state);
         break;
       case "race":
-        html = raceHud(snap, this.state) + this.pauseOverlay(snap);
+        html = raceHud(snap, this.state) + touchControlsHtml() + this.pauseOverlay(snap);
         break;
       case "results":
         html = resultsScreen(snap, this.state);

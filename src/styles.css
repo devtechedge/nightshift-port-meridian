@@ -102,7 +102,8 @@
 
 /* Fixed dark surfaces: the race HUD and pause overlay always sit over the night scene. */
 .hud,
-.pause-overlay {
+.pause-overlay,
+.touch-controls {
   --text: #eef2f6;
   --text-dim: #b6c0ce;
   --muted: #8d98a8;
@@ -126,6 +127,7 @@
   --card-bg-hover: rgba(20, 25, 35, 0.86);
   --card-bg-active: rgba(255, 179, 71, 0.1);
   --highlight-bg: rgba(255, 179, 71, 0.09);
+  color: var(--text);
 }
 
 * {
@@ -2408,5 +2410,129 @@ button {
   *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* Narrow screens: keep the HUD tiles readable and the top controls out of their way. */
+@media (max-width: 640px) {
+  .hud__top-left {
+    top: 10px;
+    left: 12px;
+    gap: 6px;
+  }
+  .hud__tile {
+    padding: 4px 8px;
+    min-width: 0;
+  }
+  .hud__tile-value {
+    font-size: 20px;
+  }
+  .hud__tile[data-testid="hud-mode-tile"] {
+    display: none;
+  }
+  .hud__top-right {
+    top: 10px;
+    right: 12px;
+    gap: 4px;
+  }
+  .hud__top-right [data-testid="fps-counter"],
+  .hud__top-right [data-action="cycle-camera"],
+  .hud__top-right [data-action="toggle-hud"] {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   On-screen driving controls (touch devices only)
+   -------------------------------------------------------------------------- */
+.touch-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 7;
+  pointer-events: none;
+}
+.touch-controls__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.touch-controls__group--left {
+  align-items: flex-start;
+}
+.touch-controls__row {
+  display: flex;
+  gap: 10px;
+}
+.touch-btn {
+  min-width: 72px;
+  min-height: 72px;
+  padding: 0 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(5, 7, 11, 0.62);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-btn--sm {
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 13px;
+}
+.touch-btn--go {
+  border-color: var(--teal);
+}
+.touch-btn--active {
+  background: rgba(255, 255, 255, 0.28);
+}
+@media (hover: none) and (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+  /* Pause and camera are in the touch controls on phones, so the HUD top-right can go. */
+  .hud__top-right {
+    display: none;
+  }
+  .hud__hints {
+    display: none;
+  }
+  /* Lift the bottom HUD row above the on-screen controls. */
+  .hud__speedo,
+  .hud__bottom-left {
+    bottom: 176px;
+  }
+}
+
+@media (max-width: 360px) {
+  .touch-controls {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .touch-controls__group,
+  .touch-controls__row {
+    gap: 6px;
+  }
+  .touch-btn {
+    min-width: 64px;
+    min-height: 64px;
+  }
+  .touch-btn--sm {
+    min-width: 52px;
+    min-height: 52px;
+    font-size: 12px;
   }
 }

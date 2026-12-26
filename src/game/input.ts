@@ -38,6 +38,9 @@ export function keyLabel(code: string): string {
 
 const DEADZONE = 0.14;
 
+/** On-screen driving controls shown on touch devices. */
+export type TouchControl = "left" | "right" | "throttle" | "brake" | "handbrake" | "nitro";
+
 function applyDeadzone(v: number, deadzone = DEADZONE): number {
   if (Math.abs(v) < deadzone) return 0;
   const sign = Math.sign(v);
@@ -60,6 +63,7 @@ export function mapGamepadToControl(pad: GamepadLike, steeringSensitivity = 1): 
 export class InputManager {
   private keys = new Set<string>();
   private justPressed = new Set<string>();
+  private touchHeld = new Set<TouchControl>();
   private controls: SettingsState["controls"];
   private sensitivity: number;
   private attached = false;
@@ -112,7 +116,22 @@ export class InputManager {
 
   private onBlur = (): void => {
     this.keys.clear();
+    this.touchHeld.clear();
   };
+
+  /** Hold or release an on-screen control. */
+  setTouchHeld(control: TouchControl, held: boolean): void {
+    if (held) this.touchHeld.add(control);
+    else this.touchHeld.delete(control);
+  }
+
+  clearTouch(): void {
+    this.touchHeld.clear();
+  }
+
+  get touchActive(): boolean {
+    return this.touchHeld.size > 0;
+  }
 
   setControls(controls: SettingsState["controls"], sensitivity: number): void {
     this.controls = controls;
@@ -184,8 +203,20 @@ export class InputManager {
         /* gamepad API unavailable */
       }
     }
+    // On-screen touch controls drive the same axes as the keyboard and gamepad.
+    const touch = this.touchHeld;
+    if (touch.size > 0) {
+      const touchSteer = (touch.has("right") ? 1 : 0) - (touch.has("left") ? 1 : 0);
+      if (touchSteer !== 0) steer = touchSteer;
+      if (touch.has("throttle")) throttle = 1;
+      if (touch.has("brake")) brake = 1;
+      if (touch.has("handbrake")) handbrake = true;
+      if (touch.has("nitro")) nitro = true;
+    }
     const out: ControlInput = { throttle, brake, steer: Math.max(-1, Math.min(1, steer * this.sensitivity)), handbrake, nitro };
-    if (c.manualGearbox) {
+    // A touch driver has no shift paddles, so the gearbox stays automatic while an
+    // on-screen control is held.
+    if (c.manualGearbox && !this.touchActive) {
       out.upshift = !!upshift;
       out.downshift = !!downshift;
     }

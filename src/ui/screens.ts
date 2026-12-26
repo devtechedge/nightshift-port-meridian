@@ -62,6 +62,9 @@ export interface UIState {
   mapDistrict: string;
   toasts: ToastMsg[];
   hudHidden: boolean;
+  /** Mirrors the "Show race HUD" setting; false hides the HUD regardless of the H toggle. */
+  hudEnabled?: boolean;
+  starting: boolean;
   rebinding: string | null;
   rebindConflict: string | null;
   bootProgress: number;
@@ -648,7 +651,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
   const district = DISTRICTS_BY_ID[trackCfg.district];
   const curCar = CARS_BY_ID[save.currentCarId];
   const effCar = effectiveCarForSave(save, save.currentCarId);
-  const canStart = status !== "locked" && save.cash >= ev.entryCost;
+  const canStart = status !== "locked" && save.cash >= ev.entryCost && !ui.starting;
   const rec = save.eventRecords[ev.id];
   const opponentNames = crew ? crew.driverNames.slice(0, Math.max(1, ev.opponents)) : [];
   const rules: Record<string, string> = {
@@ -670,8 +673,8 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
           <h1 class="page__title">${esc(ev.title)}</h1>
         </div>
         <div class="row">
-          <button class="btn btn--sm btn--ghost" data-action="go" data-screen="map" data-testid="btn-briefing-back">Back to Map</button>
-          <button class="btn btn--sm btn--ghost" data-action="go" data-screen="career" data-testid="btn-briefing-career">Career</button>
+          <button class="btn btn--sm btn--ghost" data-action="go" data-screen="map" data-testid="btn-briefing-back" ${ui.starting ? "disabled" : ""}>Back to Map</button>
+          <button class="btn btn--sm btn--ghost" data-action="go" data-screen="career" data-testid="btn-briefing-career" ${ui.starting ? "disabled" : ""}>Career</button>
         </div>
       </div>
       <div class="page__body">
@@ -705,7 +708,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="panel__head"><span class="panel__title">Your car</span></div>
               <div class="stat-line"><span class="stat-line__label">${esc(carName(curCar))}</span><span class="stat-line__value">Class ${curCar.vehicleClass} · ${Math.round(effCar.powerHp)} hp · ${effCar.drivetrain}</span></div>
               ${recommendationHtml(ev, curCar.vehicleClass)}
-              <button class="btn btn--sm" data-action="go" data-screen="garage" data-testid="btn-briefing-garage">Change car in Garage</button>
+              <button class="btn btn--sm" data-action="go" data-screen="garage" data-testid="btn-briefing-garage" ${ui.starting ? "disabled" : ""}>Change car in Garage</button>
               <hr class="rule" />
               <div class="panel__head"><span class="panel__title">Controls reminder</span><span class="hint-line">Rebind in Settings</span></div>
               <div class="grid-3">
@@ -729,7 +732,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
               <hr class="rule" />
               ${status === "locked" ? `<div class="badge badge--red" style="margin-bottom:10px">${esc(lockReason(save, ev) ?? "Locked")}</div>` : ""}
               ${save.cash < ev.entryCost ? `<div class="badge badge--red" style="margin-bottom:10px">Not enough cash for the entry fee</div>` : ""}
-              <button class="btn btn--primary btn--lg btn--block" data-action="start-event" data-event="${ev.id}" data-testid="btn-start-event" ${canStart ? "" : "disabled"}>Start Event</button>
+              <button class="btn btn--primary btn--lg btn--block" data-action="start-event" data-event="${ev.id}" data-testid="btn-start-event" ${canStart ? "" : "disabled"}>${ui.starting ? "Starting..." : "Start Event"}</button>
               ${rec ? `<div class="hint-line" style="margin-top:10px">Best: P${rec.bestPosition < 99 ? rec.bestPosition : "-"}${rec.bestTimeSeconds ? ` · ${timeStr(rec.bestTimeSeconds)}` : ""}${rec.medal ? ` · ${cap(rec.medal)} medal` : ""} · ${rec.timesCompleted} clear${rec.timesCompleted === 1 ? "" : "s"}</div>` : `<div class="hint-line" style="margin-top:10px">No record yet.</div>`}
             </div>
             <div class="panel panel--pad">
@@ -772,7 +775,7 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
     })
     .join("");
   const mapSvg = outline.svg.replace("</svg>", `${checkpointDots}<circle id="hud-map-player" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.6" fill="#ffffff" stroke="#ffb347" stroke-width="2.2"/></svg>`);
-  return `<div class="hud ${ui.hudHidden ? "hud--hidden" : ""}" data-testid="screen-race">
+  return `<div class="hud ${ui.hudHidden || ui.hudEnabled === false ? "hud--hidden" : ""}" data-testid="screen-race">
     <div class="hud__top-left">
       <div class="hud__tile hud__tile--pos"><div class="hud__tile-label">Position</div><div class="hud__tile-value" data-testid="hud-position">P1<small>/${session.racers.length}</small></div></div>
       <div class="hud__tile"><div class="hud__tile-label" data-testid="hud-lap-label">Lap</div><div class="hud__tile-value" data-testid="hud-lap">1<small>/${session.lapsTotal}</small></div></div>
@@ -804,6 +807,38 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
       <div class="hud__nitro" id="hud-nitro" data-testid="hud-nitro"><span class="hud__nitro-label">N2O</span><div class="hud__nitro-track">${Array.from({ length: 10 }, () => `<span class="hud__nitro-seg"></span>`).join("")}</div></div>
     </div>
     <div class="hud__hints">W/S accelerate · brake &nbsp; A/D steer &nbsp; Space handbrake &nbsp; Shift nitro &nbsp; C camera &nbsp; R reset &nbsp; Esc pause &nbsp; H hide HUD</div>
+  </div>`;
+}
+
+/**
+ * On-screen driving controls for touch devices. The stylesheet keeps them hidden unless
+ * the device has a coarse pointer, so desktop players never see them. They stay visible
+ * when the HUD is hidden, because a touch player still needs to steer, brake and pause.
+ */
+export function touchControlsHtml(): string {
+  const btn = (control: string, text: string, label: string, testid: string, cls = ""): string =>
+    `<button class="touch-btn ${cls}" data-touch="${control}" data-testid="${testid}" aria-label="${esc(label)}">${esc(text)}</button>`;
+  return `<div class="touch-controls" data-testid="touch-controls">
+    <div class="touch-controls__group touch-controls__group--left">
+      <div class="touch-controls__row">
+        <button class="touch-btn touch-btn--sm" data-action="pause" data-testid="touch-pause" aria-label="Pause">Pause</button>
+        <button class="touch-btn touch-btn--sm" data-action="cycle-camera" data-testid="touch-camera" aria-label="Cycle camera">Cam</button>
+      </div>
+      <div class="touch-controls__row">
+        ${btn("left", "◀", "Steer left", "touch-left")}
+        ${btn("right", "▶", "Steer right", "touch-right")}
+      </div>
+    </div>
+    <div class="touch-controls__group">
+      <div class="touch-controls__row">
+        ${btn("nitro", "Nitro", "Nitro", "touch-nitro", "touch-btn--sm")}
+        ${btn("handbrake", "Hand", "Handbrake", "touch-handbrake", "touch-btn--sm")}
+      </div>
+      <div class="touch-controls__row">
+        ${btn("brake", "Brake", "Brake", "touch-brake")}
+        ${btn("throttle", "Gas", "Gas (throttle)", "touch-throttle", "touch-btn--go")}
+      </div>
+    </div>
   </div>`;
 }
 
@@ -997,7 +1032,7 @@ export function settingsScreen(snap: GameSnapshot, ui: UIState): string {
             <div class="setting-row"><span class="setting-row__label">Gamepad enabled</span>${toggle("controls.gamepadEnabled", s.controls.gamepadEnabled, "setting-gamepad")}</div>
             <hr class="rule" />
             ${keybindRows}
-            <div class="hint-line" style="margin-top:8px">Click a binding, then press the new key. Conflicting bindings are flagged in red.</div>
+            <div class="hint-line" style="margin-top:8px">Click a binding, then press the new key. Conflicting bindings are flagged in red. H is reserved for the race HUD toggle.</div>
           </div>
           <div class="panel panel--pad">
             <div class="panel__head"><span class="panel__title">Save data</span></div>
