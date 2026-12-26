@@ -1,15 +1,15 @@
 {
-  "verifiedAt": "2026-12-26T23:31:01.072Z",
+  "verifiedAt": "2026-12-26T23:33:35.882Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "e40df435e1ae7d6687ded779fdb397634cd61bf1",
-  "bootMs": 7215,
-  "raceStartMs": 1266,
+  "deployedCommit": "741d52493b8deae0cb8d15dccfb55dc992bcd0b5",
+  "bootMs": 6778,
+  "raceStartMs": 1245,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 72,
   "checksTotal": 48,
-  "checksPassed": 47,
-  "checksFailed": 1,
+  "checksPassed": 48,
+  "checksFailed": 0,
   "checks": [
     {
       "name": "GET / returns 200",
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-pSeGfz59.js"
+      "detail": "/static/index-pKzCfn9p.js"
     },
     {
       "name": "theme boot script loads before the module bundle",
@@ -114,12 +114,12 @@
     {
       "name": "social preview served",
       "ok": true,
-      "detail": "683749 bytes"
+      "detail": "683946 bytes"
     },
     {
       "name": "live social preview is byte-identical to both committed copies",
-      "ok": false,
-      "detail": "live 683749 bytes a5d7a95b5063; docs/screenshots/social-preview.png: 683946 bytes 1a336deb2d70; public/social-preview.png: 683946 bytes 1a336deb2d70"
+      "ok": true,
+      "detail": "live 683946 bytes 1a336deb2d70; docs/screenshots/social-preview.png: 683946 bytes 1a336deb2d70; public/social-preview.png: 683946 bytes 1a336deb2d70"
     },
     {
       "name": "missing GLB returns 404",
@@ -129,12 +129,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "7215 ms"
+      "detail": "6778 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "e40df435e1ae7d6687ded779fdb397634cd61bf1"
+      "detail": "741d52493b8deae0cb8d15dccfb55dc992bcd0b5"
     },
     {
       "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
@@ -181,7 +181,7 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "1266 ms to start"
+      "detail": "1245 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
@@ -305,11 +305,11 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "e40df435e1ae7d6687ded779fdb397634cd61bf1"
+    "commit": "741d52493b8deae0cb8d15dccfb55dc992bcd0b5"
   },
   "race": {
     "start": {
-      "ms": 1266,
+      "ms": 1245,
       "screen": "race",
       "phase": "countdown"
     },
