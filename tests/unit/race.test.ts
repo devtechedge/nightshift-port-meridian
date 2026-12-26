@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARS_BY_ID, EVENTS_BY_ID, TRACKS_BY_ID } from "../../src/data/index";
-import { RaceSession, balanceOpponentCar, resolveAiSkill, selectedOpponentCars } from "../../src/race/race";
+import { RaceSession, balanceOpponentCar, raceLapsTotal, resolveAiSkill, selectedOpponentCars } from "../../src/race/race";
 import { buildTrack, locateOnTrack } from "../../src/race/track";
 import { NEUTRAL_INPUT, type ControlInput } from "../../src/vehicle/physics";
 import { computeRatings } from "../../src/vehicle/engine";
@@ -531,5 +531,121 @@ describe("race session: rules and fairness", () => {
     expect(resolveAiSkill(0.9, "street")).toBeLessThan(resolveAiSkill(0.9, "elite"));
     expect(resolveAiSkill(0.9, "custom", 0.7)).toBe(0.7);
     expect(resolveAiSkill(0.9, "custom", 2)).toBe(1.1);
+  });
+});
+
+describe("lap totals, pursuit ranks and free-roam police lifecycle", () => {
+  it("shares one lap formula between raceLapsTotal and RaceSession.lapsTotal", () => {
+    for (const id of ["ch1-01", "ch1-03", "ch1-05", "ah-06", "ch1-02", "ch2-05"]) {
+      const ev = EVENTS_BY_ID[id];
+      const trackCfg = TRACKS_BY_ID[ev.trackId];
+      const s = makeSession(id);
+      expect(s.lapsTotal).toBe(raceLapsTotal(ev.mode, ev.laps, trackCfg.laps));
+    }
+    expect(raceLapsTotal("drift", undefined, 2)).toBe(1);
+    expect(raceLapsTotal("time-attack", undefined, 2)).toBe(1);
+    expect(raceLapsTotal("circuit", 1, 2)).toBe(1);
+  });
+
+  it("keeps low Custom police skill below the old 0.8 clamp floor", () => {
+    const ev = EVENTS_BY_ID["ch2-05"];
+    const s = new RaceSession({
+      event: ev,
+      track: buildTrack(TRACKS_BY_ID[ev.trackId]),
+      playerCar: CARS_BY_ID["okami-kaze"],
+      difficulty: "custom",
+      customAiSkill: 0.5,
+      trafficEnabled: true,
+      autopilot: false,
+    });
+    runCountdown(s);
+    press(s, 2, { ...NEUTRAL_INPUT, throttle: 1 });
+    const skills = s.racers.filter((r) => r.isPolice).map((r) => r.ai?.params.skill ?? 0);
+    expect(skills.length).toBeGreaterThan(0);
+    for (const skill of skills) {
+      // setupPursuit adds 0.02 + heat*0.01 on top of base, plus at most 0.06 gap nudge.
+      expect(skill).toBeGreaterThanOrEqual(0.5);
+      expect(skill).toBeLessThanOrEqual(0.66);
+    }
+  });
+
+  it("ranks a busted pursuit player behind the police units instead of P1 finisher", () => {
+    const s = makeSession("ch2-05", { carId: "okami-kaze" });
+    runCountdown(s);
+    press(s, 14, NEUTRAL_INPUT);
+    expect(s.phase).toBe("finished");
+    expect(s.result?.success).toBe(false);
+    expect(s.pursuit.state).toBe("busted");
+    expect(s.player.finished).toBe(false);
+    expect(s.result?.position).toBe(s.result?.totalRacers);
+    const playerRow = s.result?.standings.find((row) => row.isPlayer);
+    expect(playerRow?.position).toBe(s.result?.totalRacers);
+  });
+
+  it("keeps Free Roam running through a bust, stands police down, then re-engages after cooldown", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop", freeRoamHeat: 3 });
+    runCountdown(s);
+    const notices: string[] = [];
+    s.onPursuitNotice = (m) => notices.push(m);
+    // Hold units right beside the stationary player so the 4 s bust timer runs deterministically.
+    let busted = false;
+    for (let i = 0; i < 120 * 15; i++) {
+      const p = s.player;
+      for (const r of s.racers) {
+        if (!r.isPolice) continue;
+        const smp = s.track.samples[p.location.index];
+        r.sim.state.x = p.sim.state.x + smp.nx * 3;
+        r.sim.state.z = p.sim.state.z + smp.nz * 3;
+        r.sim.state.vx = 0;
+        r.sim.state.vz = 0;
+        r.progressS = p.progressS;
+        r.prevS = p.prevS;
+      }
+      s.fixedStep(1 / 120, NEUTRAL_INPUT);
+      if (!s.pursuit.active && notices.some((m) => m.startsWith("Busted"))) {
+        busted = true;
+        break;
+      }
+    }
+    expect(busted).toBe(true);
+    expect(s.phase).toBe("racing");
+    expect(s.result).toBeNull();
+    expect(s.pursuit.roadblocks).toEqual([]);
+
+    // Stay stationary: cooldown runs down and police re-engage while heat is still set.
+    let reengaged = false;
+    for (let i = 0; i < 120 * 40; i++) {
+      s.fixedStep(1 / 120, NEUTRAL_INPUT);
+      expect(s.phase).toBe("racing");
+      if (s.pursuit.active) {
+        reengaged = true;
+        break;
+      }
+    }
+    expect(reengaged).toBe(true);
+  });
+
+  it("keeps Free Roam running on escape without opening a results finish", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop", freeRoamHeat: 1 });
+    runCountdown(s);
+    const notices: string[] = [];
+    s.onPursuitNotice = (m) => notices.push(m);
+    for (let i = 0; i < 120 * 12; i++) {
+      const p = s.player;
+      for (const r of s.racers) {
+        if (!r.isPolice) continue;
+        r.progressS = p.progressS - 150;
+        r.prevS = p.progressS - 150;
+        const smp = s.track.samples[p.location.index];
+        r.sim.state.x = p.sim.state.x - smp.tx * 150;
+        r.sim.state.z = p.sim.state.z - smp.tz * 150;
+      }
+      s.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 0.7 });
+      if (!s.pursuit.active) break;
+    }
+    expect(s.pursuit.active).toBe(false);
+    expect(notices.some((m) => m.startsWith("Escaped"))).toBe(true);
+    expect(s.phase).toBe("racing");
+    expect(s.result).toBeNull();
   });
 });

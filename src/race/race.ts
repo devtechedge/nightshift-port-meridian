@@ -28,6 +28,16 @@ export type Difficulty = "casual" | "street" | "elite" | "custom";
 /** Distance from the track start line to the grid, and the drag launch line. */
 export const GRID_OFFSET_S = 7;
 
+/**
+ * Laps driven in one event. Shared by RaceSession, the briefing facts and the UI rules
+ * copy so a 1-lap drift or time attack on a 2-lap circuit never advertises "2 laps".
+ */
+export function raceLapsTotal(mode: RaceModeEx, eventLaps: number | undefined, trackLaps: number): number {
+  return mode === "circuit" || mode === "drift" || mode === "time-attack"
+    ? (eventLaps ?? (mode === "drift" || mode === "time-attack" ? 1 : trackLaps))
+    : 1;
+}
+
 export interface RacerState {
   id: string;
   name: string;
@@ -250,9 +260,13 @@ export class RaceSession {
   private roadblockCounter = 0;
   private nextRoadblockAt = 14;
   private lastCountdownBeep = 4;
+  private freeRoamPursuitCooldown = 0;
+  private bustedRun = false;
   /** Hooks the renderer/audio layer can subscribe to. */
   onCountdownBeep: ((final: boolean) => void) | null = null;
   onGearShift: ((direction: 1 | -1) => void) | null = null;
+  /** Non-blocking notice for free-roam police stand-downs (free roam keeps running). */
+  onPursuitNotice: ((message: string) => void) | null = null;
 
   constructor(options: RaceOptions) {
     this.options = options;
@@ -261,7 +275,7 @@ export class RaceSession {
     this.mode = options.event ? options.event.mode : "free-roam";
     this.rng = mulberry32(options.seed ?? 20261225);
     const trackCfg = options.track.config;
-    this.lapsTotal = this.mode === "circuit" || this.mode === "drift" || this.mode === "time-attack" ? (options.event?.laps ?? (this.mode === "drift" || this.mode === "time-attack" ? 1 : trackCfg.laps)) : 1;
+    this.lapsTotal = raceLapsTotal(this.mode, options.event?.laps, trackCfg.laps);
     this.countdown = this.mode === "drag" ? 3.0 : 3.6;
 
     this.pursuit = {
@@ -478,6 +492,7 @@ export class RaceSession {
   }
 
   private setupPursuit(): void {
+    this.freeRoamPursuitCooldown = 0;
     const isPursuit = this.mode === "pursuit";
     const freeRoamHeat = this.options.freeRoamHeat ?? 0;
     if (!isPursuit && !(this.mode === "free-roam" && freeRoamHeat > 0)) {
@@ -737,6 +752,7 @@ export class RaceSession {
     this.raceStartTime = 0;
     this.accumulator = 0;
     this.result = null;
+    this.bustedRun = false;
     this.finishOrder = [];
     this.launchQuality = null;
     this.playerLaunchAt = null;
@@ -1139,8 +1155,63 @@ export class RaceSession {
     }
   }
 
+  /**
+   * Reposition existing free-roam police units behind the player (used after a stand-down
+   * and when they re-engage) without adding duplicate racers.
+   */
+  private placePoliceUnits(playerProgress: number): void {
+    const units = this.racers.filter((r) => r.isPolice);
+    for (let i = 0; i < units.length; i++) {
+      const u = units[i];
+      const grid = this.policeGrid(i, playerProgress);
+      const pos = positionAt(this.track, grid.s, grid.lateral);
+      const smp = sampleAt(this.track, grid.s);
+      u.sim.reset(pos.x, pos.z, yawFromTangent(smp.tx, smp.tz));
+      u.location = locateOnTrack(this.track, pos.x, pos.z, u.location.index);
+      u.prevS = grid.s;
+      u.progressS = grid.progressS;
+      u.stuckTimer = 0;
+      if (u.ai) u.ai.reset();
+    }
+  }
+
+  /**
+   * In Free Roam there is no results screen: escaping or getting busted stands the
+   * units down for a cooldown, then they re-engage while heat is still set.
+   */
+  private standDownFreeRoamPursuit(message: string, cooldownSeconds: number, resetPlayer: boolean): void {
+    this.pursuit.active = false;
+    this.pursuit.state = "none";
+    this.pursuit.searchTimer = 0;
+    this.pursuit.bustTimer = 0;
+    this.pursuit.elapsed = 0;
+    this.pursuit.roadblocks = [];
+    this.pursuit.nearestRoadblock = null;
+    this.pursuit.nearestDistance = 999;
+    this.pursuit.gap = 0;
+    this.freeRoamPursuitCooldown = cooldownSeconds;
+    if (resetPlayer) this.recoverPlayer();
+    this.placePoliceUnits(this.player.progressS);
+    this.onPursuitNotice?.(message);
+  }
+
   private updatePursuit(dt: number): void {
-    if (!this.pursuit.active) return;
+    if (!this.pursuit.active) {
+      if (this.mode === "free-roam" && (this.options.freeRoamHeat ?? 0) > 0 && this.freeRoamPursuitCooldown > 0) {
+        this.freeRoamPursuitCooldown -= dt;
+        if (this.freeRoamPursuitCooldown <= 0) {
+          this.freeRoamPursuitCooldown = 0;
+          this.pursuit.active = true;
+          this.pursuit.state = "pursuing";
+          this.pursuit.elapsed = 0;
+          this.pursuit.remaining = Infinity;
+          this.pursuit.searchTimer = 0;
+          this.pursuit.bustTimer = 0;
+          this.placePoliceUnits(this.player.progressS);
+        }
+      }
+      return;
+    }
     const police = this.racers.filter((r) => r.isPolice);
     if (police.length === 0) return;
     let nearestGap = Infinity;
@@ -1167,7 +1238,8 @@ export class RaceSession {
         // Keep the difficulty-resolved base skill so Casual/Street/Elite still differ;
         // only the catch-up nudge is applied on top.
         const base = p.baseAiSkill ?? 0.9;
-        p.ai.params.skill = clamp(base + (gap > 30 ? 0.06 : 0), 0.8, 1.08);
+        // Never lift a low Custom skill up to a fixed floor: only the far-gap nudge adds.
+        p.ai.params.skill = Math.min(1.08, base + (gap > 30 ? 0.06 : 0));
         p.ai.params.useNitro = gap < 120;
       }
     }
@@ -1234,6 +1306,10 @@ export class RaceSession {
       this.pursuit.searchTimer += dt;
       if (this.pursuit.searchTimer >= 6) {
         this.pursuit.state = "escaped";
+        if (this.mode === "free-roam") {
+          this.standDownFreeRoamPursuit("Escaped pursuit - Meridian PD backing off", 20, false);
+          return;
+        }
         this.endPursuit(true, "Escaped pursuit");
         return;
       }
@@ -1247,6 +1323,10 @@ export class RaceSession {
       this.pursuit.bustTimer += dt;
       if (this.pursuit.bustTimer >= 4) {
         this.pursuit.state = "busted";
+        if (this.mode === "free-roam") {
+          this.standDownFreeRoamPursuit("Busted by Meridian PD - released on the roadside", 24, true);
+          return;
+        }
         this.endPursuit(false, "Busted by Meridian PD");
         return;
       }
@@ -1263,9 +1343,15 @@ export class RaceSession {
   private endPursuit(success: boolean, reason: string): void {
     if (this.phase === "finished") return;
     this.pursuit.active = false;
-    this.player.finished = true;
     this.player.finishTime = this.simTime - this.raceStartTime;
-    this.finishOrder.push(this.player);
+    if (success) {
+      this.player.finished = true;
+      this.finishOrder.push(this.player);
+    } else {
+      // Busted is not a route finish: rank the player behind units still in the chase.
+      this.player.finished = false;
+      this.bustedRun = true;
+    }
     this.updatePositions();
     this.phase = "finished";
     this.buildResult(success, reason);
@@ -1273,6 +1359,10 @@ export class RaceSession {
 
   private updatePositions(): void {
     const sorted = [...this.racers].sort((a, b) => {
+      if (this.bustedRun) {
+        if (a.isPlayer && !b.isPlayer) return 1;
+        if (!a.isPlayer && b.isPlayer) return -1;
+      }
       if (a.finished && b.finished) return (a.finishTime ?? 0) - (b.finishTime ?? 0);
       if (a.finished) return -1;
       if (b.finished) return 1;
