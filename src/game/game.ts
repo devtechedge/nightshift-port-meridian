@@ -128,9 +128,20 @@ export class Game {
     this.renderer = renderer;
     // Software-rendered WebGL (e.g. SwiftShader in CI or a VM) starts on the Low preset
     // so the simulation stays responsive; hardware GPUs keep the saved/default High preset.
+    // The choice must also be persisted: newCareer() reloads settings from storage, so a
+    // memory-only override snapped back to High when a career was created from the UI.
     if (/swiftshader|llvmpipe|software|basic render/i.test(renderer.telemetry.gpuRenderer)) {
-      this.save.settings.graphics.quality = "low";
-      this.save.settings.graphics.reflections = false;
+      let hasStoredSettings = false;
+      try {
+        hasStoredSettings = storage.getItem(SETTINGS_KEY) !== null;
+      } catch {
+        hasStoredSettings = false;
+      }
+      if (!hasStoredSettings) {
+        this.save.settings.graphics.quality = "low";
+        this.save.settings.graphics.reflections = false;
+        saveSettings(this.save.settings, storage);
+      }
     }
     this.renderer.setQuality(this.save.settings.graphics.quality);
     this.audio.setMix(this.save.settings.audio);
