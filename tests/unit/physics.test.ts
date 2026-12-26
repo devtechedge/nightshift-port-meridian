@@ -88,12 +88,14 @@ describe("vehicle simulation", () => {
   it("supports manual shifting when shift inputs are passed", () => {
     const car = CARS_BY_ID["fennec-r19"];
     const sim = new VehicleSim(car);
-    for (let i = 0; i < 120 * 2; i++) sim.step(PHYSICS_DT, { ...NEUTRAL_INPUT, throttle: 1, upshift: false, downshift: false });
-    // manual input present every step => auto shift disabled, stays in 1st
+    // Explicit false shift inputs mean "manual gearbox": the gear must be held even with the
+    // engine sitting on the limiter for ten seconds.
+    for (let i = 0; i < 120 * 10; i++) sim.step(PHYSICS_DT, { ...NEUTRAL_INPUT, throttle: 1, upshift: false, downshift: false });
     expect(sim.state.gear).toBe(1);
     sim.step(PHYSICS_DT, { ...NEUTRAL_INPUT, throttle: 1, upshift: true, downshift: false });
     expect(sim.state.gear).toBe(2);
-    for (let i = 0; i < 60; i++) sim.step(PHYSICS_DT, { ...NEUTRAL_INPUT, throttle: 1, upshift: false, downshift: false });
+    for (let i = 0; i < 120 * 3; i++) sim.step(PHYSICS_DT, { ...NEUTRAL_INPUT, throttle: 1, upshift: false, downshift: false });
+    expect(sim.state.gear).toBe(2);
     sim.step(PHYSICS_DT, { ...NEUTRAL_INPUT, throttle: 1, upshift: false, downshift: true });
     expect(sim.state.gear).toBe(1);
   });

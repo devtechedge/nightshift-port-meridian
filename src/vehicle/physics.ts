@@ -322,13 +322,15 @@ export class VehicleSim {
     st.rpm += (rpm - st.rpm) * Math.min(1, dt * 16);
     rpm = st.rpm;
 
-    const manual = input.upshift !== undefined || input.downshift !== undefined;
+    // Automatic shifting only runs when the caller passes no shift inputs at all. A manual
+    // driver passes explicit false values and holds the gear until they press a shift key.
+    const auto = input.upshift === undefined && input.downshift === undefined;
     if (st.shiftTimer <= 0) {
-      const upRpm = car.redlineRpm * (manual ? 0.985 : 0.93);
-      const downRpm = car.redlineRpm * (manual ? 0.38 : 0.44);
+      const upRpm = car.redlineRpm * 0.93;
+      const downRpm = car.redlineRpm * 0.44;
       let shift: -1 | 0 | 1 = 0;
-      const wantsUp = input.upshift === true || (!input.upshift && !input.downshift && st.gear > 0 && rpm > upRpm);
-      const wantsDown = input.downshift === true || (!input.upshift && !input.downshift && st.gear > 1 && rpm < downRpm);
+      const wantsUp = input.upshift === true || (auto && st.gear > 0 && rpm > upRpm);
+      const wantsDown = input.downshift === true || (auto && st.gear > 1 && rpm < downRpm);
       if (wantsUp && st.gear >= 1 && st.gear < gearCount) shift = 1;
       else if (wantsDown && st.gear > 1) shift = -1;
       if (shift !== 0) {
