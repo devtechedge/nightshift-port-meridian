@@ -4,8 +4,9 @@
   "blenderBuildHash": "6dba84d904e6",
   "architecture": "ARM64",
   "platform": "Windows-11-10.0.26300-SP0",
-  "generatedAt": "2026-12-25T11:33:11+00:00",
+  "generatedAt": "2026-12-26T19:52:44+00:00",
   "kitMaterials": [
+    "Awning",
     "Bark",
     "Concrete",
     "ContainerBlue",
@@ -14,6 +15,10 @@
     "ContainerTeal",
     "ContainerYellow",
     "Facade",
+    "FacadeBrick",
+    "FacadeDark",
+    "FacadeIndustrial",
+    "FacadeMasonry",
     "FacadeSecondary",
     "Foliage",
     "Glass",
@@ -29,20 +34,220 @@
     "Steel",
     "Trim",
     "TurbineWhite",
+    "WindowDark",
     "Windows",
     "WindowsCool",
     "WindowsDim"
   ],
   "missingKitMaterials": [],
+  "kitMaterialTable": {
+    "Facade": {
+      "color": "#4d6078",
+      "metallic": 0.58,
+      "roughness": 0.2,
+      "coat": 0.55,
+      "coat_roughness": 0.06
+    },
+    "FacadeSecondary": {
+      "color": "#b0a696",
+      "metallic": 0.08,
+      "roughness": 0.58,
+      "coat": 0.06,
+      "coat_roughness": 0.25
+    },
+    "FacadeMasonry": {
+      "color": "#7f7060",
+      "metallic": 0.05,
+      "roughness": 0.72
+    },
+    "FacadeBrick": {
+      "color": "#9a5642",
+      "metallic": 0.04,
+      "roughness": 0.76
+    },
+    "FacadeIndustrial": {
+      "color": "#7a8792",
+      "metallic": 0.3,
+      "roughness": 0.52
+    },
+    "FacadeDark": {
+      "color": "#39414c",
+      "metallic": 0.4,
+      "roughness": 0.42
+    },
+    "WindowDark": {
+      "color": "#182331",
+      "metallic": 0.35,
+      "roughness": 0.13,
+      "coat": 0.7,
+      "coat_roughness": 0.05
+    },
+    "Windows": {
+      "color": "#ffd9a0",
+      "metallic": 0.0,
+      "roughness": 0.15,
+      "emission": "#ffc477",
+      "emission_strength": 2.6
+    },
+    "WindowsCool": {
+      "color": "#cfe8ff",
+      "metallic": 0.0,
+      "roughness": 0.15,
+      "emission": "#9fd4ff",
+      "emission_strength": 2.35
+    },
+    "WindowsDim": {
+      "color": "#b98a4e",
+      "metallic": 0.0,
+      "roughness": 0.18,
+      "emission": "#c98f4d",
+      "emission_strength": 0.9
+    },
+    "Roof": {
+      "color": "#2b2e34",
+      "metallic": 0.15,
+      "roughness": 0.78
+    },
+    "Metal": {
+      "color": "#a2a9b3",
+      "metallic": 0.95,
+      "roughness": 0.32
+    },
+    "Concrete": {
+      "color": "#8a8c8a",
+      "metallic": 0.0,
+      "roughness": 0.84
+    },
+    "Lamp": {
+      "color": "#ffb14a",
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "emission": "#ffa733",
+      "emission_strength": 14.0
+    },
+    "LightGlow": {
+      "color": "#ffc46b",
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "emission": "#ffb347",
+      "emission_strength": 2.4,
+      "alpha": 0.4
+    },
+    "LightCone": {
+      "color": "#ffd9a8",
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "emission": "#ffd9a8",
+      "emission_strength": 0.55,
+      "alpha": 0.026
+    },
+    "Foliage": {
+      "color": "#1e3a22",
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    "Bark": {
+      "color": "#2b2118",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    "Steel": {
+      "color": "#2b2f36",
+      "metallic": 0.9,
+      "roughness": 0.4
+    },
+    "Trim": {
+      "color": "#17191e",
+      "metallic": 0.15,
+      "roughness": 0.45
+    },
+    "Paint": {
+      "color": "#ff5a1f",
+      "metallic": 0.3,
+      "roughness": 0.35,
+      "coat": 0.5,
+      "coat_roughness": 0.06
+    },
+    "PaintAccent": {
+      "color": "#ffd400",
+      "metallic": 0.2,
+      "roughness": 0.4,
+      "coat": 0.3,
+      "coat_roughness": 0.08
+    },
+    "SignGlow": {
+      "color": "#38e1ff",
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "emission": "#38e1ff",
+      "emission_strength": 6.0
+    },
+    "Marquee": {
+      "color": "#ff8fb8",
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "emission": "#ff6fa8",
+      "emission_strength": 9.0
+    },
+    "ContainerRed": {
+      "color": "#b3261e",
+      "metallic": 0.3,
+      "roughness": 0.55
+    },
+    "ContainerBlue": {
+      "color": "#1c4f7c",
+      "metallic": 0.3,
+      "roughness": 0.55
+    },
+    "ContainerTeal": {
+      "color": "#166f6a",
+      "metallic": 0.3,
+      "roughness": 0.55
+    },
+    "ContainerOrange": {
+      "color": "#d4681a",
+      "metallic": 0.3,
+      "roughness": 0.55
+    },
+    "ContainerYellow": {
+      "color": "#c9a227",
+      "metallic": 0.3,
+      "roughness": 0.55
+    },
+    "TurbineWhite": {
+      "color": "#d8dde2",
+      "metallic": 0.1,
+      "roughness": 0.38,
+      "coat": 0.4,
+      "coat_roughness": 0.08
+    },
+    "Glass": {
+      "color": "#0a1016",
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "coat": 1.0,
+      "coat_roughness": 0.02,
+      "alpha": 0.38,
+      "ior": 1.5
+    },
+    "Awning": {
+      "color": "#7c2c36",
+      "metallic": 0.0,
+      "roughness": 0.86
+    }
+  },
   "summary": {
     "itemCount": 19,
     "passed": 19,
     "failed": 0,
-    "totalTriangles": 21960,
-    "minTriangles": 180,
-    "maxTriangles": 2796,
-    "totalBytes": 1208584,
-    "totalVertices": 40241
+    "totalTriangles": 84164,
+    "minTriangles": 668,
+    "maxTriangles": 16072,
+    "totalBytes": 4502752,
+    "totalVertices": 160425,
+    "triangleBudget": 250000,
+    "byteBudget": 8388608,
+    "missingKitMaterials": 0
   },
   "items": [
     {
@@ -73,21 +278,29 @@
         "depth": 1.35,
         "height": 0.0
       },
-      "triangles": 2690,
-      "vertices": 5364,
-      "bytes": 153276,
-      "sha256": "d92b8d60b5a0dffbb00cce39414f13251b17ece4d300819150e8d2daf07331e8",
+      "triangles": 16072,
+      "vertices": 31956,
+      "bytes": 878968,
+      "sha256": "20a6d354474f3a7009927b622c713929d5db2041ebc53c1ef4440a6b0d109ab3",
       "materials": [
+        "FacadeMasonry",
+        "Concrete",
+        "FacadeDark",
         "FacadeSecondary",
-        "WindowsDim",
-        "WindowsCool",
+        "WindowDark",
         "Windows",
         "Metal",
-        "Concrete",
-        "Glass",
-        "Facade",
+        "Trim",
+        "SignGlow",
+        "Awning",
+        "WindowsCool",
+        "Marquee",
         "Lamp",
-        "Roof"
+        "WindowsDim",
+        "LightGlow",
+        "Roof",
+        "Foliage",
+        "Facade"
       ],
       "bounds": {
         "min": [
@@ -126,29 +339,36 @@
       },
       "measured": {
         "width": 31.0,
-        "depth": 31.5,
+        "depth": 31.54,
         "height": 96.0,
         "minY": 0.0
       },
       "deltas": {
         "width": 1.0,
-        "depth": 1.5,
+        "depth": 1.54,
         "height": 0.0
       },
-      "triangles": 1448,
-      "vertices": 2880,
-      "bytes": 85576,
-      "sha256": "389a4ab95766b9f8277693f25104c804467ca81b6b2d07bf1a8087f29faa0f7b",
+      "triangles": 13176,
+      "vertices": 26224,
+      "bytes": 722184,
+      "sha256": "9e0323792d6862d896fbf3a698fa7dad8894ef70a34ffd2e2306e608f04f9501",
       "materials": [
-        "Facade",
+        "FacadeMasonry",
+        "Concrete",
         "FacadeSecondary",
-        "Metal",
-        "Lamp",
-        "Roof",
+        "WindowDark",
         "WindowsCool",
-        "Windows",
+        "Metal",
+        "Trim",
+        "Lamp",
+        "Awning",
         "WindowsDim",
-        "Glass"
+        "Marquee",
+        "SignGlow",
+        "Windows",
+        "LightGlow",
+        "FacadeDark",
+        "Roof"
       ],
       "bounds": {
         "min": [
@@ -159,7 +379,7 @@
         "max": [
           15.5,
           96.0,
-          16.0
+          16.04
         ]
       },
       "extensionsUsed": [
@@ -186,39 +406,45 @@
         "height": 34.0
       },
       "measured": {
-        "width": 26.4,
-        "depth": 23.2,
+        "width": 26.6,
+        "depth": 23.22,
         "height": 34.12,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.4,
-        "depth": 1.2,
+        "width": 0.6,
+        "depth": 1.22,
         "height": 0.12
       },
-      "triangles": 788,
-      "vertices": 1508,
-      "bytes": 47272,
-      "sha256": "c3f71b1580e08ba1afbeb7e9d334256741040829d1863ff86741f202715ad8c4",
+      "triangles": 7298,
+      "vertices": 14460,
+      "bytes": 402400,
+      "sha256": "3f528e0c114c4b33f837550ac34f69c90066387da6c98d2c5606e80b8e082d6f",
       "materials": [
-        "Facade",
+        "FacadeBrick",
         "FacadeSecondary",
-        "WindowsCool",
-        "WindowsDim",
+        "WindowDark",
         "Windows",
-        "Roof",
-        "Metal"
+        "Metal",
+        "Trim",
+        "Marquee",
+        "Awning",
+        "WindowsCool",
+        "SignGlow",
+        "WindowsDim",
+        "Lamp",
+        "Roof"
       ],
       "bounds": {
         "min": [
-          -13.2,
+          -13.3,
           0.0,
-          -11.2
+          -11.3
         ],
         "max": [
-          13.2,
+          13.3,
           34.12,
-          12.0
+          11.92
         ]
       },
       "extensionsUsed": [
@@ -245,46 +471,49 @@
         "height": 48.0
       },
       "measured": {
-        "width": 30.44,
-        "depth": 25.1586,
+        "width": 30.48,
+        "depth": 24.5013,
         "height": 48.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.44,
-        "depth": 1.1586,
+        "width": 0.48,
+        "depth": 0.5013,
         "height": 0.0
       },
-      "triangles": 2796,
-      "vertices": 5536,
-      "bytes": 160984,
-      "sha256": "aaae31ddd994abc9a6343172ca1ed51bc27cd8bb71d3eb5276ee18bd9f92b532",
+      "triangles": 13944,
+      "vertices": 27712,
+      "bytes": 763596,
+      "sha256": "63efb85967453cb331cbefc97bef464630cabc3df2293fde85a3a4538ec3c07d",
       "materials": [
-        "Facade",
-        "Windows",
-        "WindowsDim",
+        "FacadeMasonry",
         "FacadeSecondary",
-        "WindowsCool",
-        "Marquee",
-        "LightGlow",
+        "WindowDark",
         "Metal",
+        "Trim",
+        "Awning",
+        "WindowsDim",
+        "Lamp",
+        "Windows",
+        "Marquee",
+        "WindowsCool",
+        "SignGlow",
+        "LightGlow",
+        "Concrete",
         "Bark",
         "Foliage",
-        "Concrete",
-        "Roof",
-        "Trim",
-        "SignGlow"
+        "Roof"
       ],
       "bounds": {
         "min": [
-          -15.22,
+          -15.24,
           0.0,
-          -12.05
+          -12.145
         ],
         "max": [
-          15.22,
+          15.24,
           48.0,
-          13.10861
+          12.35628
         ]
       },
       "extensionsUsed": [
@@ -311,42 +540,46 @@
         "height": 14.0
       },
       "measured": {
-        "width": 42.24,
-        "depth": 27.12,
+        "width": 42.4,
+        "depth": 27.2,
         "height": 14.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.24,
-        "depth": 1.12,
+        "width": 0.4,
+        "depth": 1.2,
         "height": 0.0
       },
-      "triangles": 1872,
-      "vertices": 3730,
-      "bytes": 110712,
-      "sha256": "7b052660289460846b1c261f7cc6c14ecb6bd261811363cc3f66d47cfec178fb",
+      "triangles": 6444,
+      "vertices": 12746,
+      "bytes": 358480,
+      "sha256": "72a6ac59cdae40dfcd9758b0792018f8966583dd252d6a8671956463d0bd4e94",
       "materials": [
-        "Facade",
+        "FacadeIndustrial",
         "Concrete",
-        "FacadeSecondary",
+        "FacadeDark",
         "Roof",
         "WindowsCool",
         "Metal",
-        "Windows",
+        "WindowDark",
+        "FacadeSecondary",
         "WindowsDim",
         "Trim",
         "Lamp",
         "LightGlow",
-        "PaintAccent"
+        "PaintAccent",
+        "SignGlow",
+        "Windows",
+        "Glass"
       ],
       "bounds": {
         "min": [
-          -21.12,
+          -21.2,
           0.0,
-          -13.12
+          -13.2
         ],
         "max": [
-          21.12,
+          21.2,
           14.0,
           14.0
         ]
@@ -385,21 +618,21 @@
         "depth": 0.0,
         "height": 0.0188
       },
-      "triangles": 1960,
-      "vertices": 3744,
-      "bytes": 109792,
-      "sha256": "501a38759ba6d9693d01c5bcc5366088bdeeed0a5438dac19d34fb4d7ef1c7d7",
+      "triangles": 4524,
+      "vertices": 8616,
+      "bytes": 242932,
+      "sha256": "76571792ac76b46a292130ddbb2dfe77071d2b39db6b86e8f5efe74ff89680bd",
       "materials": [
         "Concrete",
         "Metal",
-        "Paint",
         "Steel",
-        "WindowsCool",
+        "Paint",
         "PaintAccent",
-        "ContainerBlue",
-        "ContainerTeal",
+        "WindowsCool",
         "Trim",
         "Lamp",
+        "ContainerBlue",
+        "ContainerTeal",
         "LightGlow"
       ],
       "bounds": {
@@ -438,24 +671,25 @@
         "height": 8.7
       },
       "measured": {
-        "width": 12.29,
+        "width": 12.32,
         "depth": 5.98,
         "height": 8.7,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.1,
+        "width": 0.13,
         "depth": 0.14,
         "height": 0.0
       },
-      "triangles": 2112,
-      "vertices": 4224,
-      "bytes": 115068,
-      "sha256": "ace818db528c639d911f409120652bb93b7d3b2634cb59095f0774cb81897967",
+      "triangles": 3888,
+      "vertices": 7776,
+      "bytes": 209808,
+      "sha256": "8ee5017da8b12826de395cabdddd06e84305e9c7c76a83aa01099bd738df3321",
       "materials": [
         "ContainerRed",
         "Trim",
         "Metal",
+        "PaintAccent",
         "ContainerBlue",
         "ContainerTeal",
         "ContainerOrange",
@@ -468,12 +702,14 @@
           -2.99
         ],
         "max": [
-          6.145,
+          6.175,
           8.7,
           2.99
         ]
       },
-      "extensionsUsed": [],
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
       "generator": "Khronos glTF Blender I/O v5.3.43"
     },
     {
@@ -494,20 +730,20 @@
         "height": 9.0
       },
       "measured": {
-        "width": 3.24,
+        "width": 3.251,
         "depth": 1.9,
         "height": 9.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": -0.86,
+        "width": -0.849,
         "depth": 1.2,
         "height": 0.0
       },
-      "triangles": 556,
-      "vertices": 664,
-      "bytes": 24664,
-      "sha256": "1c228245ad19a418be55d142197121978a06d93bf95cf15df464aac5a6568ac0",
+      "triangles": 1016,
+      "vertices": 1348,
+      "bytes": 43880,
+      "sha256": "4e293196fac66f8f96652f5caa9c5210daad5035861109fd92f0ccfc2cdc168b",
       "materials": [
         "Concrete",
         "Metal",
@@ -518,7 +754,7 @@
       ],
       "bounds": {
         "min": [
-          -0.34,
+          -0.35097,
           0.0,
           -0.95
         ],
@@ -551,34 +787,34 @@
         "height": 9.0
       },
       "measured": {
-        "width": 5.3194,
-        "depth": 5.9211,
+        "width": 5.519,
+        "depth": 5.4463,
         "height": 9.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.3194,
-        "depth": 0.9211,
+        "width": 0.519,
+        "depth": 0.4463,
         "height": 0.0
       },
-      "triangles": 468,
-      "vertices": 463,
-      "bytes": 15776,
-      "sha256": "eaea269d97221317e70db707f41297280f3689c314b2ba0b56d25d6662f76549",
+      "triangles": 1496,
+      "vertices": 2255,
+      "bytes": 64956,
+      "sha256": "438c2449a1d1bffd083238962e1149488a9e2a2298c4bfe6d1140d229c5b1466",
       "materials": [
         "Bark",
         "Foliage"
       ],
       "bounds": {
         "min": [
-          -1.59253,
+          -1.75365,
           0.0,
-          -3.23287
+          -2.73746
         ],
         "max": [
-          3.72688,
+          3.76535,
           9.0,
-          2.68825
+          2.70882
         ]
       },
       "extensionsUsed": [],
@@ -602,34 +838,34 @@
         "height": 14.0
       },
       "measured": {
-        "width": 5.9,
-        "depth": 5.7521,
+        "width": 5.9306,
+        "depth": 5.5082,
         "height": 14.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": -0.1,
-        "depth": -0.2479,
+        "width": -0.0694,
+        "depth": -0.4918,
         "height": 0.0
       },
-      "triangles": 508,
-      "vertices": 468,
-      "bytes": 16112,
-      "sha256": "007cdcdba89df7f65b4c739afce2433088234e133b9d9b562f2b778d34e5dda9",
+      "triangles": 1302,
+      "vertices": 1077,
+      "bytes": 35516,
+      "sha256": "5e842b99c2fea55d4e65cda038ec360caca7920145cfdb0300dc6920107d5d5f",
       "materials": [
         "Bark",
         "Foliage"
       ],
       "bounds": {
         "min": [
-          -2.95,
+          -3.06858,
           0.0,
-          -2.87604
+          -2.76562
         ],
         "max": [
-          2.95,
+          2.862,
           14.0,
-          2.87604
+          2.74261
         ]
       },
       "extensionsUsed": [],
@@ -653,34 +889,34 @@
         "height": 6.0
       },
       "measured": {
-        "width": 9.7224,
-        "depth": 7.7854,
+        "width": 9.8694,
+        "depth": 7.8582,
         "height": 6.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": -0.2776,
-        "depth": -0.2146,
+        "width": -0.1306,
+        "depth": -0.1418,
         "height": 0.0
       },
-      "triangles": 274,
-      "vertices": 536,
-      "bytes": 16340,
-      "sha256": "415658de5e0fb212f299a9db6767b430b4e29168d97aae51dfca7d13d2052b75",
+      "triangles": 994,
+      "vertices": 911,
+      "bytes": 29648,
+      "sha256": "3afec383b477e5aed0ae410f9474e451fd2eb077ef760dacc4c37f354c480dfe",
       "materials": [
         "Concrete",
         "Foliage"
       ],
       "bounds": {
         "min": [
-          -5.0,
+          -4.86937,
           0.0,
-          -3.78544
+          -4.0
         ],
         "max": [
-          4.7224,
+          5.0,
           6.0,
-          4.0
+          3.85818
         ]
       },
       "extensionsUsed": [],
@@ -704,39 +940,42 @@
         "height": 34.0
       },
       "measured": {
-        "width": 12.12,
-        "depth": 12.96,
+        "width": 12.24,
+        "depth": 13.02,
         "height": 34.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.12,
-        "depth": 0.96,
+        "width": 0.24,
+        "depth": 1.02,
         "height": 0.0
       },
-      "triangles": 1034,
-      "vertices": 1422,
-      "bytes": 48352,
-      "sha256": "320a03051c3523d2dc001db0ce33e8ac2d73757bd3c855b6cad2512665d9b900",
+      "triangles": 2218,
+      "vertices": 3500,
+      "bytes": 107792,
+      "sha256": "3255dda6b9ee07069d43b95646b990cc1daff4fc83a34d131ff3089268f1b7c2",
       "materials": [
         "Concrete",
         "FacadeSecondary",
+        "FacadeDark",
+        "WindowDark",
         "WindowsDim",
         "WindowsCool",
         "Windows",
-        "Glass",
         "Metal",
+        "Trim",
+        "LightGlow",
         "Roof",
         "Lamp"
       ],
       "bounds": {
         "min": [
-          -6.06,
+          -6.12,
           0.0,
-          -6.06
+          -6.12
         ],
         "max": [
-          6.06,
+          6.12,
           34.0,
           6.9
         ]
@@ -766,30 +1005,31 @@
       },
       "measured": {
         "width": 8.14,
-        "depth": 7.2128,
+        "depth": 7.2273,
         "height": 13.9612,
         "minY": 0.0
       },
       "deltas": {
         "width": -0.06,
-        "depth": -1.1872,
+        "depth": -1.1727,
         "height": -0.0388
       },
-      "triangles": 822,
-      "vertices": 966,
-      "bytes": 31844,
-      "sha256": "7889b1ee9ef22cc5a18c9f466156e8eb2ab098d0a7d957780cbca8e2f3bab955",
+      "triangles": 1242,
+      "vertices": 1630,
+      "bytes": 51076,
+      "sha256": "1c678e580f8537032b5a34f48fd5743003e6a4f53c90a6254076d9ea8b09804f",
       "materials": [
         "Concrete",
-        "Metal",
         "FacadeSecondary",
-        "Lamp"
+        "Trim",
+        "Lamp",
+        "Metal"
       ],
       "bounds": {
         "min": [
           -4.07,
           0.0,
-          -4.42886
+          -4.44331
         ],
         "max": [
           4.07,
@@ -822,32 +1062,33 @@
       },
       "measured": {
         "width": 47.9556,
-        "depth": 8.6,
+        "depth": 9.2,
         "height": 82.6,
         "minY": 0.0
       },
       "deltas": {
         "width": -0.0444,
-        "depth": -3.4,
+        "depth": -2.8,
         "height": 0.1
       },
-      "triangles": 602,
-      "vertices": 708,
-      "bytes": 25772,
-      "sha256": "f4d434c4b7370d44198f7e2c9718ba6943ec1f2e0f3bbd8ee5384f677d83b427",
+      "triangles": 930,
+      "vertices": 1206,
+      "bytes": 40912,
+      "sha256": "006f03b7f388073973f8c70fc367445605a1399123486af4a57ed4cf11bc4fc2",
       "materials": [
         "Concrete",
+        "FacadeSecondary",
         "TurbineWhite",
         "Metal",
-        "FacadeSecondary",
-        "PaintAccent",
-        "Lamp"
+        "Trim",
+        "Lamp",
+        "PaintAccent"
       ],
       "bounds": {
         "min": [
           -23.97778,
           0.0,
-          -4.3
+          -4.9
         ],
         "max": [
           23.97778,
@@ -880,27 +1121,28 @@
       },
       "measured": {
         "width": 24.0,
-        "depth": 14.09,
+        "depth": 14.11,
         "height": 10.0,
         "minY": 0.0
       },
       "deltas": {
         "width": 0.0,
-        "depth": 0.09,
+        "depth": 0.11,
         "height": 0.0
       },
-      "triangles": 1212,
-      "vertices": 2424,
-      "bytes": 72280,
-      "sha256": "36b031f47c99c837dae3bad5c140a98e622769d7e98dda05f4ec5b58e0620e5d",
+      "triangles": 2038,
+      "vertices": 4076,
+      "bytes": 117560,
+      "sha256": "1a0267ee09e5bc734d444d011052bde0b584ed65c4abeb851047e2c2cc99c70c",
       "materials": [
         "Concrete",
-        "FacadeSecondary",
+        "FacadeDark",
         "Trim",
         "Roof",
+        "PaintAccent",
+        "FacadeSecondary",
         "Lamp",
         "LightGlow",
-        "PaintAccent",
         "SignGlow"
       ],
       "bounds": {
@@ -912,7 +1154,7 @@
         "max": [
           12.0,
           10.0,
-          7.09
+          7.11
         ]
       },
       "extensionsUsed": [
@@ -949,16 +1191,18 @@
         "depth": 0.0,
         "height": 0.0
       },
-      "triangles": 396,
-      "vertices": 792,
-      "bytes": 25032,
-      "sha256": "617bfffa5dad3bfc899eb3486a061b5d7fdcfedec6382e13cf33a72724e73903",
+      "triangles": 1724,
+      "vertices": 3376,
+      "bytes": 96668,
+      "sha256": "b34d72ba416983159bb7884eb88432720a19d05913a035a13b2e40e9ae0b1cce",
       "materials": [
         "Concrete",
+        "FacadeDark",
         "FacadeSecondary",
-        "Metal",
         "Trim",
-        "Lamp"
+        "Metal",
+        "Lamp",
+        "Paint"
       ],
       "bounds": {
         "min": [
@@ -1006,14 +1250,15 @@
         "depth": 0.14,
         "height": 0.0
       },
-      "triangles": 276,
-      "vertices": 552,
-      "bytes": 20008,
-      "sha256": "f51aa467e14471dc45af65d1306b9af93cfdea7dd3c16f4103b8e5eb46a58689",
+      "triangles": 668,
+      "vertices": 1336,
+      "bytes": 41616,
+      "sha256": "135a9fb6d1c55d34a3d4ad42c213b1ac8f43d6b0f39c0dc671b47b895f13b603",
       "materials": [
         "Concrete",
-        "Trim",
         "FacadeSecondary",
+        "Trim",
+        "Metal",
         "Lamp",
         "SignGlow",
         "LightGlow"
@@ -1055,26 +1300,28 @@
       },
       "measured": {
         "width": 6.14,
-        "depth": 0.36,
+        "depth": 0.42,
         "height": 3.0,
         "minY": 0.0
       },
       "deltas": {
         "width": 0.14,
-        "depth": -0.04,
+        "depth": 0.02,
         "height": 0.0
       },
-      "triangles": 180,
-      "vertices": 360,
-      "bytes": 14628,
-      "sha256": "1eaa6a6c1c16554de2bda65b69c9a40f1b20721ee5bba785a0c23848b5b3f29b",
+      "triangles": 694,
+      "vertices": 1372,
+      "bytes": 44200,
+      "sha256": "82b10b620eec1845edaaf9b2f9b4c3aececf2c4689e33edabb5d3fc302c83412",
       "materials": [
         "Concrete",
-        "FacadeSecondary",
         "Metal",
-        "Lamp",
+        "FacadeSecondary",
+        "Trim",
+        "SignGlow",
+        "LightGlow",
         "WindowsCool",
-        "LightGlow"
+        "Lamp"
       ],
       "bounds": {
         "min": [
@@ -1085,7 +1332,7 @@
         "max": [
           3.07,
           3.0,
-          0.18
+          0.24
         ]
       },
       "extensionsUsed": [
@@ -1112,44 +1359,45 @@
         "height": 9.0
       },
       "measured": {
-        "width": 32.34,
-        "depth": 20.44,
+        "width": 32.47,
+        "depth": 20.47,
         "height": 9.0,
         "minY": 0.0
       },
       "deltas": {
-        "width": 0.34,
-        "depth": 0.04,
+        "width": 0.47,
+        "depth": 0.07,
         "height": 0.0
       },
-      "triangles": 1966,
-      "vertices": 3900,
-      "bytes": 115096,
-      "sha256": "5ae30ece35d8da23464dfe7337cf4bb8af8d33ebdf5eb5346314e2b6e0954f97",
+      "triangles": 4496,
+      "vertices": 8848,
+      "bytes": 250560,
+      "sha256": "2da3314de53df4a4b7e44a5ab25343444da7bcd746adb58979d98bf179dc660e",
       "materials": [
-        "Facade",
+        "FacadeMasonry",
         "Concrete",
         "FacadeSecondary",
         "Roof",
         "Metal",
         "Trim",
         "Lamp",
+        "Steel",
         "PaintAccent",
         "LightGlow",
+        "WindowsDim",
         "WindowsCool",
-        "Windows",
-        "WindowsDim"
+        "WindowDark"
       ],
       "bounds": {
         "min": [
           -16.24,
           0.0,
-          -10.1
+          -10.12
         ],
         "max": [
-          16.1,
+          16.23,
           9.0,
-          10.34
+          10.35
         ]
       },
       "extensionsUsed": [
@@ -1159,5 +1407,5 @@
       "generator": "Khronos glTF Blender I/O v5.3.43"
     }
   ],
-  "seconds": 1.11
+  "seconds": 1.39
 }

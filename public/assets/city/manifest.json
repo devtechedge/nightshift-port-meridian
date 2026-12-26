@@ -5,8 +5,8 @@
   "coordinateSystem": "glTF 2.0 right-handed, +Y up, +Z forward; metres; origin at the base centre, y = 0 at ground level. Blender source is Z-up with origin at base centre.",
   "units": "metres",
   "count": 19,
-  "totalTriangles": 21960,
-  "totalBytes": 1208584,
+  "totalTriangles": 84164,
+  "totalBytes": 4502752,
   "requiredMaterials": [
     "Facade",
     "FacadeSecondary",
@@ -23,25 +23,33 @@
       "name": "tower-glass",
       "id": "tower-glass",
       "category": "skyline",
-      "description": "34 x 30 m glass curtain-wall skyscraper, 120 m, podium + emissive window grid + antenna beacon",
+      "description": "34 x 30 m glass curtain-wall skyscraper, 120 m: stone podium with shopfronts, lobby glazing, entrance canopy + steps; 30-storey mullioned curtain wall with stone spandrels and clustered lit windows; lit crown, mechanical penthouse, rooftop HVAC and beacon",
       "file": "tower-glass.glb",
       "path": "public/assets/city/tower-glass.glb",
       "url": "/assets/city/tower-glass.glb",
-      "bytes": 153276,
-      "triangles": 2690,
-      "vertices": 5364,
-      "sha256": "d92b8d60b5a0dffbb00cce39414f13251b17ece4d300819150e8d2daf07331e8",
+      "bytes": 878968,
+      "triangles": 16072,
+      "vertices": 31956,
+      "sha256": "20a6d354474f3a7009927b622c713929d5db2041ebc53c1ef4440a6b0d109ab3",
       "materials": [
+        "FacadeMasonry",
+        "Concrete",
+        "FacadeDark",
         "FacadeSecondary",
-        "WindowsDim",
-        "WindowsCool",
+        "WindowDark",
         "Windows",
         "Metal",
-        "Concrete",
-        "Glass",
-        "Facade",
+        "Trim",
+        "SignGlow",
+        "Awning",
+        "WindowsCool",
+        "Marquee",
         "Lamp",
-        "Roof"
+        "WindowsDim",
+        "LightGlow",
+        "Roof",
+        "Foliage",
+        "Facade"
       ],
       "nodes": [
         "tower-glass"
@@ -74,24 +82,31 @@
       "name": "tower-stepped",
       "id": "tower-stepped",
       "category": "skyline",
-      "description": "30 x 30 m stepped tower, 96 m, three setbacks with cornice bands and crown beacon",
+      "description": "30 x 30 m stepped stone tower, 96 m: three setback tiers with stone piers, framed windows, belt courses, cornices, terrace plant, louvred crown and beacon",
       "file": "tower-stepped.glb",
       "path": "public/assets/city/tower-stepped.glb",
       "url": "/assets/city/tower-stepped.glb",
-      "bytes": 85576,
-      "triangles": 1448,
-      "vertices": 2880,
-      "sha256": "389a4ab95766b9f8277693f25104c804467ca81b6b2d07bf1a8087f29faa0f7b",
+      "bytes": 722184,
+      "triangles": 13176,
+      "vertices": 26224,
+      "sha256": "9e0323792d6862d896fbf3a698fa7dad8894ef70a34ffd2e2306e608f04f9501",
       "materials": [
-        "Facade",
+        "FacadeMasonry",
+        "Concrete",
         "FacadeSecondary",
-        "Metal",
-        "Lamp",
-        "Roof",
+        "WindowDark",
         "WindowsCool",
-        "Windows",
+        "Metal",
+        "Trim",
+        "Lamp",
+        "Awning",
         "WindowsDim",
-        "Glass"
+        "Marquee",
+        "SignGlow",
+        "Windows",
+        "LightGlow",
+        "FacadeDark",
+        "Roof"
       ],
       "nodes": [
         "tower-stepped"
@@ -105,12 +120,12 @@
         "max": [
           15.5,
           96.0,
-          16.0
+          16.04
         ]
       },
       "dimensions": {
         "width": 31.0,
-        "depth": 31.5,
+        "depth": 31.54,
         "height": 96.0,
         "minY": 0.0
       },
@@ -124,41 +139,47 @@
       "name": "midrise-brick",
       "id": "midrise-brick",
       "category": "skyline",
-      "description": "26 x 22 m brick midrise, 34 m, storefront base, window grid, roof plant + water tank",
+      "description": "26 x 22 m brick midrise, 34 m: shopfront base with awnings and signs, stone quoins and belt course, 8 framed window floors, fire escape, roof water tank, HVAC, skylight and mast",
       "file": "midrise-brick.glb",
       "path": "public/assets/city/midrise-brick.glb",
       "url": "/assets/city/midrise-brick.glb",
-      "bytes": 47272,
-      "triangles": 788,
-      "vertices": 1508,
-      "sha256": "c3f71b1580e08ba1afbeb7e9d334256741040829d1863ff86741f202715ad8c4",
+      "bytes": 402400,
+      "triangles": 7298,
+      "vertices": 14460,
+      "sha256": "3f528e0c114c4b33f837550ac34f69c90066387da6c98d2c5606e80b8e082d6f",
       "materials": [
-        "Facade",
+        "FacadeBrick",
         "FacadeSecondary",
-        "WindowsCool",
-        "WindowsDim",
+        "WindowDark",
         "Windows",
-        "Roof",
-        "Metal"
+        "Metal",
+        "Trim",
+        "Marquee",
+        "Awning",
+        "WindowsCool",
+        "SignGlow",
+        "WindowsDim",
+        "Lamp",
+        "Roof"
       ],
       "nodes": [
         "midrise-brick"
       ],
       "bounds": {
         "min": [
-          -13.2,
+          -13.3,
           0.0,
-          -11.2
+          -11.3
         ],
         "max": [
-          13.2,
+          13.3,
           34.12,
-          12.0
+          11.92
         ]
       },
       "dimensions": {
-        "width": 26.4,
-        "depth": 23.2,
+        "width": 26.6,
+        "depth": 23.22,
         "height": 34.12,
         "minY": 0.0
       },
@@ -172,48 +193,51 @@
       "name": "hotel",
       "id": "hotel",
       "category": "skyline",
-      "description": "30 x 24 m palm-court hotel, 48 m, balcony bands, pink marquee band and rooftop neon sign",
+      "description": "30 x 24 m palm-court hotel, 48 m: stone podium with lobby glazing, entrance canopy and pink marquee band, 11 balcony floors, wings, rooftop MERIDIAN neon sign, plant and 4 palms",
       "file": "hotel.glb",
       "path": "public/assets/city/hotel.glb",
       "url": "/assets/city/hotel.glb",
-      "bytes": 160984,
-      "triangles": 2796,
-      "vertices": 5536,
-      "sha256": "aaae31ddd994abc9a6343172ca1ed51bc27cd8bb71d3eb5276ee18bd9f92b532",
+      "bytes": 763596,
+      "triangles": 13944,
+      "vertices": 27712,
+      "sha256": "63efb85967453cb331cbefc97bef464630cabc3df2293fde85a3a4538ec3c07d",
       "materials": [
-        "Facade",
-        "Windows",
-        "WindowsDim",
+        "FacadeMasonry",
         "FacadeSecondary",
-        "WindowsCool",
-        "Marquee",
-        "LightGlow",
+        "WindowDark",
         "Metal",
+        "Trim",
+        "Awning",
+        "WindowsDim",
+        "Lamp",
+        "Windows",
+        "Marquee",
+        "WindowsCool",
+        "SignGlow",
+        "LightGlow",
+        "Concrete",
         "Bark",
         "Foliage",
-        "Concrete",
-        "Roof",
-        "Trim",
-        "SignGlow"
+        "Roof"
       ],
       "nodes": [
         "hotel"
       ],
       "bounds": {
         "min": [
-          -15.22,
+          -15.24,
           0.0,
-          -12.05
+          -12.145
         ],
         "max": [
-          15.22,
+          15.24,
           48.0,
-          13.10861
+          12.35628
         ]
       },
       "dimensions": {
-        "width": 30.44,
-        "depth": 25.1586,
+        "width": 30.48,
+        "depth": 24.5013,
         "height": 48.0,
         "minY": 0.0
       },
@@ -227,46 +251,50 @@
       "name": "warehouse",
       "id": "warehouse",
       "category": "industrial",
-      "description": "42 x 26 m warehouse, 14 m, sawtooth roof with glazing, six roller doors with dock lights",
+      "description": "42 x 26 m freight warehouse, 14 m: sawtooth roof with north-light glazing, six roll-up doors with dock lights and canopies, MERIDIAN FREIGHT sign, side strip windows, roof office and plant",
       "file": "warehouse.glb",
       "path": "public/assets/city/warehouse.glb",
       "url": "/assets/city/warehouse.glb",
-      "bytes": 110712,
-      "triangles": 1872,
-      "vertices": 3730,
-      "sha256": "7b052660289460846b1c261f7cc6c14ecb6bd261811363cc3f66d47cfec178fb",
+      "bytes": 358480,
+      "triangles": 6444,
+      "vertices": 12746,
+      "sha256": "72a6ac59cdae40dfcd9758b0792018f8966583dd252d6a8671956463d0bd4e94",
       "materials": [
-        "Facade",
+        "FacadeIndustrial",
         "Concrete",
-        "FacadeSecondary",
+        "FacadeDark",
         "Roof",
         "WindowsCool",
         "Metal",
-        "Windows",
+        "WindowDark",
+        "FacadeSecondary",
         "WindowsDim",
         "Trim",
         "Lamp",
         "LightGlow",
-        "PaintAccent"
+        "PaintAccent",
+        "SignGlow",
+        "Windows",
+        "Glass"
       ],
       "nodes": [
         "warehouse"
       ],
       "bounds": {
         "min": [
-          -21.12,
+          -21.2,
           0.0,
-          -13.12
+          -13.2
         ],
         "max": [
-          21.12,
+          21.2,
           14.0,
           14.0
         ]
       },
       "dimensions": {
-        "width": 42.24,
-        "depth": 27.12,
+        "width": 42.4,
+        "depth": 27.2,
         "height": 14.0,
         "minY": 0.0
       },
@@ -280,25 +308,25 @@
       "name": "crane",
       "id": "crane",
       "category": "industrial",
-      "description": "Container gantry crane, 36 m tall, 46 m boom, A-frame pylon, trolley, cab, hanging container, work lights",
+      "description": "Container gantry crane, 36 m tall, 46 m boom, A-frame pylon, X-bracing, counterweight, trolley, cab, hanging container, walkway, work lights, ladder and beacons",
       "file": "crane.glb",
       "path": "public/assets/city/crane.glb",
       "url": "/assets/city/crane.glb",
-      "bytes": 109792,
-      "triangles": 1960,
-      "vertices": 3744,
-      "sha256": "501a38759ba6d9693d01c5bcc5366088bdeeed0a5438dac19d34fb4d7ef1c7d7",
+      "bytes": 242932,
+      "triangles": 4524,
+      "vertices": 8616,
+      "sha256": "76571792ac76b46a292130ddbb2dfe77071d2b39db6b86e8f5efe74ff89680bd",
       "materials": [
         "Concrete",
         "Metal",
-        "Paint",
         "Steel",
-        "WindowsCool",
+        "Paint",
         "PaintAccent",
-        "ContainerBlue",
-        "ContainerTeal",
+        "WindowsCool",
         "Trim",
         "Lamp",
+        "ContainerBlue",
+        "ContainerTeal",
         "LightGlow"
       ],
       "nodes": [
@@ -332,18 +360,19 @@
       "name": "container-stack",
       "id": "container-stack",
       "category": "industrial",
-      "description": "Stacked shipping containers (12.19 x 2.44 x 2.90 m each), 3 layers, varied colours, corrugated + door hardware",
+      "description": "Stacked shipping containers (12.19 x 2.44 x 2.90 m each), 3 layers, 5 colours, corrugated sides and roofs, corner castings, door lock bars, ID plates",
       "file": "container-stack.glb",
       "path": "public/assets/city/container-stack.glb",
       "url": "/assets/city/container-stack.glb",
-      "bytes": 115068,
-      "triangles": 2112,
-      "vertices": 4224,
-      "sha256": "ace818db528c639d911f409120652bb93b7d3b2634cb59095f0774cb81897967",
+      "bytes": 209808,
+      "triangles": 3888,
+      "vertices": 7776,
+      "sha256": "8ee5017da8b12826de395cabdddd06e84305e9c7c76a83aa01099bd738df3321",
       "materials": [
         "ContainerRed",
         "Trim",
         "Metal",
+        "PaintAccent",
         "ContainerBlue",
         "ContainerTeal",
         "ContainerOrange",
@@ -359,13 +388,13 @@
           -2.99
         ],
         "max": [
-          6.145,
+          6.175,
           8.7,
           2.99
         ]
       },
       "dimensions": {
-        "width": 12.29,
+        "width": 12.32,
         "depth": 5.98,
         "height": 8.7,
         "minY": 0.0
@@ -380,14 +409,14 @@
       "name": "street-lamp",
       "id": "street-lamp",
       "category": "street",
-      "description": "9 m sodium street lamp: plinth, tapered pole, curved arm toward +X, emissive head, halo + light cone geometry",
+      "description": "9 m sodium street lamp: bolted cast base, tapered pole with collars, curved arm toward +X, cobra-head luminaire, emissive lens, halo + light cone geometry",
       "file": "street-lamp.glb",
       "path": "public/assets/city/street-lamp.glb",
       "url": "/assets/city/street-lamp.glb",
-      "bytes": 24664,
-      "triangles": 556,
-      "vertices": 664,
-      "sha256": "1c228245ad19a418be55d142197121978a06d93bf95cf15df464aac5a6568ac0",
+      "bytes": 43880,
+      "triangles": 1016,
+      "vertices": 1348,
+      "sha256": "4e293196fac66f8f96652f5caa9c5210daad5035861109fd92f0ccfc2cdc168b",
       "materials": [
         "Concrete",
         "Metal",
@@ -401,7 +430,7 @@
       ],
       "bounds": {
         "min": [
-          -0.34,
+          -0.35097,
           0.0,
           -0.95
         ],
@@ -412,7 +441,7 @@
         ]
       },
       "dimensions": {
-        "width": 3.24,
+        "width": 3.251,
         "depth": 1.9,
         "height": 9.0,
         "minY": 0.0
@@ -427,14 +456,14 @@
       "name": "palm",
       "id": "palm",
       "category": "nature",
-      "description": "9 m palm: curved trunk, 11 drooping fronds",
+      "description": "9 m palm: ringed curved trunk, coconut cluster, 15 layered drooping fronds",
       "file": "palm.glb",
       "path": "public/assets/city/palm.glb",
       "url": "/assets/city/palm.glb",
-      "bytes": 15776,
-      "triangles": 468,
-      "vertices": 463,
-      "sha256": "eaea269d97221317e70db707f41297280f3689c314b2ba0b56d25d6662f76549",
+      "bytes": 64956,
+      "triangles": 1496,
+      "vertices": 2255,
+      "sha256": "438c2449a1d1bffd083238962e1149488a9e2a2298c4bfe6d1140d229c5b1466",
       "materials": [
         "Bark",
         "Foliage"
@@ -444,19 +473,19 @@
       ],
       "bounds": {
         "min": [
-          -1.59253,
+          -1.75365,
           0.0,
-          -3.23287
+          -2.73746
         ],
         "max": [
-          3.72688,
+          3.76535,
           9.0,
-          2.68825
+          2.70882
         ]
       },
       "dimensions": {
-        "width": 5.3194,
-        "depth": 5.9211,
+        "width": 5.519,
+        "depth": 5.4463,
         "height": 9.0,
         "minY": 0.0
       },
@@ -470,14 +499,14 @@
       "name": "pine",
       "id": "pine",
       "category": "nature",
-      "description": "14 m conifer: tapered trunk + 6 layered foliage cones",
+      "description": "14 m conifer: tapered trunk + 9 overlapping jagged foliage tiers and spire",
       "file": "pine.glb",
       "path": "public/assets/city/pine.glb",
       "url": "/assets/city/pine.glb",
-      "bytes": 16112,
-      "triangles": 508,
-      "vertices": 468,
-      "sha256": "007cdcdba89df7f65b4c739afce2433088234e133b9d9b562f2b778d34e5dda9",
+      "bytes": 35516,
+      "triangles": 1302,
+      "vertices": 1077,
+      "sha256": "5e842b99c2fea55d4e65cda038ec360caca7920145cfdb0300dc6920107d5d5f",
       "materials": [
         "Bark",
         "Foliage"
@@ -487,19 +516,19 @@
       ],
       "bounds": {
         "min": [
-          -2.95,
+          -3.06858,
           0.0,
-          -2.87604
+          -2.76562
         ],
         "max": [
-          2.95,
+          2.862,
           14.0,
-          2.87604
+          2.74261
         ]
       },
       "dimensions": {
-        "width": 5.9,
-        "depth": 5.7521,
+        "width": 5.9306,
+        "depth": 5.5082,
         "height": 14.0,
         "minY": 0.0
       },
@@ -513,14 +542,14 @@
       "name": "rock-outcrop",
       "id": "rock-outcrop",
       "category": "nature",
-      "description": "10 x 8 x 6 m faceted rock outcrop with moss patches",
+      "description": "10 x 8 x 6 m organic rock outcrop: layered strata, smooth normals, boulders and moss patches",
       "file": "rock-outcrop.glb",
       "path": "public/assets/city/rock-outcrop.glb",
       "url": "/assets/city/rock-outcrop.glb",
-      "bytes": 16340,
-      "triangles": 274,
-      "vertices": 536,
-      "sha256": "415658de5e0fb212f299a9db6767b430b4e29168d97aae51dfca7d13d2052b75",
+      "bytes": 29648,
+      "triangles": 994,
+      "vertices": 911,
+      "sha256": "3afec383b477e5aed0ae410f9474e451fd2eb077ef760dacc4c37f354c480dfe",
       "materials": [
         "Concrete",
         "Foliage"
@@ -530,19 +559,19 @@
       ],
       "bounds": {
         "min": [
-          -5.0,
+          -4.86937,
           0.0,
-          -3.78544
+          -4.0
         ],
         "max": [
-          4.7224,
+          5.0,
           6.0,
-          4.0
+          3.85818
         ]
       },
       "dimensions": {
-        "width": 9.7224,
-        "depth": 7.7854,
+        "width": 9.8694,
+        "depth": 7.8582,
         "height": 6.0,
         "minY": 0.0
       },
@@ -556,22 +585,25 @@
       "name": "control-tower",
       "id": "control-tower",
       "category": "aviation",
-      "description": "Airport control tower: 12 m base, tapered shaft, 12-sided glazed cab, radar mast and red beacon, 34 m",
+      "description": "Airport control tower, 34 m: glazed base + entrance canopy, tapered shaft with stair slit windows, 12-sided mullioned glazed cab, roof rail, radar mast and beacon",
       "file": "control-tower.glb",
       "path": "public/assets/city/control-tower.glb",
       "url": "/assets/city/control-tower.glb",
-      "bytes": 48352,
-      "triangles": 1034,
-      "vertices": 1422,
-      "sha256": "320a03051c3523d2dc001db0ce33e8ac2d73757bd3c855b6cad2512665d9b900",
+      "bytes": 107792,
+      "triangles": 2218,
+      "vertices": 3500,
+      "sha256": "3255dda6b9ee07069d43b95646b990cc1daff4fc83a34d131ff3089268f1b7c2",
       "materials": [
         "Concrete",
         "FacadeSecondary",
+        "FacadeDark",
+        "WindowDark",
         "WindowsDim",
         "WindowsCool",
         "Windows",
-        "Glass",
         "Metal",
+        "Trim",
+        "LightGlow",
         "Roof",
         "Lamp"
       ],
@@ -580,19 +612,19 @@
       ],
       "bounds": {
         "min": [
-          -6.06,
+          -6.12,
           0.0,
-          -6.06
+          -6.12
         ],
         "max": [
-          6.06,
+          6.12,
           34.0,
           6.9
         ]
       },
       "dimensions": {
-        "width": 12.12,
-        "depth": 12.96,
+        "width": 12.24,
+        "depth": 13.02,
         "height": 34.0,
         "minY": 0.0
       },
@@ -606,19 +638,20 @@
       "name": "radar-dish",
       "id": "radar-dish",
       "category": "aviation",
-      "description": "14 m radar dish: lattice mast, 8 m parabolic dish tilted 35 deg, feed horn on struts",
+      "description": "14 m radar dish: lattice mast, 8 m parabolic dish tilted 35 deg, back ribs, feed horn on struts, equipment cabinet, ladder and beacon",
       "file": "radar-dish.glb",
       "path": "public/assets/city/radar-dish.glb",
       "url": "/assets/city/radar-dish.glb",
-      "bytes": 31844,
-      "triangles": 822,
-      "vertices": 966,
-      "sha256": "7889b1ee9ef22cc5a18c9f466156e8eb2ab098d0a7d957780cbca8e2f3bab955",
+      "bytes": 51076,
+      "triangles": 1242,
+      "vertices": 1630,
+      "sha256": "1c678e580f8537032b5a34f48fd5743003e6a4f53c90a6254076d9ea8b09804f",
       "materials": [
         "Concrete",
-        "Metal",
         "FacadeSecondary",
-        "Lamp"
+        "Trim",
+        "Lamp",
+        "Metal"
       ],
       "nodes": [
         "radar-dish"
@@ -627,7 +660,7 @@
         "min": [
           -4.07,
           0.0,
-          -4.42886
+          -4.44331
         ],
         "max": [
           4.07,
@@ -637,7 +670,7 @@
       },
       "dimensions": {
         "width": 8.14,
-        "depth": 7.2128,
+        "depth": 7.2273,
         "height": 13.9612,
         "minY": 0.0
       },
@@ -651,21 +684,22 @@
       "name": "wind-turbine",
       "id": "wind-turbine",
       "category": "energy",
-      "description": "Wind turbine: 55 m hub height, 3 blades (27.6 m, 55 m rotor diameter), nacelle + generator housing, tower + foundation",
+      "description": "Wind turbine: 55 m hub height, 3 twisted 27.6 m blades with red tip bands, nacelle + generator housing, tower door and rings, foundation",
       "file": "wind-turbine.glb",
       "path": "public/assets/city/wind-turbine.glb",
       "url": "/assets/city/wind-turbine.glb",
-      "bytes": 25772,
-      "triangles": 602,
-      "vertices": 708,
-      "sha256": "f4d434c4b7370d44198f7e2c9718ba6943ec1f2e0f3bbd8ee5384f677d83b427",
+      "bytes": 40912,
+      "triangles": 930,
+      "vertices": 1206,
+      "sha256": "006f03b7f388073973f8c70fc367445605a1399123486af4a57ed4cf11bc4fc2",
       "materials": [
         "Concrete",
+        "FacadeSecondary",
         "TurbineWhite",
         "Metal",
-        "FacadeSecondary",
-        "PaintAccent",
-        "Lamp"
+        "Trim",
+        "Lamp",
+        "PaintAccent"
       ],
       "nodes": [
         "wind-turbine"
@@ -674,7 +708,7 @@
         "min": [
           -23.97778,
           0.0,
-          -4.3
+          -4.9
         ],
         "max": [
           23.97778,
@@ -684,7 +718,7 @@
       },
       "dimensions": {
         "width": 47.9556,
-        "depth": 8.6,
+        "depth": 9.2,
         "height": 82.6,
         "minY": 0.0
       },
@@ -698,22 +732,23 @@
       "name": "tunnel-portal",
       "id": "tunnel-portal",
       "category": "civil",
-      "description": "Tunnel portal: 24 m wide, 10 m tall, 14 m deep; arched opening 18 m wide x 8.0 m apex (7.06 m at 17 m width); emissive tunnel lights",
+      "description": "Tunnel portal: 24 m wide, 10 m tall, 14 m deep; arched opening 18 m wide x 8.0 m apex; concrete panel joints, luminous tunnel lights, PORT MERIDIAN sign, hazard stripes",
       "file": "tunnel-portal.glb",
       "path": "public/assets/city/tunnel-portal.glb",
       "url": "/assets/city/tunnel-portal.glb",
-      "bytes": 72280,
-      "triangles": 1212,
-      "vertices": 2424,
-      "sha256": "36b031f47c99c837dae3bad5c140a98e622769d7e98dda05f4ec5b58e0620e5d",
+      "bytes": 117560,
+      "triangles": 2038,
+      "vertices": 4076,
+      "sha256": "1a0267ee09e5bc734d444d011052bde0b584ed65c4abeb851047e2c2cc99c70c",
       "materials": [
         "Concrete",
-        "FacadeSecondary",
+        "FacadeDark",
         "Trim",
         "Roof",
+        "PaintAccent",
+        "FacadeSecondary",
         "Lamp",
         "LightGlow",
-        "PaintAccent",
         "SignGlow"
       ],
       "nodes": [
@@ -728,12 +763,12 @@
         "max": [
           12.0,
           10.0,
-          7.09
+          7.11
         ]
       },
       "dimensions": {
         "width": 24.0,
-        "depth": 14.09,
+        "depth": 14.11,
         "height": 10.0,
         "minY": 0.0
       },
@@ -747,20 +782,22 @@
       "name": "seawall",
       "id": "seawall",
       "category": "civil",
-      "description": "30 m concrete seawall segment, 3 m tall with cap, buttresses, metal railing and bollard lights",
+      "description": "30 m concrete seawall segment, 3 m tall: coursed wall with joints, cap, buttresses, railings, bollard lanterns, mooring bollards, ladder and life ring",
       "file": "seawall.glb",
       "path": "public/assets/city/seawall.glb",
       "url": "/assets/city/seawall.glb",
-      "bytes": 25032,
-      "triangles": 396,
-      "vertices": 792,
-      "sha256": "617bfffa5dad3bfc899eb3486a061b5d7fdcfedec6382e13cf33a72724e73903",
+      "bytes": 96668,
+      "triangles": 1724,
+      "vertices": 3376,
+      "sha256": "b34d72ba416983159bb7884eb88432720a19d05913a035a13b2e40e9ae0b1cce",
       "materials": [
         "Concrete",
+        "FacadeDark",
         "FacadeSecondary",
-        "Metal",
         "Trim",
-        "Lamp"
+        "Metal",
+        "Lamp",
+        "Paint"
       ],
       "nodes": [
         "seawall"
@@ -793,18 +830,19 @@
       "name": "sign-totem",
       "id": "sign-totem",
       "category": "signage",
-      "description": "5 m tall x 2.4 m wide illuminated district sign pylon with double-sided glowing panels and cyan header",
+      "description": "5 m tall x 2.4 m wide illuminated PORT MERIDIAN district pylon: double-sided amber light-box panels with dark pixel type, cyan header, halo and finial",
       "file": "sign-totem.glb",
       "path": "public/assets/city/sign-totem.glb",
       "url": "/assets/city/sign-totem.glb",
-      "bytes": 20008,
-      "triangles": 276,
-      "vertices": 552,
-      "sha256": "f51aa467e14471dc45af65d1306b9af93cfdea7dd3c16f4103b8e5eb46a58689",
+      "bytes": 41616,
+      "triangles": 668,
+      "vertices": 1336,
+      "sha256": "135a9fb6d1c55d34a3d4ad42c213b1ac8f43d6b0f39c0dc671b47b895f13b603",
       "materials": [
         "Concrete",
-        "Trim",
         "FacadeSecondary",
+        "Trim",
+        "Metal",
         "Lamp",
         "SignGlow",
         "LightGlow"
@@ -840,21 +878,23 @@
       "name": "overlook-sign",
       "id": "overlook-sign",
       "category": "signage",
-      "description": "6 m wide x 3 m tall scenic overlook sign board on two posts with glowing content strips",
+      "description": "6 m wide x 3 m tall scenic overlook sign on stone-footed posts: PORT MERIDIAN / OVERLOOK pixel lettering, glowing content strips and lamp hoods",
       "file": "overlook-sign.glb",
       "path": "public/assets/city/overlook-sign.glb",
       "url": "/assets/city/overlook-sign.glb",
-      "bytes": 14628,
-      "triangles": 180,
-      "vertices": 360,
-      "sha256": "1eaa6a6c1c16554de2bda65b69c9a40f1b20721ee5bba785a0c23848b5b3f29b",
+      "bytes": 44200,
+      "triangles": 694,
+      "vertices": 1372,
+      "sha256": "82b10b620eec1845edaaf9b2f9b4c3aececf2c4689e33edabb5d3fc302c83412",
       "materials": [
         "Concrete",
-        "FacadeSecondary",
         "Metal",
-        "Lamp",
+        "FacadeSecondary",
+        "Trim",
+        "SignGlow",
+        "LightGlow",
         "WindowsCool",
-        "LightGlow"
+        "Lamp"
       ],
       "nodes": [
         "overlook-sign"
@@ -868,12 +908,12 @@
         "max": [
           3.07,
           3.0,
-          0.18
+          0.24
         ]
       },
       "dimensions": {
         "width": 6.14,
-        "depth": 0.36,
+        "depth": 0.42,
         "height": 3.0,
         "minY": 0.0
       },
@@ -887,27 +927,28 @@
       "name": "garage",
       "id": "garage",
       "category": "safehouse",
-      "description": "32 x 20 m safehouse garage, 9 m tall, three roll-up doors, emissive NIGHTSHIFT sign bar, roof plant",
+      "description": "32 x 20 m safehouse garage, 9 m tall: brick + stone front, three slatted roll-up doors, emissive NIGHTSHIFT sign bar, wall lamps, side entrance, roof plant and antenna",
       "file": "garage.glb",
       "path": "public/assets/city/garage.glb",
       "url": "/assets/city/garage.glb",
-      "bytes": 115096,
-      "triangles": 1966,
-      "vertices": 3900,
-      "sha256": "5ae30ece35d8da23464dfe7337cf4bb8af8d33ebdf5eb5346314e2b6e0954f97",
+      "bytes": 250560,
+      "triangles": 4496,
+      "vertices": 8848,
+      "sha256": "2da3314de53df4a4b7e44a5ab25343444da7bcd746adb58979d98bf179dc660e",
       "materials": [
-        "Facade",
+        "FacadeMasonry",
         "Concrete",
         "FacadeSecondary",
         "Roof",
         "Metal",
         "Trim",
         "Lamp",
+        "Steel",
         "PaintAccent",
         "LightGlow",
+        "WindowsDim",
         "WindowsCool",
-        "Windows",
-        "WindowsDim"
+        "WindowDark"
       ],
       "nodes": [
         "garage"
@@ -916,17 +957,17 @@
         "min": [
           -16.24,
           0.0,
-          -10.1
+          -10.12
         ],
         "max": [
-          16.1,
+          16.23,
           9.0,
-          10.34
+          10.35
         ]
       },
       "dimensions": {
-        "width": 32.34,
-        "depth": 20.44,
+        "width": 32.47,
+        "depth": 20.47,
         "height": 9.0,
         "minY": 0.0
       },
