@@ -40,7 +40,7 @@ The full set of 32 runtime captures (every screen, every district, all six event
 - **Four-wheel vehicle simulation** with suspension load transfer, tyre slip, drivetrain differences (FWD/RWD/AWD), automatic and manual gearboxes, reverse, handbrake drifts, nitro tank with recharge, and tunable assists.
 - **Garage**: 13 upgrade categories with real stat effects, 9 customisation systems, showroom with 5 camera views, test drive, reset to stock, before/after stats and cost confirmation.
 - **Audio**: synthesized engine per car type, tyres, wind, nitro, collisions, gear shifts, countdown, sirens and a procedural electronic score, all unlocked on the first click/key press.
-- **Keyboard and gamepad** controls with rebindable keys and conflict warnings.
+- **Keyboard, gamepad and on-screen touch controls**: rebindable keys with conflict warnings; coarse-pointer devices get steering, throttle, brake, handbrake, nitro, camera and pause buttons over a compact phone HUD.
 - **Dark and light interface**: a sun/moon toggle in the top bar of every non-race screen switches the whole interface between the night slate theme and a cool titanium light theme, stores the choice in `localStorage` (`nightshift.theme.v1`) and applies it before first paint.
 - **Save system** with schema validation, v1/v2 migration and automatic backup recovery.
 
@@ -56,6 +56,7 @@ The full set of 32 runtime captures (every screen, every district, all six event
 | Event modes | **6** | `data/career.json` |
 | Career events | **34** (Prologue 2, Chapters 1-4 × 6, After Hours 8) | `data/career.json` |
 | Chapters | **6** (Prologue, First Shift, Industrial Nights, The Coastline Run, Meridian Crown, After Hours) | `data/career.json` |
+| Default difficulty | **Casual** (Street, Elite and Custom also available) | `src/persistence/save.ts` |
 | Rival crews | **4** (+ player crew Nightshift and Meridian PD) | `data/crews.json` |
 | Upgrade categories | **13** (3 levels each) | `src/garage/upgrades.ts` |
 | Customisation systems | **9** | `src/garage/upgrades.ts` |
@@ -82,14 +83,14 @@ The full set of 32 runtime captures (every screen, every district, all six event
 | Pause | Esc | - |
 | Hide / show HUD | H | - |
 
-Every keyboard binding except H can be rebound in **Settings → Controls**, which flags conflicts. Manual gearbox and gamepad can be toggled there too. Touch controls are not included; mobile is supported for the interface and secondary play.
+Every keyboard binding except H can be rebound in **Settings → Controls**, which flags conflicts. Manual gearbox and gamepad can be toggled there too. On phones and other coarse-pointer devices, on-screen steering, throttle, brake, handbrake, nitro, camera and pause controls appear during a race; touch driving keeps the gearbox automatic so no shift paddles are needed.
 
 ## Game modes
 
 | Mode | How it works |
 |---|---|
-| **Circuit** | 2-3 laps, ordered checkpoints, position on track, lap and best-lap timing. |
-| **Sprint** | Point-to-point route with checkpoints; lowest time wins. |
+| **Circuit** | 2-3 laps, ordered checkpoints, position on track, lap and best-lap timing. Only first place clears the event; lower places still pay scaled cash. |
+| **Sprint** | Point-to-point route with checkpoints; lowest time wins. Only first place clears the event; lower places still pay scaled cash. |
 | **Drift Trial** | Complete the route; score from sustained slip angle × speed with a chain multiplier; wall contact costs 250 points. Gold / silver / bronze medal thresholds. |
 | **Drag** | Staged lights, perfect-launch window, 400 / 600 / 800 m, automatic or manual shifts. |
 | **Time Attack** | One timed lap against the clock with bronze / silver / gold thresholds. |
@@ -237,7 +238,7 @@ bun run preview
 
 # checks
 bun run typecheck          # strict TypeScript, app + tests
-bun run test               # 165 unit + integration tests
+bun run test               # 179 unit + integration tests
 bun run validate:data      # datasets + track geometry + asset references
 bun run validate:manifest  # GLB hashes, sizes, nodes, materials, triangle counts
 bun run validate:docs      # docs links, social preview mirror, public text rules
@@ -251,9 +252,9 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 ## Testing and QA
 
-- **Unit + integration (Vitest)**: 10 test files, **165 tests, 165 passed**, including 47 audio helper tests, 26 race-session tests, 18 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 11 save/migration tests, 9 track tests, 8 engine tests and 4 integration tests. The integration suite includes the full 34-event season simulation, new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
-- **E2E (Playwright, real Chrome on the Adreno X1-45)**: desktop 11 passed + 1 skipped (mobile-only layout test); mobile 4 passed + 8 skipped (desktop-only scenarios). 0 failed. Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, keyboard driving, nitro, camera, pause/resume, autopilot race payout, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + exit, GLB load-failure fallback, and the 390 px phone layout in both themes.
-- **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app (deployed commit 0059be0f8657c86020ca0e473b56d77979dd80fc, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
+- **Unit + integration (Vitest)**: 11 test files, **179 tests, 179 passed**, including 49 audio tests, 34 race-session tests, 18 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 13 save/migration tests, 9 track tests, 8 engine tests, 2 input tests and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
+- **E2E (Playwright, real Chrome on the Adreno X1-45)**: 34 tests in 2 projects - desktop 15 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 11 skipped (desktop-only scenarios); 21 passed, 13 skipped, 0 failed (59.3 s). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, garage upgrade with cost confirmation and reset, collection purchase, map routes/events/filter, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout in both themes, and the touch controls (including light-theme contrast and two-finger holds).
+- **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app at 2026-12-26T13:34:20Z (deployed commit 7bec8b64898f6905a52c5739c26d22b218a01abb, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: two explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §5](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`).
 - **AA-3D v2 matrix**: self-review across Form, Animation, Simulation, Behaviour, Look, Interaction and Grounding in [docs/QA_REPORT.md §8](docs/QA_REPORT.md). This is a quality lens only; the game has not been evaluated by Artificial Analysis and no AA-3D score or Elo is claimed.
@@ -274,13 +275,13 @@ Stated plainly:
 - **Launch hitch.** The first frame of a race can stall for up to ~1.5-2.5 s while shaders compile and the first GLBs upload (worst frame measured: 1466.7 ms in the lightweight sprint, 2449.9 ms in the soak).
 - **Texture/material fidelity.** Cars are procedural low-poly-to-mid-poly models (11.4k-12.5k triangles each) with PBR colours, clearcoat and emissive lights, not scanned or photogrammetry-grade assets. The city is modular and stylised. Blender Cycles renders look better than the real-time WebGL scene and are kept separate.
 - **Three car widths** exceed the published `width` in `data/cars.json` by up to 3 cm because the tyre envelope is built to `track/2 + wheelWidth/2` (documented in the Blender report).
-- **No touch driving controls.** Keyboard and gamepad are the supported inputs; mobile gets a working responsive UI.
+- **Touch controls** appear on coarse-pointer devices and keep the gearbox automatic; the compact phone HUD shows position, lap and time, and moves pause and camera into the touch pad.
 - **Free roam police** are simplified and roadblocks only appear in timed Pursuit events at heat 3+.
 - **Traffic** only travels in the racing direction.
 - **No multiplayer, accounts, cloud saves, leaderboards or real-money shop** (explicitly out of scope for the single-player release).
 - **No replay / photo mode or time-attack ghost.** The HUD can be hidden (H) for a clean view.
 - **Three-second countdown** and short skippable-free intros are minimal; there is no cinematic camera sweep before events.
-- **Difficulty balance** was calibrated with scripted autopilot runs (the bot won 18 of 34 events in the full-season run while clearing all 34); human win rates have not been measured in a formal playtest.
+- **Difficulty balance** was calibrated with scripted autopilot runs on the default Casual preset (the bot won 34/34 events, 23 on its first attempt, using 107 attempts in total with other owned cars, affordable upgrades and fresh seeds); human win rates have not been measured in a formal playtest.
 - **Light theme scope.** The light theme restyles the interface (panels, text, controls, map and cards). The 3D stage stays a night scene in both themes, and the race HUD and pause overlay are fixed dark surfaces.
 - **Social preview** must be uploaded manually in GitHub repository Settings (GitHub has no API for it); the 1280×640 PNG is committed at `docs/screenshots/social-preview.png` and `public/social-preview.png`.
 - **No native Windows build.** The browser game on Vercel is the deliverable.

@@ -1,9 +1,9 @@
 {
-  "verifiedAt": "2026-12-25T20:00:28.025Z",
+  "verifiedAt": "2026-12-26T13:34:20.472Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "0059be0f8657c86020ca0e473b56d77979dd80fc",
-  "bootMs": 6899,
-  "raceStartMs": 315,
+  "deployedCommit": "7bec8b64898f6905a52c5739c26d22b218a01abb",
+  "bootMs": 6992,
+  "raceStartMs": 306,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 72,
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-G6O9RXEG.js"
+      "detail": "/static/index-DwU9AYsJ.js"
     },
     {
       "name": "theme boot script loads before the module bundle",
@@ -129,12 +129,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "6899 ms"
+      "detail": "6992 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "0059be0f8657c86020ca0e473b56d77979dd80fc"
+      "detail": "7bec8b64898f6905a52c5739c26d22b218a01abb"
     },
     {
       "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
@@ -181,7 +181,7 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "315 ms to start"
+      "detail": "306 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
@@ -210,7 +210,7 @@
       "detail": {
         "success": true,
         "position": 1,
-        "time": 62.799999999998924,
+        "time": 63.1916666666659,
         "reason": "Sprint complete"
       }
     },
@@ -264,9 +264,9 @@
       "detail": {
         "mode": "free-roam",
         "district": "coastline",
-        "kmh": 86.58399021722191,
+        "kmh": 89.03721682234602,
         "fps": 60,
-        "draws": 704,
+        "draws": 701,
         "chunks": 3
       }
     },
@@ -305,11 +305,11 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "0059be0f8657c86020ca0e473b56d77979dd80fc"
+    "commit": "7bec8b64898f6905a52c5739c26d22b218a01abb"
   },
   "race": {
     "start": {
-      "ms": 315,
+      "ms": 306,
       "screen": "race",
       "phase": "countdown"
     },
@@ -336,7 +336,7 @@
       "result": {
         "success": true,
         "position": 1,
-        "time": 62.799999999998924,
+        "time": 63.1916666666659,
         "reason": "Sprint complete"
       },
       "settle": {
@@ -359,9 +359,9 @@
     "districtInfo": {
       "mode": "free-roam",
       "district": "coastline",
-      "kmh": 86.58399021722191,
+      "kmh": 89.03721682234602,
       "fps": 60,
-      "draws": 704,
+      "draws": 701,
       "chunks": 3
     }
   },
