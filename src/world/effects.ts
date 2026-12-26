@@ -55,6 +55,8 @@ class ParticlePool {
           vec4 t = texture2D(uMap, gl_PointCoord);
           gl_FragColor = vec4(vColor, 1.0) * t * vAlpha;
           if (gl_FragColor.a < 0.004) discard;
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }`,
       transparent: true,
       depthWrite: false,
@@ -171,6 +173,8 @@ class SkidMarks {
         void main() {
           if (vAlpha < 0.005) discard;
           gl_FragColor = vec4(0.012, 0.012, 0.014, vAlpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }`,
     });
     this.mesh = new THREE.Mesh(this.geometry, this.material);
@@ -270,8 +274,11 @@ class SkidMarks {
   }
 }
 
-/** Soft outward ring used for rain splashes on the road. */
+let splashTexture: THREE.Texture | null = null;
+
+/** Soft outward ring used for rain splashes on the road (shared: a new canvas per race leaked). */
 function getSplashTexture(): THREE.Texture {
+  if (splashTexture) return splashTexture;
   const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 64;
@@ -285,6 +292,7 @@ function getSplashTexture(): THREE.Texture {
   ctx.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  splashTexture = tex;
   return tex;
 }
 

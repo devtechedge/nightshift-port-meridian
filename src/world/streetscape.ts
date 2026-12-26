@@ -141,6 +141,17 @@ function addRibbon(
   }
 }
 
+/**
+ * Style used to build one `splitRuns` run. A run that follows a district
+ * change starts with the last sample of the previous run (the shared boundary
+ * sample), so the style must come from the second sample: reading the first
+ * one built the rest of a transition chunk with the old district's kerbs,
+ * verges and barriers until the next chunk snapped to the new district.
+ */
+export function styleForRun(run: RoadSample[]): DistrictStyle {
+  return districtStyleFor((run.length > 1 ? run[1] : run[0]).district);
+}
+
 /** Splits samples into contiguous runs sharing the same key. */
 function splitRuns(samples: RoadSample[], key: (smp: RoadSample) => string): RoadSample[][] {
   const runs: RoadSample[][] = [];
@@ -175,7 +186,7 @@ export function buildKerbsAndSidewalks(samples: RoadSample[], materials: WorldMa
     for (const run of runs) {
       const samples0 = run;
       const smp0 = samples0[0];
-      const style = districtStyleFor(smp0.district);
+      const style = styleForRun(samples0);
       const half = smp0.width / 2;
       const kerbH = style.kerbHeight;
       const sidewalkKind = style.sidewalkKind;
@@ -236,8 +247,8 @@ export function buildVerges(samples: RoadSample[], materials: WorldMaterials, co
   for (const side of [1, -1] as [number, number]) {
     const runs = splitRuns(samples, (smp) => districtStyleFor(smp.district).kind);
     for (const run of runs) {
-      const smp0 = run[0];
-      const style = districtStyleFor(smp0.district);
+      const smp0 = run[1] ?? run[0];
+      const style = styleForRun(run);
       if (style.vergeWidth <= 0) continue;
       const kind = style.kind;
       const half = smp0.width / 2;
@@ -352,7 +363,7 @@ export function buildBarriers(samples: RoadSample[], materials: WorldMaterials, 
   for (const side of [1, -1] as [number, number]) {
     const runs = splitRuns(samples, (smp) => districtStyleFor(smp.district).barrier);
     for (const run of runs) {
-      const style = districtStyleFor(run[0].district);
+      const style = styleForRun(run);
       if (style.barrier === "guardrail") addGuardrail(railMb, run, side, style);
       else if (style.barrier === "jersey") addJerseyBarrier(concreteMb, run, side, style);
       else addCityRailing(railMb, run, side, style);

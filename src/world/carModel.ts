@@ -702,6 +702,14 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
 
   const owned = new Set<THREE.Material>();
   const ownedGeometries = new Set<THREE.BufferGeometry>();
+  if (!fromGlb) {
+    // The procedural fallback car builds its own geometries; GLB geometries stay shared
+    // through the asset cache and must never be disposed here.
+    model.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh && mesh.geometry) ownedGeometries.add(mesh.geometry as THREE.BufferGeometry);
+    });
+  }
   const cache = new Map<string, THREE.Material>();
   const ctx: TuneContext = { appearance, finish, lod, owned, headMaterials: [], tailMaterials: [] };
 

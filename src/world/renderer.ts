@@ -85,7 +85,7 @@ export class WorldRenderer {
   private cssHeight = 1;
   private clock = 0;
   private showroomClock = 0;
-  private envMaps = new Map<string, THREE.Texture>();
+  private envMaps = new Map<string, { texture: THREE.Texture; dispose: () => void }>();
 
   // Race-specific
   private raceScene: THREE.Scene | null = null;
@@ -148,7 +148,19 @@ export class WorldRenderer {
     const profile = qualityProfile(quality);
     const ratio = Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio);
     this.renderer.setPixelRatio(ratio);
-    this.renderer.shadowMap.enabled = profile.msaa > 0;
+    const shadows = profile.msaa > 0;
+    const shadowStateChanged = this.renderer.shadowMap.enabled !== shadows;
+    this.renderer.shadowMap.enabled = shadows;
+    if (shadowStateChanged) {
+      // three bakes shadow support into each compiled shader; flag the live showroom
+      // materials so a quality change in Settings takes effect on the current car.
+      this.showroom.scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.material) return;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) m.needsUpdate = true;
+      });
+    }
     this.postfx.setQuality(quality);
     this.telemetry.quality = quality;
     if (this.cssWidth > 1 && this.cssHeight > 1) this.resize(this.cssWidth, this.cssHeight);
@@ -174,10 +186,11 @@ export class WorldRenderer {
   private environmentMapFor(env: EnvironmentPreset, districtId: string): THREE.Texture | null {
     const key = `${env.id}|${districtId}|${env.skyTop.getHexString()}|${env.sunColor.getHexString()}`;
     const cached = this.envMaps.get(key);
-    if (cached) return cached;
-    const tex = createRaceEnvironment(this.renderer, env);
-    if (tex) this.envMaps.set(key, tex);
-    return tex;
+    if (cached) return cached.texture;
+    const created = createRaceEnvironment(this.renderer, env);
+    if (!created) return null;
+    this.envMaps.set(key, created);
+    return created.texture;
   }
 
   // -------------------------------------------------------------------------
@@ -358,9 +371,24 @@ export class WorldRenderer {
     this.lastPhysicsMs = ms;
   }
 
+  /** Frees the siren light bar, which is built on top of CarVisual and not owned by it. */
+  private disposeSiren(siren: THREE.Group | null): void {
+    if (!siren) return;
+    siren.traverse((o) => {
+      // Sprites share one module-level geometry in three, so only meshes own theirs.
+      if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose();
+      const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+      else mat?.dispose();
+    });
+  }
+
   endRace(): void {
     if (this.raceScene) {
-      for (const rv of this.racerVisuals.values()) rv.visual.dispose();
+      for (const rv of this.racerVisuals.values()) {
+        this.disposeSiren(rv.siren);
+        rv.visual.dispose();
+      }
       for (const tv of this.trafficVisuals.values()) tv.dispose();
       for (const rv of this.roadblockVisuals.values()) rv.dispose();
       if (this.trackScene) this.trackScene.dispose();
@@ -581,7 +609,7 @@ export class WorldRenderer {
   dispose(): void {
     this.endRace();
     this.postfx.dispose();
-    for (const tex of this.envMaps.values()) tex.dispose();
+    for (const map of this.envMaps.values()) map.dispose();
     this.envMaps.clear();
   }
 }

@@ -155,13 +155,14 @@ export class MeshBuilder {
       const s0 = Math.sin(a0);
       const c1 = Math.cos(a1);
       const s1 = Math.sin(a1);
-      // side quad, outward facing
+      // Side quad, counter-clockwise seen from outside so the face points away
+      // from the axis (FrontSide materials cull a clockwise quad).
       this.pushVertex(x + c0 * radius, y0, z + s0 * radius, c0, 0, s0, i / segments, 0, c);
       this.pushVertex(x + c1 * radius, y0, z + s1 * radius, c1, 0, s1, (i + 1) / segments, 0, c);
       this.pushVertex(x + c1 * rTop, y0 + height, z + s1 * rTop, c1, 0, s1, (i + 1) / segments, 1, c);
       this.pushVertex(x + c0 * rTop, y0 + height, z + s0 * rTop, c0, 0, s0, i / segments, 1, c);
       const v = base + i * 4;
-      this.indices.push(v, v + 1, v + 2, v, v + 2, v + 3);
+      this.indices.push(v, v + 2, v + 1, v, v + 3, v + 2);
     }
     if (rTop > 0.001) {
       const center = this.pushVertex(x, y0 + height, z, 0, 1, 0, 0.5, 0.5, tc);

@@ -5,7 +5,9 @@ import { environmentFor, sunDirection, type EnvironmentPreset } from "../../src/
 import { skyParams } from "../../src/world/sky";
 import { DEFAULT_POST, qualityProfile, type RenderQuality } from "../../src/world/postfx";
 import { terrainRuns } from "../../src/world/terrain";
-import { districtStyleFor } from "../../src/world/districtStyle";
+import { districtStyleFor, type RoadSample } from "../../src/world/districtStyle";
+import { MeshBuilder } from "../../src/world/geoBuilder";
+import { styleForRun } from "../../src/world/streetscape";
 
 const TIMES = ["night", "dusk", "golden-hour", "pre-dawn", "dawn", "overcast"] as const;
 const WEATHERS = ["clear", "light-rain", "wet-night"] as const;
@@ -191,6 +193,49 @@ describe("cross-district terrain runs", () => {
   it("returns nothing for fewer than two samples", () => {
     expect(terrainRuns([])).toEqual([]);
     expect(terrainRuns([s("meridian-core")])).toEqual([]);
+  });
+});
+
+describe("cross-district streetscape styles", () => {
+  const sample = (district: string): RoadSample => ({ district }) as RoadSample;
+
+  it("uses the new district's style for a run that starts on the shared boundary sample", () => {
+    // splitRuns overlaps the boundary sample, so run[0] still belongs to the old district.
+    expect(styleForRun([sample("meridian-core"), sample("east-docks"), sample("east-docks")]).id).toBe("east-docks");
+    expect(styleForRun([sample("meridian-core"), sample("east-docks"), sample("east-docks")]).barrier).toBe("jersey");
+    expect(styleForRun([sample("east-docks"), sample("coastline"), sample("coastline")]).barrier).toBe("guardrail");
+    expect(styleForRun([sample("coastline"), sample("coastline")]).id).toBe("coastline");
+  });
+});
+
+describe("merged mesh primitives", () => {
+  it("winds cylinder sides outward so FrontSide materials keep them", () => {
+    const mb = new MeshBuilder();
+    mb.pushCylinder(0, 0, 0, 1, 2, 6, 0xffffff, 0xffffff, 0.5);
+    const geo = mb.toGeometry();
+    const pos = geo.getAttribute("position");
+    const idx = geo.getIndex();
+    expect(idx).not.toBeNull();
+    let sideTriangles = 0;
+    for (let t = 0; t < idx!.count; t += 3) {
+      const i0 = idx!.getX(t);
+      const i1 = idx!.getX(t + 1);
+      const i2 = idx!.getX(t + 2);
+      const p0 = [pos.getX(i0), pos.getY(i0), pos.getZ(i0)];
+      const p1 = [pos.getX(i1), pos.getY(i1), pos.getZ(i1)];
+      const p2 = [pos.getX(i2), pos.getY(i2), pos.getZ(i2)];
+      // Skip the horizontal top cap.
+      if (p0[1] === p1[1] && p1[1] === p2[1]) continue;
+      const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+      const v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const cx = (p0[0] + p1[0] + p2[0]) / 3;
+      const cz = (p0[2] + p1[2] + p2[2]) / 3;
+      // The geometric normal must point away from the cylinder axis.
+      expect(n[0] * cx + n[2] * cz).toBeGreaterThan(0);
+      sideTriangles++;
+    }
+    expect(sideTriangles).toBe(12);
   });
 });
 

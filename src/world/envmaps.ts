@@ -37,11 +37,19 @@ void main() {
 }
 `;
 
+export interface RaceEnvironment {
+  texture: THREE.Texture;
+  /** Frees the PMREM render target that owns the texture. */
+  dispose(): void;
+}
+
 /**
  * Build a PMREM environment texture that matches the given race preset.
+ * The caller owns the returned target and must call dispose() when the map
+ * is dropped (`PMREMGenerator.dispose()` only frees its internal scratch).
  * Returns null when the WebGL context cannot create render targets.
  */
-export function createRaceEnvironment(renderer: THREE.WebGLRenderer, env: EnvironmentPreset): THREE.Texture | null {
+export function createRaceEnvironment(renderer: THREE.WebGLRenderer, env: EnvironmentPreset): RaceEnvironment | null {
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const scene = new THREE.Scene();
@@ -75,10 +83,15 @@ export function createRaceEnvironment(renderer: THREE.WebGLRenderer, env: Enviro
     scene.add(ground);
     disposables.push(groundGeo, groundMat);
 
-    const tex = pmrem.fromScene(scene, 0.04).texture;
+    const target = pmrem.fromScene(scene, 0.04);
     pmrem.dispose();
     for (const d of disposables) d.dispose();
-    return tex;
+    return {
+      texture: target.texture,
+      dispose(): void {
+        target.dispose();
+      },
+    };
   } catch {
     return null;
   }
