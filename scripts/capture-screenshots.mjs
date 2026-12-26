@@ -202,10 +202,10 @@ await shot("19-sunport-dusk", 500);
 await startFreeRoam("meridian-grand-loop", 9);
 await shot("20-meridian-core-night", 500);
 
-// Finish the sprint event for the results screen
+// Finish a sprint event for the results screen (pro-01 is a reliable autopilot win)
 await page.evaluate(async () => {
   const api = window.__NIGHTSHIFT__;
-  await api.startEvent("pro-02", { autopilot: true });
+  await api.startEvent("pro-01", { autopilot: true });
   api.advanceRace(200);
 });
 await page.waitForSelector('[data-testid="screen-results"]', { timeout: 30000 });
@@ -215,12 +215,55 @@ const metrics = await page.evaluate(() => window.__NIGHTSHIFT__.metrics());
 console.log("metrics at end:", JSON.stringify(metrics));
 console.log("errors:", errors.length ? errors.join("\n") : "none");
 
-// Social preview (1280x640) from the menu screen
+// Social preview (1280x640) from a clean first-visit menu, without the bottom ticker.
 await page.setViewportSize({ width: 1280, height: 640 });
-await page.evaluate(() => window.__NIGHTSHIFT__.go("menu"));
-await page.waitForTimeout(800);
+await page.evaluate(() => {
+  localStorage.removeItem("nightshift.save.v3");
+  localStorage.removeItem("nightshift.save.v3.backup");
+  localStorage.removeItem("nightshift.settings.v1");
+});
+await page.reload({ waitUntil: "domcontentloaded" });
+await waitMenu();
+await page.evaluate(() => {
+  const ticker = document.querySelector(".ticker");
+  if (ticker) ticker.style.display = "none";
+});
+await page.waitForTimeout(900);
 await page.screenshot({ path: "docs/screenshots/social-preview.png", clip: { x: 0, y: 0, width: 1280, height: 640 } });
 console.log("captured docs/screenshots/social-preview.png");
+
+// Theme evidence set at the desktop viewport.
+await page.setViewportSize({ width: 1440, height: 900 });
+await makeDemoSave();
+await shot("30-theme-dark-menu", 700);
+await page.getByTestId("btn-theme-toggle").click();
+await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "light");
+await shot("32-theme-light-menu-active", 700);
+await page.evaluate(() => {
+  localStorage.removeItem("nightshift.save.v3");
+  localStorage.removeItem("nightshift.save.v3.backup");
+});
+await page.reload({ waitUntil: "domcontentloaded" });
+await waitMenu();
+await shot("31-theme-light-menu", 700);
+await makeDemoSave();
+for (const [screen, file] of [
+  ["career", "33-theme-light-career"],
+  ["map", "34-theme-light-map"],
+  ["garage", "35-theme-light-garage"],
+  ["collection", "36-theme-light-collection"],
+  ["settings", "37-theme-light-settings"],
+  ["credits", "38-theme-light-credits"],
+]) {
+  await open(screen);
+  await shot(file, 600);
+}
+await page.evaluate(() => {
+  window.__NIGHTSHIFT__.ui.state.selectedEventId = "ch1-01";
+  window.__NIGHTSHIFT__.game.setScreen("briefing");
+});
+await page.waitForTimeout(500);
+await shot("39-theme-light-briefing", 500);
 
 await context.close();
 
