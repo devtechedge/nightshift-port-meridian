@@ -441,6 +441,25 @@ export class RaceSession {
     }
   }
 
+  /**
+   * Grid slot for police unit i. On a closed route units start "behind" the player across
+   * the start line. An open route has no room behind the line, so units queue in separate
+   * lanes at the start and their progress is where they actually stand, which keeps the
+   * HUD gap honest and stops two units spawning inside each other.
+   */
+  private policeGrid(i: number, playerProgress: number): { s: number; lateral: number; progressS: number } {
+    const behind = (this.mode === "pursuit" ? 26 : 48) + i * 14;
+    const L = this.track.length;
+    const rawS = playerProgress - behind;
+    if (this.track.closed) {
+      return { s: ((rawS % L) + L) % L, lateral: i % 2 === 0 ? 2.4 : -2.4, progressS: playerProgress - behind };
+    }
+    const s = clamp(rawS, 2, L - 2);
+    const sample = sampleAt(this.track, s);
+    const lane = Math.max(1.6, Math.min(3.4, sample.width * 0.24));
+    return { s, lateral: [0, lane, -lane][i % 3], progressS: s };
+  }
+
   private setupPursuit(): void {
     const isPursuit = this.mode === "pursuit";
     const freeRoamHeat = this.options.freeRoamHeat ?? 0;
@@ -456,10 +475,9 @@ export class RaceSession {
     const skill = isPursuit ? resolveAiSkill(ev?.aiSkill ?? 0.9, this.options.difficulty, this.options.customAiSkill) : 0.9;
     for (let i = 0; i < unitCount; i++) {
       const car = CARS_BY_ID[POLICE_POOL[i % POLICE_POOL.length]];
-      // Free roams give the player a little more room than timed pursuit events.
-      const behind = (isPursuit ? 26 : 48) + i * 14;
-      const gridS = this.track.closed ? ((playerProgress - behind) % this.track.length + this.track.length) % this.track.length : Math.max(2, playerProgress - behind);
-      const lat = i % 2 === 0 ? 2.4 : -2.4;
+      const grid = this.policeGrid(i, playerProgress);
+      const gridS = grid.s;
+      const lat = grid.lateral;
       const pos = positionAt(this.track, gridS, lat);
       const sim = new VehicleSim(car, this.makeSurfaceProvider());
       sim.reset(pos.x, pos.z, yawFromTangent(pos.tx, pos.tz));
@@ -485,9 +503,9 @@ export class RaceSession {
         ai: new DriverAI(this.track, params, 500 + i * 13, car.dimensions.wheelbase),
         location: locateOnTrack(this.track, pos.x, pos.z),
         prevS: gridS,
-        // Progress is continuous across the start line: units start "behind" the player
-        // (negative progress), never a full lap ahead from wrapping around s=0.
-        progressS: playerProgress - behind,
+        // Progress follows the placed position on open routes; on closed routes units start
+        // "behind" the player (negative progress), never a full lap ahead from wrapping.
+        progressS: grid.progressS,
         lap: 1,
         cpInLap: 0,
         checkpointsPassed: 0,
@@ -533,10 +551,7 @@ export class RaceSession {
     const player = this.player;
     const opponents = this.racers.filter((r) => !r.isPlayer && !r.isPolice);
     if (this.mode === "drag") {
-      const s = this.track.startS + 7;
-      this.placeRacer(player, s, -3.2);
-      opponents.forEach((r, i) => this.placeRacer(r, s - (i > 0 ? 8 * (i % 2 === 0 ? 1 : 2) : 0), 3.2));
-      this.dragFinishS = this.track.startS + this.dragDistance;
+      this.placeDragGrid();
     } else if (this.mode === "pursuit" || this.mode === "free-roam") {
       this.placeRacer(player, this.track.startS + 7, 0);
     } else if (opponents.length === 0) {
@@ -560,6 +575,21 @@ export class RaceSession {
       r.prevS = loc.s;
       r.progressS = loc.s;
     }
+  }
+
+  /**
+   * Drag grid: every car starts on the same line, spread across the strip. The old layout
+   * pushed rivals behind the start line, where the open-route clamp stacked them on top of
+   * each other at s = 2.
+   */
+  private placeDragGrid(): void {
+    const s = this.track.startS + 7;
+    const field = [this.player, ...this.racers.filter((r) => !r.isPlayer && !r.isPolice)];
+    const sample = sampleAt(this.track, s);
+    const usable = Math.max(4, sample.width - 3);
+    const spacing = Math.min(3.2, usable / Math.max(1, field.length - 1));
+    field.forEach((r, i) => this.placeRacer(r, s, (i - (field.length - 1) / 2) * spacing));
+    this.dragFinishS = this.track.startS + this.dragDistance;
   }
 
   private placeRacer(r: RacerState, s: number, lateral: number): void {
@@ -608,6 +638,11 @@ export class RaceSession {
   restart(): void {
     // Reset racers to grid positions
     const player = this.player;
+    // Police units are rebuilt by setupPursuit() below, so drop the old ones first;
+    // otherwise a restart leaves two sets of units in the race.
+    for (let i = this.racers.length - 1; i >= 0; i--) {
+      if (this.racers[i].isPolice) this.racers.splice(i, 1);
+    }
     const opponents = this.racers.filter((r) => !r.isPlayer && !r.isPolice);
     player.sim.reset(0, 0, 0);
     for (const r of this.racers) {
@@ -638,20 +673,9 @@ export class RaceSession {
       if (r.ai) r.ai.reset();
     }
     if (this.mode === "drag") {
-      const s = this.track.startS + 7;
-      this.placeRacer(player, s, -3.2);
-      opponents.forEach((r, i) => this.placeRacer(r, s - (i > 0 ? 8 * (i % 2 === 0 ? 1 : 2) : 0), 3.2));
-      this.dragFinishS = this.track.startS + this.dragDistance;
+      this.placeDragGrid();
     } else if (this.mode === "pursuit" || this.mode === "free-roam") {
       this.placeRacer(player, this.track.startS + 7, 0);
-      const police = this.racers.filter((x) => x.isPolice);
-      police.forEach((p, i) => {
-        const behind = (this.mode === "pursuit" ? 26 : 48) + i * 14;
-        const sPos = Math.max(2, this.track.startS + 7 - behind);
-        this.placeRacer(p, sPos, 0);
-        p.progressS = player.progressS - behind;
-        p.prevS = locateOnTrack(this.track, p.sim.state.x, p.sim.state.z).s;
-      });
     } else if (opponents.length === 0) {
       this.placeRacer(player, this.track.startS + 7, 0);
     } else {
@@ -710,9 +734,9 @@ export class RaceSession {
     return this.phase === "finished";
   }
 
-  /** Advance the simulation by dt seconds (accumulated into fixed 120 Hz steps). */
-  step(dt: number, playerInput: ControlInput = NEUTRAL_INPUT): void {
-    if (this.phase === "finished") return;
+  /** Advance the simulation by dt seconds (accumulated into fixed 120 Hz steps). Returns the number of steps run. */
+  step(dt: number, playerInput: ControlInput = NEUTRAL_INPUT): number {
+    if (this.phase === "finished") return 0;
     this.accumulator += Math.min(dt, 0.12);
     let guard = 0;
     while (this.accumulator >= PHYSICS_DT && guard < 20) {
@@ -721,6 +745,7 @@ export class RaceSession {
       guard++;
       if (this.ended) break;
     }
+    return guard;
   }
 
   /** Run exactly one fixed physics step (used by deterministic tests). */
@@ -762,6 +787,13 @@ export class RaceSession {
     this.simTime += dt;
     this.raceTime = this.simTime - this.raceStartTime;
     if (this.earlyLaunchPenalty > 0) this.earlyLaunchPenalty -= dt;
+
+    // Drag launch: a throttle press just after the green light is scored here. The countdown
+    // branch only ever sees presses before the light, so "late" could never be awarded.
+    if (this.mode === "drag" && this.playerLaunchAt === null && !this.options.autopilot && this.raceTime <= 0.35 && playerInput.throttle > 0.3) {
+      this.playerLaunchAt = this.raceTime;
+      this.launchQuality = this.raceTime <= 0.06 ? "perfect" : "late";
+    }
 
     // 1. Racers
     for (const r of this.racers) {
@@ -810,10 +842,7 @@ export class RaceSession {
           r.sim.state.vx = smp.tx * 3;
           r.sim.state.vz = smp.tz * 3;
           r.prevS = sSame;
-          if (this.mode !== "free-roam" && this.mode !== "pursuit") {
-            const base = this.track.closed ? (r.lap - 1) * this.track.length : 0;
-            r.progressS = Math.max(r.progressS, base + sSame);
-          }
+          // Progress is never raised here: a recovery must not move a car forward.
           r.stuckTimer = 0;
           r.recoveries++;
         }
@@ -1097,8 +1126,14 @@ export class RaceSession {
     if (this.pursuit.heat >= 3 && isTimed) {
       if (this.pursuit.elapsed >= this.nextRoadblockAt) {
         this.nextRoadblockAt += 18;
-        const rs = this.track.closed ? (this.player.progressS + 170) % this.track.length : Math.min(this.track.length - 20, this.player.progressS + 170);
-        if (rs > this.player.progressS + 60) {
+        // progressS is unwrapped (it keeps growing every lap) while s is always inside the
+        // track, so compare the distance ahead instead of the raw values; otherwise no
+        // roadblock ever spawns after lap 1.
+        const ahead = 170;
+        const L = this.track.length;
+        const rs = this.track.closed ? (this.player.progressS + ahead) % L : Math.min(L - 20, this.player.progressS + ahead);
+        const clear = this.track.closed ? ahead : rs - this.player.progressS;
+        if (clear > 60) {
           const sample = sampleAt(this.track, rs);
           const lat = (this.roadblockCounter % 2 === 0 ? 1 : -1) * (sample.width * 0.24);
           const pos = positionAt(this.track, rs, lat);
@@ -1302,6 +1337,7 @@ export class RaceSession {
     this.player.sim.state.speedKmh = 21.6;
     this.player.sim.state.forwardSpeed = 6;
     this.player.prevS = loc.s;
-    this.player.progressS = Math.max(this.player.progressS, loc.s);
+    // Race progress is deliberately left alone. Raising it to the nearest track point let a
+    // reset after cutting across the infield jump ahead and pass checkpoints undriven.
   }
 }

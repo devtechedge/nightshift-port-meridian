@@ -5,7 +5,18 @@ import { buildTrack, locateOnTrack } from "../../src/race/track";
 import { NEUTRAL_INPUT, type ControlInput } from "../../src/vehicle/physics";
 import { computeRatings } from "../../src/vehicle/engine";
 
-function makeSession(eventId: string | null, opts: { carId?: string; trackId?: string; autopilot?: boolean; difficulty?: "casual" | "street" | "elite" | "custom"; traffic?: boolean; seed?: number } = {}) {
+function makeSession(
+  eventId: string | null,
+  opts: {
+    carId?: string;
+    trackId?: string;
+    autopilot?: boolean;
+    difficulty?: "casual" | "street" | "elite" | "custom";
+    traffic?: boolean;
+    seed?: number;
+    freeRoamHeat?: number;
+  } = {},
+) {
   const ev = eventId ? EVENTS_BY_ID[eventId] : null;
   const trackCfg = ev ? TRACKS_BY_ID[ev.trackId] : TRACKS_BY_ID[opts.trackId ?? "meridian-grand-loop"];
   const car = CARS_BY_ID[opts.carId ?? "fennec-r19"];
@@ -19,6 +30,7 @@ function makeSession(eventId: string | null, opts: { carId?: string; trackId?: s
     autopilot: opts.autopilot ?? false,
     autopilotDrift: true,
     autopilotNitro: true,
+    freeRoamHeat: opts.freeRoamHeat,
   });
 }
 
@@ -58,11 +70,48 @@ describe("race session: lifecycle and modes", () => {
     expect(s.raceTime).toBeGreaterThan(0.9);
   });
 
+  it("reports how many fixed steps a frame ran so key edges can be retained", () => {
+    const s = makeSession("pro-01");
+    expect(s.step(0.004)).toBe(0);
+    expect(s.step(0.006)).toBe(1);
+    s.forceFinish(true, "done");
+    expect(s.step(0.1)).toBe(0);
+  });
+
   it("counts exactly the expected number of racers for an event", () => {
     expect(makeSession("pro-01").racers).toHaveLength(2);
     expect(makeSession("ch2-final").racers).toHaveLength(5);
     expect(makeSession("ch1-03").racers).toHaveLength(1);
     expect(makeSession("ch2-05").racers).toHaveLength(3); // player + 2 police units
+  });
+
+  it("places free-roam police in separate lanes on an open route", () => {
+    const s = makeSession(null, { trackId: "glassline-sprint", freeRoamHeat: 3 });
+    const police = s.racers.filter((r) => r.isPolice);
+    expect(police).toHaveLength(3);
+    const lanes = police.map((r) => Math.round(r.location.lateral * 10));
+    expect(new Set(lanes).size).toBe(3);
+    for (const unit of police) {
+      expect(unit.progressS).toBeGreaterThanOrEqual(2);
+      expect(unit.progressS).toBeLessThanOrEqual(s.track.length - 2);
+    }
+  });
+
+  it("does not duplicate police units when a pursuit restarts", () => {
+    const s = makeSession("ch2-05", { carId: "okami-kaze" });
+    expect(s.racers).toHaveLength(3); // player + 2 police units
+    s.restart();
+    expect(s.racers).toHaveLength(3);
+    expect(s.racers.filter((r) => r.isPolice)).toHaveLength(2);
+  });
+
+  it("puts the whole drag field on one line in separate lanes", () => {
+    const s = makeSession("ch1-04", { carId: "fennec-r19" });
+    expect(s.racers.length).toBeGreaterThan(1);
+    const progress = s.racers.map((r) => Math.round(r.progressS * 10));
+    expect(new Set(progress).size).toBe(1);
+    const lanes = s.racers.map((r) => Math.round(r.location.lateral * 10));
+    expect(new Set(lanes).size).toBe(s.racers.length);
   });
 
   it("completes a sprint event with autopilot and gives a ranked result", () => {
@@ -147,6 +196,15 @@ describe("race session: lifecycle and modes", () => {
     runCountdown(s, { ...NEUTRAL_INPUT, throttle: 1 });
     press(s, 0.3, { ...NEUTRAL_INPUT, throttle: 1 });
     expect(s.player.sim.state.speedKmh).toBeLessThan(15);
+  });
+
+  it("flags a throttle press just after the green light as a late launch", () => {
+    const s = makeSession("ch1-04", { carId: "fennec-r19" });
+    runCountdown(s);
+    expect(s.phase).toBe("racing");
+    press(s, 0.2, NEUTRAL_INPUT);
+    press(s, 0.1, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.launchQuality).toBe("late");
   });
 
   it("completes a drift trial and scores sliding", () => {
@@ -306,6 +364,17 @@ describe("race session: rules and fairness", () => {
     const loc = locateOnTrack(s.track, s.player.sim.state.x, s.player.sim.state.z);
     expect(Math.abs(loc.lateral)).toBeLessThan(0.5);
     expect(s.player.sim.state.speedKmh).toBeGreaterThan(10);
+  });
+
+  it("never raises race progress when the player resets to the racing line", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop" });
+    runCountdown(s);
+    press(s, 5, { ...NEUTRAL_INPUT, throttle: 0.8, steer: 1 });
+    const before = s.player.progressS;
+    s.recoverPlayer();
+    // A reset after cutting across the infield must not hand out the distance that was
+    // never driven.
+    expect(s.player.progressS).toBeLessThanOrEqual(before);
   });
 
   it("roadblocks appear at heat 3+ and leave an escape lane", () => {
