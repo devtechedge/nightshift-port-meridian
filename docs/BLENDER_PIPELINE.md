@@ -13,7 +13,7 @@ All asset scripts are deterministic (no random module; variation is derived from
 | `public/assets/cars/<id>.glb` + `<id>-lod.glb` | `blender/vehicles/generate_cars.py` + `car_shapes.py` | 24 cars (48 GLBs) | 285,046 main tris, 64,330 LOD tris, 8,207,244 + 2,261,532 bytes |
 | `public/assets/cars/manifest.json` | same | 1 | 24 entries |
 | `project/nightshift_cars.blend` | same | 1 | 24 car collections + Studio |
-| `public/assets/city/<name>.glb` | `blender/world/generate_city.py` | 19 kit pieces | 21,960 tris, 1,208,584 bytes |
+| `public/assets/city/<name>.glb` | `blender/world/generate_city.py` | 19 kit pieces | 84,164 tris, 4,502,752 bytes |
 | `public/assets/city/manifest.json` | same | 1 | 19 entries |
 | `project/nightshift_city.blend` | same | 1 | 19 collections + Studio |
 | Hero renders (pass 1 + final) | `blender/renders/render_hero.py` + `studio.py` | 12 PNGs | see §7 |
@@ -224,33 +224,32 @@ The LOD keeps the wheel origins and node names so the same runtime code can load
 
 `blender/world/generate_city.py` → `public/assets/city/<name>.glb`, origin at the base centre, `y = 0` at ground,
 glTF +Y up, metres, single node named after the item, no image textures.
-19 items, **21,960 triangles total, 1,208,584 bytes total** (min 180, max 2,796 tris).
+19 items, **84,164 triangles total, 4,502,752 bytes total** (min 668, max 16,072 tris).
 
 | Item | Tris | Bytes | W / D / H (m) | Notes |
 |---|---:|---:|---|---|
-| `tower-glass` | 2,690 | 153,276 | 34.10 / 31.35 / 120.00 | podium 34×30, 30×26 tower, mullion fins, 28-floor emissive window grid, antenna beacon at 120 m |
-| `tower-stepped` | 1,448 | 85,576 | 31.00 / 31.50 / 96.00 | three setbacks, cornice bands, stone piers, terrace roofs, spire beacon at 96 m |
-| `midrise-brick` | 788 | 47,272 | 26.40 / 23.20 / 34.12 | brick facade, storefront base, 7 window floors, parapet, HVAC + water tank, mast |
-| `hotel` | 2,796 | 160,984 | 30.44 / 25.16 / 48.00 | podium + tower + wings, balcony bands, pink marquee band, entrance canopy, 4-palm court, rooftop neon sign |
-| `warehouse` | 1,872 | 110,712 | 42.24 / 27.12 / 14.00 | 5-tooth sawtooth roof with north-light glazing, 6 roller doors, dock lights + bollards, side strip windows |
-| `crane` | 1,960 | 109,792 | 14.80 / 50.00 / 36.02 | gantry legs, 46 m boom (y −16…+30), A-frame pylon at 36 m, stay cables, trolley, cab, hoist cables, spreader, hanging container, 6 work lights, ladder |
-| `container-stack` | 2,112 | 115,068 | 12.29 / 5.98 / 8.70 | 5 containers (40 ft / 20 ft) in 3 layers, varied colours, rails, corner posts, corrugated ribs, door lock bars |
-| `street-lamp` | 556 | 24,664 | 3.24 / 1.90 / 9.00 | 9 m pole, curved arm toward +X, emissive head, `LightGlow` halo + `LightCone` glow geometry |
-| `palm` | 468 | 15,776 | 5.32 / 5.92 / 9.00 | curved trunk, 11 fronds |
-| `pine` | 508 | 16,112 | 5.90 / 5.75 / 14.00 | trunk + 6 layered foliage cones, 14 m |
-| `rock-outcrop` | 274 | 16,340 | 9.72 / 7.79 / 6.00 | faceted rock loft + moss patches |
-| `control-tower` | 1,034 | 48,352 | 12.12 / 12.96 / 34.00 | 12×12 base, tapered shaft, 12-sided glazed cab, roof, mast, beacon at 34 m |
-| `radar-dish` | 822 | 31,844 | 8.14 / 7.21 / 13.96 | 3-leg lattice mast, 8 m parabolic dish tilted 35°, rim torus, feed horn on 3 struts |
-| `wind-turbine` | 602 | 25,772 | 47.96 / 8.60 / 82.60 | 55 m hub, 3 twisted 27.6 m blades (55.2 m rotor diameter), nacelle, hub, foundation, tip light |
-| `tunnel-portal` | 1,212 | 72,280 | 24.00 / 14.09 / 10.00 | 24 m wide, 10 m tall, 14 m deep; arched opening 18 m wide, 8.0 m apex, 7.06 m at 17 m width; 14 wall + 4 ceiling emissive lights; cyan sign strip; accent arch band |
-| `seawall` | 396 | 25,032 | 30.00 / 2.10 / 3.00 | concrete wall + cap + 3 buttresses + 13-post railing + 4 bollard lights |
-| `sign-totem` | 276 | 20,008 | 2.40 / 0.84 / 5.00 | double-sided glowing sign panels with dark type bars, cyan header, glow halo, finial at 5 m |
-| `overlook-sign` | 180 | 14,628 | 6.14 / 0.36 / 3.00 | 6 × 1.7 m board on two posts with glowing content strips |
-| `garage` | 1,966 | 115,096 | 32.34 / 20.44 / 9.00 | three slatted roll-up doors, hazard jambs, emissive pixel-letter **NIGHTSHIFT** sign bar, parapet, roof plant, side pipework |
-
+| `tower-glass` | 16,072 | 878,968 | 34.10 / 31.35 / 120.00 | 34 x 30 m glass curtain-wall skyscraper, 120 m: stone podium with shopfronts, lobby glazing, entrance canopy + steps; 30-storey mullioned curtain wall with stone spandrels and clustered lit windows; lit crown, mechanical penthouse, rooftop HVAC and beacon |
+| `tower-stepped` | 13,176 | 722,184 | 31.00 / 31.54 / 96.00 | 30 x 30 m stepped stone tower, 96 m: three setback tiers with stone piers, framed windows, belt courses, cornices, terrace plant, louvred crown and beacon |
+| `midrise-brick` | 7,298 | 402,400 | 26.60 / 23.22 / 34.12 | 26 x 22 m brick midrise, 34 m: shopfront base with awnings and signs, stone quoins and belt course, 8 framed window floors, fire escape, roof water tank, HVAC, skylight and mast |
+| `hotel` | 13,944 | 763,596 | 30.48 / 24.50 / 48.00 | 30 x 24 m palm-court hotel, 48 m: stone podium with lobby glazing, entrance canopy and pink marquee band, 11 balcony floors, wings, rooftop MERIDIAN neon sign, plant and 4 palms |
+| `warehouse` | 6,444 | 358,480 | 42.40 / 27.20 / 14.00 | 42 x 26 m freight warehouse, 14 m: sawtooth roof with north-light glazing, six roll-up doors with dock lights and canopies, MERIDIAN FREIGHT sign, side strip windows, roof office and plant |
+| `crane` | 4,524 | 242,932 | 14.80 / 50.00 / 36.02 | Container gantry crane, 36 m tall, 46 m boom, A-frame pylon, X-bracing, counterweight, trolley, cab, hanging container, walkway, work lights, ladder and beacons |
+| `container-stack` | 3,888 | 209,808 | 12.32 / 5.98 / 8.70 | Stacked shipping containers (12.19 x 2.44 x 2.90 m each), 3 layers, 5 colours, corrugated sides and roofs, corner castings, door lock bars, ID plates |
+| `street-lamp` | 1,016 | 43,880 | 3.25 / 1.90 / 9.00 | 9 m sodium street lamp: bolted cast base, tapered pole with collars, curved arm toward +X, cobra-head luminaire, emissive lens, halo + light cone geometry |
+| `palm` | 1,496 | 64,956 | 5.52 / 5.45 / 9.00 | 9 m palm: ringed curved trunk, coconut cluster, 15 layered drooping fronds |
+| `pine` | 1,302 | 35,516 | 5.93 / 5.51 / 14.00 | 14 m conifer: tapered trunk + 9 overlapping jagged foliage tiers and spire |
+| `rock-outcrop` | 994 | 29,648 | 9.87 / 7.86 / 6.00 | 10 x 8 x 6 m organic rock outcrop: layered strata, smooth normals, boulders and moss patches |
+| `control-tower` | 2,218 | 107,792 | 12.24 / 13.02 / 34.00 | Airport control tower, 34 m: glazed base + entrance canopy, tapered shaft with stair slit windows, 12-sided mullioned glazed cab, roof rail, radar mast and beacon |
+| `radar-dish` | 1,242 | 51,076 | 8.14 / 7.23 / 13.96 | 14 m radar dish: lattice mast, 8 m parabolic dish tilted 35 deg, back ribs, feed horn on struts, equipment cabinet, ladder and beacon |
+| `wind-turbine` | 930 | 40,912 | 47.96 / 9.20 / 82.60 | Wind turbine: 55 m hub height, 3 twisted 27.6 m blades with red tip bands, nacelle + generator housing, tower door and rings, foundation |
+| `tunnel-portal` | 2,038 | 117,560 | 24.00 / 14.11 / 10.00 | Tunnel portal: 24 m wide, 10 m tall, 14 m deep; arched opening 18 m wide x 8.0 m apex; concrete panel joints, luminous tunnel lights, PORT MERIDIAN sign, hazard stripes |
+| `seawall` | 1,724 | 96,668 | 30.00 / 2.10 / 3.00 | 30 m concrete seawall segment, 3 m tall: coursed wall with joints, cap, buttresses, railings, bollard lanterns, mooring bollards, ladder and life ring |
+| `sign-totem` | 668 | 41,616 | 2.40 / 0.84 / 5.00 | 5 m tall x 2.4 m wide illuminated PORT MERIDIAN district pylon: double-sided amber light-box panels with dark pixel type, cyan header, halo and finial |
+| `overlook-sign` | 694 | 44,200 | 6.14 / 0.42 / 3.00 | 6 m wide x 3 m tall scenic overlook sign on stone-footed posts: PORT MERIDIAN / OVERLOOK pixel lettering, glowing content strips and lamp hoods |
+| `garage` | 4,496 | 250,560 | 32.47 / 20.47 / 9.00 | 32 x 20 m safehouse garage, 9 m tall: brick + stone front, three slatted roll-up doors, emissive NIGHTSHIFT sign bar, wall lamps, side entrance, roof plant and antenna |
 Materials used across the kit (all in `CITY_MATERIALS`, all Principled BSDF):
 `Facade`, `FacadeSecondary`, `Windows` (warm emissive), `WindowsCool` (cool emissive), `WindowsDim`,
-`Roof`, `Metal`, `Concrete`, `Lamp` (sodium, strength 14), `LightGlow` (alpha 0.40), `LightCone` (alpha 0.026),
+`Roof`, `Metal`, `Concrete`, `Lamp` (sodium, strength 14 in the GLB; the runtime normalises it in `materials.ts`), `LightGlow` (alpha 0.40), `LightCone` (alpha 0.026),
 `Foliage`, `Bark`, `Steel`, `Trim`, `Paint`, `PaintAccent`, `SignGlow`, `Marquee`, `ContainerRed/Blue/Teal/Orange/Yellow`,
 `TurbineWhite`, `Glass`.
 

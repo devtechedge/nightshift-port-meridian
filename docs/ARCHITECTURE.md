@@ -176,30 +176,25 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
 
 ## 9. Rendering (`src/world/`)
 
-- **AssetManager**: loads `/assets/cars/<id>.glb` and `/assets/cars/<id>-lod.glb` (48 GLBs, 285,046 main
-  triangles + 64,330 LOD) and `/assets/city/<name>.glb` (19 GLBs, 21,960 triangles). Failures are counted and
-  logged and fall back to procedural geometry (`buildFallbackCar` / `fallbackBuilding`) so a missing GLB never
-  breaks the game.
-- **GLB contract**: nodes `Body, Glass, Interior, Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR, BrakeDiscs, Calipers,
-  Headlights, Taillights, Plate_Front, Plate_Rear`; materials `Paint, PaintAccent, Glass, Trim, Tyre, Rim,
-  Caliper, Headlight, Taillight, Interior, BrakeDisc, Chrome` (+ `Plate`, `Screen`). `createCarVisual` clones
-  materials per car and applies paint/finish/rim/caliper/tint/underglow/livery/aero wheel extras.
-- **TrackScene**: 200 m chunks, each with road ribbon (per-surface vertex colours + generated asphalt texture),
-  shoulders, kerbs on corners, lane markings, barriers with reflectors, ground apron, street lamps with glow
-  sprites and light pools, district buildings and props from the city kit, tunnel portals at concrete section
-  boundaries and checkpoint pylons; start/finish gantry with a canvas-drawn banner. `updateVisibility(s)`
-  keeps chunks within 380 m active (measured 3.5-5 active chunks, 55-80k rendered triangles, 270-700 draw calls).
-- **Environment presets** (`environment.ts`): night, dusk, golden-hour, pre-dawn, dawn, overcast × clear,
-  light-rain, wet-night, per district palette. Lighting: hemisphere + ambient + directional "sun/moon", fog,
-  sky dome shader, stars, player headlight spotlight, emissive windows/lamps.
-- **Showroom**: dark studio turntable with RoomEnvironment PMREM reflections, rim/key/amber/teal lights, floor
-  pool and rings, backdrop bars; views front 3/4, side, rear 3/4, cabin, wheel; drag to rotate.
-- **Effects**: pooled GPU point particles for tyre smoke, sparks and nitro exhaust (fixed capacity), rain
-  line segments, brake-light emissive boost, siren light-bar flash.
-- **Camera** (`src/vehicle/camera.ts`): spring-damped chase camera with speed-dependent distance/FOV,
-  speed shimmer and impact shake; hood and cockpit modes.
-- **Quality presets**: low/medium/high drive particle counts, building density and texture usage.
-
+- **Modules**:
+  - `districtStyle.ts` - per-district road and terrain table (gutter, kerb, sidewalk, verge, barrier, terrain kind, lamp pool / halo / cone strengths).
+  - `geoBuilder.ts` - `MeshBuilder` and `ChunkCollector`: one merged mesh per material per chunk, which keeps draw calls low even with the extra city detail.
+  - `roadTextures.ts` - procedural albedo, normal and roughness maps for road, wet road, kerbs, sidewalks, verges and terrain, plus paint wear, lamp pools and halos, sign and billboard atlases and window grids.
+  - `materials.ts` - `WorldMaterials`: cached PBR materials for road, terrain, sidewalk, verge, kerb, markings, concrete, metal, guardrail, foliage, emissive, glass, signs, billboards and lamps; shared city-kit materials with normalised emissive levels; the soft volumetric `LampCone` shader.
+  - `terrain.ts` - chunk terrain runs, horizon ground, ocean shader and the city / docks / coast / hills / sunport backdrops.
+  - `streetscape.ts` - kerbs, sidewalks, verges, barriers (guardrail, jersey, railing), reflectors, cat's-eyes, street lamps, traffic lights, signs, gantries, billboards, shelters, trees, hydrants, benches, manholes and drains.
+  - `sky.ts`, `envmaps.ts`, `postfx.ts`, `showroom.ts`, `showroomTextures.ts` - see below.
+- **AssetManager**: loads `/assets/cars/<id>.glb` and `/assets/cars/<id>-lod.glb` (48 GLBs, 285,046 main triangles + 64,330 LOD) and `/assets/city/<name>.glb` (19 GLBs, 84,164 triangles, 4,502,752 bytes). Failures are counted and logged and fall back to procedural geometry (`buildFallbackCar` / `fallbackBuilding`) so a missing GLB never breaks the game.
+- **GLB contract**: nodes `Body, Glass, Interior, Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR, BrakeDiscs, Calipers, Headlights, Taillights, Plate_Front, Plate_Rear`; materials `Paint, PaintAccent, Glass, Trim, Tyre, Rim, Caliper, Headlight, Taillight, Interior, BrakeDisc, Chrome` (+ `Plate`, `Screen`). `createCarVisual` shares one tuned material per material name per car visual and applies paint/finish/rim/caliper/tint/underglow/livery/aero wheel extras, clearcoat paint, flake and roughness maps, and lens-derived head/tail glow sprites.
+- **TrackScene**: 200 m chunks, each with a road ribbon (per-surface vertex colours + generated asphalt textures), shoulders, kerbs, sidewalks, verges, lane markings, district barriers with reflectors, textured terrain reaching the horizon, buildings and props baked from the city kit into the chunk's material buckets, tunnel portals at concrete section boundaries and checkpoint pylons; start/finish gantry with a canvas-drawn banner. `updateVisibility(s)` keeps chunks within 380 m active (3-4 active chunks in practice; 150-507 draw calls and ~113k-746k rendered triangles across the 13 tracks in the QA probe). `terrainRuns()` splits multi-district chunks into per-kind runs that overlap by one sample and always advance.
+- **Environment presets** (`environment.ts`): night, dusk, golden-hour, pre-dawn, dawn, overcast x clear, light-rain, wet-night, per district palette. Each preset carries the sky gradient, sun/moon disc and glow, cloud cover and colour, horizon glow, fog, light-rig colours and intensities, road wetness and roughness, reflection strength and the post-processing grade (bloom, vignette, grain, saturation, contrast).
+- **Sky dome** (`sky.ts`): horizon-to-zenith gradient, sun or moon disc with corona, domain-warped fbm cloud banks, hash star field and a warm city-glow band; centred on the camera in XZ so there is no parallax.
+- **Environment maps** (`envmaps.ts`): one PMREM reflection map per time-of-day/weather preset (gradient dome plus horizon glow) so paint, glass and wet asphalt reflect the local sky instead of studio light boxes.
+- **Post-processing** (`postfx.ts`): on Medium/High the scene renders into a half-float MSAA target, then bloom (`UnrealBloomPass`), three's `OutputPass` (ACES tone mapping + sRGB) and a film grade (contrast, saturation, vignette, grain, subtle chromatic split). Low quality and software WebGL render straight to the canvas.
+- **Showroom**: dark studio turntable with a custom softbox PMREM, hemisphere + key/rim/warm-rim/fill/spot rig, `Reflector` mirror floor with a blurred, radially fading shader, cyclorama backdrop texture, turntable rings and floor pool. Views: front 3/4, side, rear 3/4, cabin and wheel; `setView()` snaps the turntable to the canonical angle. The CABIN view is a cockpit cutaway: the outer body shell is hidden and two warm fill lights parented to the car light the interior.
+- **Effects**: pooled GPU point particles for tyre smoke, sparks, nitro exhaust and rain splashes, rain line segments, a ring-buffer skid-mark ribbon laid by the rear tyres while sliding, brake-light emissive boost and siren light-bar flash.
+- **Camera** (`src/vehicle/camera.ts`): spring-damped chase camera with speed-dependent distance/FOV, speed shimmer and impact shake; hood and cockpit modes.
+- **Quality presets** (`postfx.ts` `qualityProfile`, `renderer.ts` `setQuality`): low/medium/high drive the post chain (bloom, MSAA, pixel ratio), shadow map size, city density, particle counts and procedural texture resolution.
 ## 10. Audio (`src/audio/audio.ts`, `score.ts`)
 
 See [docs/AUDIO.md](AUDIO.md). 24 car-specific engine profiles, continuous synth layers, one-shot effects,

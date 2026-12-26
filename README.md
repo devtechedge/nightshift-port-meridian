@@ -36,7 +36,7 @@ The full set of 32 runtime captures (every screen, every district, all six event
 
 - **Full career loop from a clean save**: start a new career as a named driver with the Ardoise Rive and $12,000, pick events on the world map, race, earn cash and reputation, buy cars and upgrades, save and resume, and finish the Meridian Crown championship and After Hours.
 - **Six event modes**: Circuit, Sprint, Drift Trial, Drag, Time Attack and Pursuit / Escape.
-- **Real-time 3D racing on a live city corridor**: the player car, AI opponents, traffic, police units, roadblocks, wet/asphalt/concrete/painted surfaces, kerbs, barriers, street lamps, district buildings and props, day/dusk/golden-hour/pre-dawn lighting, clear / light-rain / wet-night weather.
+- **Real-time 3D racing on a live city corridor**: the player car, AI opponents, traffic, police units, roadblocks, wet/asphalt/concrete/painted surfaces, kerbs, barriers, street lamps, district buildings and props, day/dusk/golden-hour/pre-dawn lighting, clear / light-rain / wet-night weather. The world is drawn procedurally: textured road, kerb, sidewalk, verge and terrain materials, a sky dome with sun/moon, clouds and stars, per-preset reflection maps, bloom and film grading, ocean water, volumetric lamp cones, skid marks and rain splashes, and a 19-piece Blender city kit with mullioned facades, storefronts and rooftop plant.
 - **Four-wheel vehicle simulation** with suspension load transfer, tyre slip, drivetrain differences (FWD/RWD/AWD), automatic and manual gearboxes, reverse, handbrake drifts, nitro tank with recharge, and tunable assists.
 - **Garage**: 13 upgrade categories with real stat effects, 9 customisation systems, showroom with 5 camera views, test drive, reset to stock, before/after stats and cost confirmation.
 - **Audio**: synthesized engine per car type, tyres, wind, nitro, collisions, gear shifts, countdown, sirens and a procedural electronic score, all unlocked on the first click/key press.
@@ -64,7 +64,7 @@ The full set of 32 runtime captures (every screen, every district, all six event
 | Runtime car GLBs | **48** (24 main + 24 LOD) | `public/assets/cars/manifest.json` |
 | City kit GLBs | **19** | `public/assets/city/manifest.json` |
 | Car triangles | **285,046** main · 64,330 LOD | `qa/blender_cars_report.json` |
-| City triangles | **21,960** | `qa/blender_city_report.json` |
+| City triangles | **84,164** (4,502,752 bytes across 19 GLBs) | `qa/blender_city_report.json` |
 | Offline Blender renders | **12** (6 pass 1 + 6 final) | `qa/blender_renders_report.json` |
 | Track length total | **29.44 km** | `bun run validate:data` |
 
@@ -173,7 +173,7 @@ Progression: events unlock through prerequisites and reputation; chapters unlock
 |---|---|
 | Language | TypeScript 5.9.3 (strict, `noUnusedLocals`, `noUnusedParameters`) |
 | Build | Vite 7.3.8, target ES2022 |
-| 3D | three.js 0.188.0 (WebGLRenderer, GLTFLoader, PMREMGenerator, RoomEnvironment) |
+| 3D | three.js 0.188.0 (WebGLRenderer, GLTFLoader, PMREMGenerator, EffectComposer, UnrealBloomPass, OutputPass, Reflector) |
 | Audio | Web Audio API (synthesised, no samples) |
 | Rendering | WebGL2, ACES Filmic tone mapping, sRGB output |
 | UI | hand-written HTML templates + CSS design system (no UI framework) |
@@ -208,17 +208,17 @@ Blender is the authoring DCC and the source of truth for the 3D assets; the brow
 Environment: Google Chrome 159 headless on the Snapdragon X / Adreno X1-45 (ANGLE D3D11), deviceScaleFactor 1, laptop otherwise idle. Measured with `scripts/measure-perf.mjs`; raw data in `qa/performance_report.json`. In this environment a blank `about:blank` page averages **60.0 FPS** (16.67 ms/frame) and the menu **60.0 FPS** (16.67 ms/frame).
 
 | Scenario | Viewport | Avg FPS | Avg 1% low | Worst frame (ms) | Avg render (ms) | Draw calls | Triangles | Active chunks | Worst physics (ms) | Heap start -> end (MB) | Boot (ms) | Race start (ms) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
-| Lightweight sprint (pro-01, Glassline Sprint, 2 cars, clear dusk) | 1600x900 | 60.0 | 37.6 | 1466.7 | 6.72 | 681 | 109,509 | 3.4 | 3.0 | 32.6 -> 55.7 | 513 | 122 |
-| Busy city circuit (ch2-final, Docks 9, 5 cars, light rain) | 1600x900 | 60.0 | 41.5 | 316.7 | 4.08 | 359 | 62,402 | 4.1 | 3.2 | 28.9 -> 59.3 | 537 | 163 |
-| Police pursuit (ch4-05, Meridian Grand Loop, 4 cars) | 1600x900 | 59.9 | 35.7 | 300.1 | 6.15 | 588 | 91,843 | 4.5 | 0.4 | 46.9 -> 51.3 | 455 | 128 |
-| Wet night race (ch4-02, Meridian Nightline, 5 cars, wet night) | 1600x900 | 59.9 | 41.6 | 150.0 | 5.91 | 533 | 87,872 | 4.1 | 0.3 | 35.0 -> 61.9 | 471 | 196 |
-| 720p High (Docks 9, 5 cars) | 1280x720 | 60.0 | 40.9 | 150.0 | 4.07 | 375 | 64,702 | 4.1 | 0.3 | 28.9 -> 60.6 | 446 | 161 |
-| 720p Medium (Docks 9, 5 cars) | 1280x720 | 60.0 | 36.4 | 366.7 | 4.11 | 378 | 65,680 | 4.1 | 0.3 | 32.4 -> 40.4 | 448 | 156 |
-| 720p Low (Docks 9, 5 cars) | 1280x720 | 60.0 | 42.5 | 133.4 | 3.34 | 268 | 44,817 | 4.1 | 0.3 | 24.1 -> 40.5 | 459 | 119 |
-| 1080p High (Docks 9, 5 cars) | 1920x1080 | 60.0 | 42.5 | 149.9 | 4.02 | 374 | 64,653 | 4.1 | 1.3 | 24.3 -> 36.9 | 471 | 146 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| Lightweight sprint (pro-01, Glassline Sprint, 2 cars, clear dusk) | 1600x900 | 57.8 | 22.3 | 2266.5 | 0.14 | 265 | 745,846 | 3.4 | 0.7 | 342.2 -> 227.1 | 590 | 1562 |
+| Busy city circuit (ch2-final, Docks 9, 5 cars, light rain) | 1600x900 | 59.9 | 35.9 | 1233.5 | 0.20 | 220 | 205,075 | 4.1 | 0.7 | 128.1 -> 141.6 | 660 | 875 |
+| Police pursuit (ch4-05, Meridian Grand Loop, 4 cars) | 1600x900 | 57.7 | 21.6 | 483.3 | 0.16 | 334 | 704,432 | 4.5 | 1.0 | 265.0 -> 205.7 | 657 | 1374 |
+| Wet night race (ch4-02, Meridian Nightline, 5 cars, wet night) | 1600x900 | 56.7 | 19.3 | 366.6 | 0.15 | 259 | 695,803 | 4.1 | 2.9 | 342.8 -> 281.9 | 661 | 1685 |
+| 720p High (Docks 9, 5 cars) | 1280x720 | 59.9 | 35.2 | 333.6 | 0.21 | 220 | 204,340 | 4.1 | 0.8 | 139.7 -> 148.4 | 649 | 868 |
+| 720p Medium (Docks 9, 5 cars) | 1280x720 | 59.9 | 36.2 | 316.9 | 0.19 | 227 | 207,692 | 4.1 | 3.3 | 135.4 -> 146.7 | 671 | 590 |
+| 720p Low (Docks 9, 5 cars) | 1280x720 | 59.5 | 20.9 | 2133.2 | 2.44 | 143 | 113,174 | 4.1 | 1.2 | 74.3 -> 93.3 | 652 | 2713 |
+| 1080p High (Docks 9, 5 cars) | 1920x1080 | 59.7 | 25.0 | 350.2 | 0.19 | 221 | 206,454 | 4.1 | 1.9 | 124.4 -> 130.6 | 710 | 887 |
 
-The worst frame column is the largest raw wall-clock frame observed during the 15-18 s sampling window: a one-off shader-compile/upload stall when the race starts (up to ~1.5 s in the first scenario, 0.13-0.37 s in the others), not a steady-state figure. A 600-second continuous soak run averaged 60 FPS (1% low average 53 FPS, worst frame 2.45 s at start, heap 34.8 → 71.2 → 52.0 MB with no upward trend). A first measurement taken while the laptop was busy with other work gave ~49-50 FPS with a 48.1 FPS blank-page baseline; the table above is the idle-machine run and is the one reported.
+The worst frame column is the largest raw wall-clock frame observed during the 15-18 s sampling window: a one-off shader-compile/upload stall when the race starts (up to ~2.2-2.3 s in three of the eight scenarios, 0.32-0.48 s in the others), not a steady-state figure. These numbers are from the build with the visual realism overhaul (27 Dec 2026): average FPS is 56.7-60.0 with 1% lows of 19.3-36.2. Draw calls fell from 359-681 to 143-334 because buildings are merged per material and per chunk, while rendered triangles rose from 62k-110k to 113k-746k because the city kit now carries far more facade detail; the heavier scenes cost a few frames per second compared with the pre-overhaul build. A 600-second continuous soak run averaged 57.6 FPS (1% low average 51.4 FPS, worst frame 1849.9 ms at start, first and last 2 minutes both 60 FPS, heap 206.3 -> 225.2 MB, 0 crashes). Measurements depend on machine load: during this run the blank-page and menu rAF baselines were both 60.0 FPS.
 
 Full machine-readable results: [`qa/performance_report.json`](qa/performance_report.json). Ten-minute soak: [`qa/soak_report.json`](qa/soak_report.json). Details and interpretation in [docs/QA_REPORT.md](docs/QA_REPORT.md).
 
@@ -241,7 +241,7 @@ bun run preview
 
 # checks
 bun run typecheck          # strict TypeScript, app + tests
-bun run test               # 187 unit + integration tests
+bun run test               # 221 unit + integration tests
 bun run validate:data      # datasets + track geometry + asset references
 bun run validate:manifest  # GLB hashes, sizes, nodes, materials, triangle counts
 bun run validate:docs      # docs links, social preview mirror, public text rules
@@ -255,8 +255,8 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 ## Testing and QA
 
-- **Unit + integration (Vitest)**: 12 test files, **187 tests, 187 passed**, including 49 audio tests, 38 race-session tests, 19 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 13 save/migration tests, 9 track tests, 8 engine tests, 4 input tests, 1 speed-format test and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
-- **E2E (Playwright, real Chrome on the Adreno X1-45)**: 36 tests in 2 projects - desktop 16 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 12 skipped (desktop-only scenarios); 22 passed, 14 skipped, 0 failed (58.2 s). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, garage upgrade with cost confirmation and reset, collection purchase and collection-to-garage preview, map routes/events/filter and district buttons, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout and menu scroll in both themes, the touch controls (including light-theme contrast and two-finger holds), and keyboard modals, focus retention, free roam heat and countdown reset handling.
+- **Unit + integration (Vitest)**: 15 test files, **221 tests, 221 passed**, including 49 audio tests, 43 race-session tests, 19 career tests, 17 physics tests, 13 theme helper tests, 12 dataset tests, 14 save/migration tests, 9 track tests, 8 engine tests, 7 input tests, 1 speed-format test, 13 world tests, 7 game-flow tests, 5 policy tests and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
+- **E2E (Playwright, real Chrome on the Adreno X1-45)**: 40 tests in 2 projects - desktop 18 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 14 skipped (desktop-only scenarios); 24 passed, 16 skipped, 0 failed (1.6 min). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, garage upgrade with cost confirmation and reset, collection purchase and collection-to-garage preview, map routes/events/filter and district buttons, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout and menu scroll in both themes, the touch controls (including light-theme contrast and two-finger holds), keyboard modals, focus retention, free roam heat and countdown reset handling, pre-career settings leaving no save and Space/arrow keys working on menus, and the results screen showing the car actually driven with non-finishers ranked below the units on a bust.
 - **Production verification**: `scripts/verify-production.mjs` - 48/48 checks passed on https://nightshift-port-meridian.vercel.app at 2026-12-26T18:18:16Z (deployed commit f101a3addc30245614fe8d126e1b15aad0635c66, Adreno X1-45, 60-60.1 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: two explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §5](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`).
@@ -274,9 +274,9 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 Stated plainly:
 
 - **No licensed real manufacturer vehicles.** All 24 cars are fictional originals (the brief's minimum public-safe roster is 12; 24 fictional cars across 12 fictional marques are shipped). The real-marque roster is not included because no models are licence-cleared for public redistribution.
-- **Frame rate.** Measured in system Chrome 159 on the Snapdragon X / Adreno X1-45 (idle machine): 59.9-60.0 FPS average in all eight measured scenarios (1600x900, 1280x720 and 1920x1080; Low/Medium/High; sprint, busy circuit, pursuit and wet-night). Average 1% lows are 35.7-42.5 FPS, so frame pacing is not perfect. A 600 s soak averaged 60 FPS (1% low average 53 FPS). Measurements depend on machine load: a run taken while the laptop was busy showed ~49-50 FPS against a 48.1 FPS blank-page rAF baseline.
-- **Launch hitch.** The first frame of a race can stall for up to ~1.5-2.5 s while shaders compile and the first GLBs upload (worst frame measured: 1466.7 ms in the lightweight sprint, 2449.9 ms in the soak).
-- **Texture/material fidelity.** Cars are procedural low-poly-to-mid-poly models (11.4k-12.5k triangles each) with PBR colours, clearcoat and emissive lights, not scanned or photogrammetry-grade assets. The city is modular and stylised. Blender Cycles renders look better than the real-time WebGL scene and are kept separate.
+- **Frame rate.** Measured in system Chrome 159 on the Snapdragon X / Adreno X1-45 (blank-page rAF baseline 60.0 FPS): 56.7-60.0 FPS average across the eight measured scenarios (1600x900, 1280x720 and 1920x1080; Low/Medium/High; sprint, busy circuit, pursuit and wet-night) after the visual realism overhaul, with average 1% lows of 19.3-36.2 FPS. Frame pacing is not perfect and the densest city scenes dip into the mid/high 50s. The city now renders 113k-746k triangles (up from 62k-110k) with 143-334 draw calls (down from 359-681). A 600 s soak averaged 57.6 FPS (1% low average 51.4 FPS, first and last 2 minutes both 60 FPS). Measurements depend on machine load.
+- **Launch hitch.** The first frame of a race can stall for up to ~2.2 s while shaders compile and the first GLBs upload (worst frame measured: 2266.5 ms in the lightweight sprint, 2133.2 ms in 720p Low, 1849.9 ms in the soak).
+- **Texture/material fidelity.** Cars are procedural low-poly-to-mid-poly models (11.4k-12.5k triangles each) with clearcoat paint, procedural flake and roughness maps and emissive lights, not scanned or photogrammetry-grade assets. The city is modular and stylised. The showroom CABIN view is a cutaway: the outer body shell is hidden because it is a closed low-poly surface with no interior openings. Blender Cycles renders look better than the real-time WebGL scene and are kept separate.
 - **Three car widths** exceed the published `width` in `data/cars.json` by up to 3 cm because the tyre envelope is built to `track/2 + wheelWidth/2` (documented in the Blender report).
 - **Touch controls** appear on coarse-pointer devices and keep the gearbox automatic; the compact phone HUD shows position, lap and time, and moves pause and camera into the touch pad.
 - **Free roam police** are simplified and roadblocks only appear in timed Pursuit events at heat 3+.
