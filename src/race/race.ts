@@ -25,6 +25,9 @@ export type RaceModeEx = RaceMode | "free-roam";
 export type RacePhase = "countdown" | "racing" | "finished";
 export type Difficulty = "casual" | "street" | "elite" | "custom";
 
+/** Distance from the track start line to the grid, and the drag launch line. */
+export const GRID_OFFSET_S = 7;
+
 export interface RacerState {
   id: string;
   name: string;
@@ -37,6 +40,8 @@ export interface RacerState {
   gridIndex: number;
   sim: VehicleSim;
   ai: DriverAI | null;
+  /** Resolved AI skill before per-step pursuit pressure is applied (police only). */
+  baseAiSkill?: number;
   location: TrackLocation;
   prevS: number;
   progressS: number;
@@ -97,7 +102,10 @@ export interface PursuitState {
   state: "none" | "pursuing" | "searching" | "escaped" | "busted" | "called-off";
   elapsed: number;
   remaining: number;
+  /** Signed track gap: player progress minus the nearest police progress (positive = player ahead). */
   gap: number;
+  /** True straight-line distance in metres to the nearest police unit, used for bust and siren. */
+  nearestDistance: number;
   searchTimer: number;
   bustTimer: number;
   roadblocks: Roadblock[];
@@ -263,6 +271,7 @@ export class RaceSession {
       elapsed: 0,
       remaining: 0,
       gap: 0,
+      nearestDistance: 0,
       searchTimer: 0,
       bustTimer: 0,
       roadblocks: [],
@@ -270,7 +279,7 @@ export class RaceSession {
     };
 
     // --- player ------------------------------------------------------------
-    const startS = options.track.startS + 7;
+    const startS = options.track.startS + GRID_OFFSET_S;
     const startSample = sampleAt(this.track, startS);
     const playerSim = new VehicleSim(options.playerCar, this.makeSurfaceProvider());
     const playerAi = options.autopilot
@@ -349,6 +358,11 @@ export class RaceSession {
     return this.event?.dragDistance ?? 400;
   }
 
+  /** Track distance where the drag grid starts; the HUD measures distance from here. */
+  get dragStartS(): number {
+    return this.track.startS + GRID_OFFSET_S;
+  }
+
   /** Total number of checkpoints expected across the whole race (for the HUD). */
   get checkpointsTotal(): number {
     const cp = this.track.checkpoints.length;
@@ -363,7 +377,10 @@ export class RaceSession {
       const loc = locateOnTrack(track, x, z, hint);
       hint = loc.index;
       const sample = sampleAt(track, loc.s);
-      if (Math.abs(loc.lateral) > sample.width / 2 - 0.35) return "grass";
+      // The barriers already keep the body inside the road; outer wheels sit near the
+      // road edge (up to ~0.4 m past the line when the car is angled against a barrier),
+      // not on grass, so only points well beyond the carriageway lose grip.
+      if (Math.abs(loc.lateral) > sample.width / 2 + 0.5) return "grass";
       return sample.surface;
     };
   }
@@ -382,7 +399,7 @@ export class RaceSession {
     const crew = CREWS_BY_ID[ev?.crewId ?? "gantry-union"] ?? CREWS_BY_ID["gantry-union"];
     const skillBase = ev?.aiSkill ?? 0.9;
     const skill = resolveAiSkill(skillBase, this.options.difficulty, this.options.customAiSkill);
-    const startS = this.track.startS + 7;
+    const startS = this.track.startS + GRID_OFFSET_S;
     const startSample = sampleAt(this.track, startS);
     for (let i = 0; i < count; i++) {
       // Drags are decided by raw acceleration, so opponents are held below the player's power-to-weight there.
@@ -501,6 +518,7 @@ export class RaceSession {
         gridIndex: 30 + i,
         sim,
         ai: new DriverAI(this.track, params, 500 + i * 13, car.dimensions.wheelbase),
+        baseAiSkill: params.skill,
         location: locateOnTrack(this.track, pos.x, pos.z),
         prevS: gridS,
         // Progress follows the placed position on open routes; on closed routes units start
@@ -539,6 +557,7 @@ export class RaceSession {
       elapsed: 0,
       remaining: isPursuit ? ev?.pursuitSeconds ?? 30 : Infinity,
       gap: 30,
+      nearestDistance: 30,
       searchTimer: 0,
       bustTimer: 0,
       roadblocks: [],
@@ -583,13 +602,13 @@ export class RaceSession {
    * each other at s = 2.
    */
   private placeDragGrid(): void {
-    const s = this.track.startS + 7;
+    const s = this.track.startS + GRID_OFFSET_S;
     const field = [this.player, ...this.racers.filter((r) => !r.isPlayer && !r.isPolice)];
     const sample = sampleAt(this.track, s);
     const usable = Math.max(4, sample.width - 3);
     const spacing = Math.min(3.2, usable / Math.max(1, field.length - 1));
     field.forEach((r, i) => this.placeRacer(r, s, (i - (field.length - 1) / 2) * spacing));
-    this.dragFinishS = this.track.startS + this.dragDistance;
+    this.dragFinishS = s + this.dragDistance;
   }
 
   private placeRacer(r: RacerState, s: number, lateral: number): void {
@@ -703,6 +722,7 @@ export class RaceSession {
       elapsed: 0,
       remaining: 0,
       gap: 0,
+      nearestDistance: 0,
       searchTimer: 0,
       bustTimer: 0,
       roadblocks: [],
@@ -711,6 +731,7 @@ export class RaceSession {
     this.setupPursuit();
     this.phase = "countdown";
     this.countdown = this.mode === "drag" ? 3.0 : 3.6;
+    this.lastCountdownBeep = 4;
     this.simTime = 0;
     this.raceTime = 0;
     this.raceStartTime = 0;
@@ -811,6 +832,23 @@ export class RaceSession {
         input = NEUTRAL_INPUT;
       }
       if (r.isPlayer && this.earlyLaunchPenalty > 0) input = { ...input, throttle: 0, nitro: false };
+      // Police units box in a crawling player: once close, match the player's speed so
+      // the 4 s "within 8 m and under 18 km/h" bust timer can actually run.
+      if (r.isPolice && !r.finished && this.player.sim.state.speedKmh < 18) {
+        const dx = this.player.sim.state.x - r.sim.state.x;
+        const dz = this.player.sim.state.z - r.sim.state.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 16) {
+          const closing = r.sim.state.speedMs - this.player.sim.state.speedMs;
+          input = {
+            ...input,
+            throttle: closing < -2 ? 0.3 : 0,
+            brake: closing > 1.5 ? 0.7 : 0,
+            handbrake: false,
+            nitro: false,
+          };
+        }
+      }
       // AI reaction time on the drag strip: opponents are briefly slow off the line.
       if (!r.isPlayer && this.mode === "drag" && this.raceTime < 0.42) {
         input = { ...input, throttle: Math.min(input.throttle, 0.12), nitro: false };
@@ -1069,7 +1107,11 @@ export class RaceSession {
         const st = r.sim.state;
         const dx = t.x - st.x;
         const dz = t.z - st.z;
-        if (dx * dx + dz * dz > 49) continue;
+        const dist2 = dx * dx + dz * dz;
+        // Re-arm the near-miss once the player is well clear of this traffic car. This
+        // must run before the 7 m collision cutoff below, otherwise it is unreachable.
+        if (r.isPlayer && t.nearMissed && dist2 > 900) t.nearMissed = false;
+        if (dist2 > 49) continue;
         const fx = Math.sin(st.yaw);
         const fz = Math.cos(st.yaw);
         const rx = Math.cos(st.yaw);
@@ -1093,7 +1135,6 @@ export class RaceSession {
           r.nearMisses++;
           st.nitroCharge = Math.min(r.sim.car.nitro.capacity, st.nitroCharge + 6);
         }
-        if (ahead * ahead + side * side > 900) t.nearMissed = false;
       }
     }
   }
@@ -1103,11 +1144,17 @@ export class RaceSession {
     const police = this.racers.filter((r) => r.isPolice);
     if (police.length === 0) return;
     let nearestGap = Infinity;
+    let nearestDistance = Infinity;
     for (const p of police) {
       const gap = this.player.progressS - p.progressS;
       if (gap < nearestGap) nearestGap = gap;
+      const dx = p.sim.state.x - this.player.sim.state.x;
+      const dz = p.sim.state.z - this.player.sim.state.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < nearestDistance) nearestDistance = dist;
     }
     this.pursuit.gap = nearestGap;
+    this.pursuit.nearestDistance = nearestDistance;
     this.pursuit.elapsed += dt;
     this.pursuit.remaining = Math.max(0, (this.pursuit.remaining ?? Infinity) - dt);
     const isTimed = isFinite(this.event?.pursuitSeconds ?? Infinity) || this.mode === "pursuit";
@@ -1117,7 +1164,10 @@ export class RaceSession {
     for (const p of police) {
       if (p.ai) {
         const gap = this.player.progressS - p.progressS;
-        p.ai.params.skill = clamp(0.9 + (gap > 30 ? 0.06 : 0) + this.pursuit.heat * 0.012, 0.8, 1.08);
+        // Keep the difficulty-resolved base skill so Casual/Street/Elite still differ;
+        // only the catch-up nudge is applied on top.
+        const base = p.baseAiSkill ?? 0.9;
+        p.ai.params.skill = clamp(base + (gap > 30 ? 0.06 : 0), 0.8, 1.08);
         p.ai.params.useNitro = gap < 120;
       }
     }
@@ -1193,7 +1243,7 @@ export class RaceSession {
       if (this.pursuit.state === "none") this.pursuit.state = "pursuing";
     }
 
-    if (nearestGap < 8 && playerSpeed < 18) {
+    if (nearestDistance < 8 && playerSpeed < 18) {
       this.pursuit.bustTimer += dt;
       if (this.pursuit.bustTimer >= 4) {
         this.pursuit.state = "busted";

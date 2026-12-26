@@ -189,6 +189,16 @@ describe("race session: lifecycle and modes", () => {
     expect(res.success).toBe(true);
   }, 60000);
 
+  it("ends a drag exactly dragDistance metres from the launch line", () => {
+    const s = makeSession("ch1-04", { autopilot: true, carId: "fennec-r19" });
+    runAutopilot(s, 60);
+    expect(s.phase).toBe("finished");
+    expect(s.dragStartS).toBe(s.track.startS + 7);
+    const travelled = s.player.progressS - s.dragStartS;
+    expect(travelled).toBeGreaterThanOrEqual(s.dragDistance);
+    expect(travelled).toBeLessThan(s.dragDistance + 2);
+  }, 60000);
+
   it("flags an early throttle press in a drag and cuts power briefly", () => {
     const s = makeSession("ch1-04", { carId: "fennec-r19" });
     press(s, 0.6, { ...NEUTRAL_INPUT, throttle: 1 });
@@ -237,6 +247,35 @@ describe("race session: lifecycle and modes", () => {
     expect(s.result?.success).toBe(false);
   });
 
+  it("does not bust the player when every police unit is far ahead on the route", () => {
+    const s = makeSession("ch2-05", { carId: "okami-kaze" });
+    runCountdown(s);
+    const p = s.player;
+    for (const r of s.racers) {
+      if (!r.isPolice) continue;
+      r.progressS = p.progressS + 200;
+      r.prevS = r.progressS;
+      const smp = s.track.samples[Math.round(r.progressS) % s.track.samples.length];
+      r.sim.state.x = p.sim.state.x + smp.tx * 200;
+      r.sim.state.z = p.sim.state.z + smp.tz * 200;
+    }
+    press(s, 7, NEUTRAL_INPUT);
+    expect(s.pursuit.state).not.toBe("busted");
+    expect(s.result).toBeNull();
+    expect(s.pursuit.nearestDistance).toBeGreaterThan(8);
+  });
+
+  it("keeps difficulty-resolved police skill across simulation steps", () => {
+    const casual = makeSession("ch2-05", { carId: "okami-kaze", difficulty: "casual" });
+    const elite = makeSession("ch2-05", { carId: "okami-kaze", difficulty: "elite" });
+    runCountdown(casual);
+    runCountdown(elite);
+    casual.fixedStep(1 / 120, NEUTRAL_INPUT);
+    elite.fixedStep(1 / 120, NEUTRAL_INPUT);
+    const maxSkill = (s: RaceSession) => Math.max(...s.racers.filter((r) => r.isPolice).map((r) => r.ai?.params.skill ?? 0));
+    expect(maxSkill(elite)).toBeGreaterThan(maxSkill(casual));
+  });
+
   it("completes a time attack and awards a medal from best lap", () => {
     const s = makeSession("ch1-05", { autopilot: true, carId: "fennec-r19" });
     runAutopilot(s, 150);
@@ -268,6 +307,32 @@ describe("race session: lifecycle and modes", () => {
     const noTraffic = makeSession("ch2-02", { traffic: false });
     expect(noTraffic.traffic).toHaveLength(0);
   });
+
+  it("counts a near miss on each pass of the same traffic car", () => {
+    const s = makeSession(null, { trackId: "meridian-grand-loop" });
+    runCountdown(s);
+    press(s, 2.5, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.player.sim.state.speedMs).toBeGreaterThan(15);
+    const t = s.traffic[0];
+    t.nearMissed = false;
+    t.speedMs = 0;
+    t.baseSpeed = 0;
+    const placeNear = () => {
+      t.s = s.player.location.s + 2;
+      t.lateral = s.player.location.lateral + 2.8;
+    };
+    placeNear();
+    s.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(t.nearMissed).toBe(true);
+    const first = s.player.nearMisses;
+    // Move the traffic car far away so the near miss can re-arm, then pass it again.
+    t.s = s.player.location.s + 500;
+    s.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(t.nearMissed).toBe(false);
+    placeNear();
+    s.fixedStep(1 / 120, { ...NEUTRAL_INPUT, throttle: 1 });
+    expect(s.player.nearMisses).toBe(first + 1);
+  });
 });
 
 describe("race session: rules and fairness", () => {
@@ -298,6 +363,8 @@ describe("race session: rules and fairness", () => {
     const sample = s.track.samples[p.location.index];
     expect(Math.abs(p.location.lateral)).toBeLessThanOrEqual(sample.width / 2 - 0.9);
     expect(p.wallHits).toBeGreaterThan(0);
+    // The barriers hold the body inside the road; outer wheels must not fall onto grass.
+    expect(p.sim.state.wheels.every((w) => w.surface !== "grass")).toBe(true);
   });
 
   it("drains nitro under boost and recharges it while driving cleanly", () => {
