@@ -39,7 +39,9 @@ import { BUILD_COMMIT_SHORT } from "../build";
 import { REVISION } from "three";
 import { trackOutline } from "./tracksvg";
 import { themeActionLabel, themeToggleInner, type ThemeName } from "./theme";
-import { cap, carName, cash, crewColour, cssVar, esc, modeGlyph, modeLabel, num, pct, speedStr, timeStr, timeOfDayLabel, weatherLabel } from "./format";
+import { cap, carName, cash, crewColour, cssVar, esc, lapPhrase, modeGlyph, modeLabel, num, pct, speedStr, timeStr, timeOfDayLabel, weatherLabel } from "./format";
+import { eventLayoutLabel } from "../game/policies";
+import { raceLapsTotal } from "../race/race";
 
 export interface ToastMsg {
   id: number;
@@ -678,12 +680,14 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
   const canStart = status !== "locked" && save.cash >= ev.entryCost && !ui.starting;
   const rec = save.eventRecords[ev.id];
   const opponentNames = crew && ev.opponents > 0 ? crew.driverNames.slice(0, ev.opponents) : [];
+  const circuitLaps = raceLapsTotal("circuit", ev.laps, trackCfg.laps);
+  const taLaps = raceLapsTotal("time-attack", ev.laps, trackCfg.laps);
   const rules: Record<string, string> = {
-    circuit: `${ev.laps ?? trackCfg.laps} laps. Finish ahead of every rival. Complete checkpoints in order.`,
+    circuit: `${cap(lapPhrase(circuitLaps))}. Finish ahead of every rival. Complete checkpoints in order.`,
     sprint: "Point-to-point sprint. Pass every checkpoint and cross the finish first.",
-    drift: `Complete the route. Score with sustained slides, chain them for a multiplier. Gold at ${num(ev.medals?.gold ?? ev.driftTarget ?? 0)} pts, silver ${num(ev.medals?.silver ?? 0)}, bronze ${num(ev.medals?.bronze ?? 0)}. Walls cost points.`,
+    drift: `Complete the route (${lapPhrase(raceLapsTotal("drift", ev.laps, trackCfg.laps))}). Score with sustained slides, chain them for a multiplier. Gold at ${num(ev.medals?.gold ?? ev.driftTarget ?? 0)} pts, silver ${num(ev.medals?.silver ?? 0)}, bronze ${num(ev.medals?.bronze ?? 0)}. Walls cost points.`,
     drag: `${ev.dragDistance ?? 400} m staged start. Hit the throttle inside the green window for a perfect launch.`,
-    "time-attack": `One timed lap against the clock. Gold ${ev.medals?.gold ?? "-"}s, silver ${ev.medals?.silver ?? "-"}s, bronze ${ev.medals?.bronze ?? "-"}s.`,
+    "time-attack": `${taLaps === 1 ? "One timed lap" : `${taLaps} timed laps`} against the clock. Gold ${ev.medals?.gold ?? "-"}s, silver ${ev.medals?.silver ?? "-"}s, bronze ${ev.medals?.bronze ?? "-"}s.`,
     pursuit: `Evade ${ev.opponents} Meridian PD units for ${ev.pursuitSeconds ?? 30} seconds. Break away to trigger the search, or keep the pursuit alive until it is called off. Do not stop near a unit.`,
   };
 
@@ -715,7 +719,7 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
                   <div class="briefing-facts">
                     <div class="stat-line"><span class="stat-line__label">Route</span><span class="stat-line__value">${esc(trackCfg.name)}</span></div>
                     <div class="stat-line"><span class="stat-line__label">Length</span><span class="stat-line__value">${formatTrackLength(tm.length)}</span></div>
-                    <div class="stat-line"><span class="stat-line__label">Layout</span><span class="stat-line__value">${trackCfg.layout === "circuit" ? `${ev.laps ?? trackCfg.laps} laps` : "Sprint"}</span></div>
+                    <div class="stat-line"><span class="stat-line__label">Layout</span><span class="stat-line__value">${esc(eventLayoutLabel(ev.mode, ev.laps, trackCfg.laps, ev.dragDistance))}</span></div>
                     <div class="stat-line"><span class="stat-line__label">Checkpoints</span><span class="stat-line__value">${tm.checkpoints.length}</span></div>
                     <div class="stat-line"><span class="stat-line__label">Opponents</span><span class="stat-line__value">${ev.opponents}</span></div>
                     <div class="stat-line"><span class="stat-line__label">Conditions</span><span class="stat-line__value">${timeOfDayLabel(ev.conditions.timeOfDay)} · ${weatherLabel(ev.conditions.weather)}</span></div>
@@ -886,6 +890,8 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
   else if (res.mode === "drag") verdict = res.position === 1 ? "Victory" : `P${res.position} finish`;
   else verdict = res.position === 1 ? "Victory" : `P${res.position} finish`;
   const cls = res.success ? (win ? "results-banner--win" : "") : "results-banner--lose";
+  const racedCarId = snap.session?.player.sim.car.id ?? snap.save.currentCarId;
+  const racedCar = CARS_BY_ID[racedCarId] ?? CARS_BY_ID[snap.save.currentCarId] ?? CARS_BY_ID["ardoise-rive"];
   const medals = res.medal ? `<span class="badge badge--${res.medal}">${cap(res.medal)} medal</span>` : "";
   return `<div class="screen" data-testid="screen-results">
     <div class="scrim scrim--panel"></div>
@@ -917,7 +923,7 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="grid-3">
                 <div class="stat-line"><span class="stat-line__label">Drift score</span><span class="stat-line__value teal" data-testid="result-drift">${num(res.driftScore)}${res.driftTarget ? ` / ${num(res.driftTarget)}` : ""}</span></div>
                 <div class="stat-line"><span class="stat-line__label">Clean run</span><span class="stat-line__value">${res.wallHits === 0 ? "Yes" : `No (${res.wallHits} wall hit${res.wallHits === 1 ? "" : "s"})`}</span></div>
-                <div class="stat-line"><span class="stat-line__label">Car</span><span class="stat-line__value">${esc(carName(CARS_BY_ID[snap.save.currentCarId]))}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Car</span><span class="stat-line__value">${esc(carName(racedCar))}</span></div>
                 ${res.launchQuality ? `<div class="stat-line"><span class="stat-line__label">Launch</span><span class="stat-line__value amber">${esc(cap(res.launchQuality))}</span></div>` : ""}
                 <div class="stat-line"><span class="stat-line__label">Near misses</span><span class="stat-line__value">${res.nearMisses}</span></div>
                 <div class="stat-line"><span class="stat-line__label">Traffic hits</span><span class="stat-line__value">${res.trafficHits}</span></div>

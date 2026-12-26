@@ -26,6 +26,11 @@ export function timeStr(seconds: number | null | undefined): string {
   return `${String(m).padStart(2, "0")}:${s.toFixed(3).padStart(6, "0")}`;
 }
 
+/** "1 lap" / "2 laps" without a stray plural on one. */
+export function lapPhrase(laps: number): string {
+  return `${laps} ${laps === 1 ? "lap" : "laps"}`;
+}
+
 /** Format a speed given in km/h in the player's chosen unit, e.g. "254 km/h" or "158 mph". */
 export function speedStr(kmh: number, units: "kmh" | "mph"): string {
   return units === "mph" ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
