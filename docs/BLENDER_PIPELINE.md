@@ -10,7 +10,7 @@ All asset scripts are deterministic (no random module; variation is derived from
 
 | Output | Generator | Count | Totals |
 |---|---|---|---:|
-| `public/assets/cars/<id>.glb` + `<id>-lod.glb` | `blender/vehicles/generate_cars.py` + `car_shapes.py` | 24 cars (48 GLBs) | 285,046 main tris, 64,330 LOD tris, 8,207,244 + 2,261,532 bytes |
+| `public/assets/cars/<id>.glb` + `<id>-lod.glb` | `blender/vehicles/generate_cars.py` + `car_shapes.py` | 24 cars (48 GLBs) | 1,364,630 main tris (49,846-67,302 per car), 317,664 LOD tris, 34,910,640 + 8,098,420 bytes |
 | `public/assets/cars/manifest.json` | same | 1 | 24 entries |
 | `project/nightshift_cars.blend` | same | 1 | 24 car collections + Studio |
 | `public/assets/city/<name>.glb` | `blender/world/generate_city.py` | 19 kit pieces | 84,164 tris, 4,502,752 bytes |
@@ -97,10 +97,10 @@ The render script can be filtered with `--only name1,name2`.
 
 | Node | Contents | Origin |
 |---|---|---|
-| `Body` | painted shell (72-station loft), greenhouse/roof/pillars, arch flares, side skirt, mirrors, door shut lines + handles, stripes, vents, grille/intakes, splitter, diffuser fins, exhaust tips, roof fin/scoop, spoiler/wing | (0, 0, 0) |
-| `Glass` | windscreen, rear glass, side windows (2 per side for 4-door, split or single for 2-door) | (0, 0, 0) |
-| `Interior` | dashboard, centre display, steering wheel (torus + hub + spoke), 2 bucket seats with headrests + accent inserts, rear bench, centre console, armrest, shifter | (0, 0, 0) |
-| `Wheel_FL` `Wheel_FR` `Wheel_RL` `Wheel_RR` | complete wheel: revolved tyre (24 segs × 16 profile pts), rim lip + barrel, hub + chrome cap, spokes per design (`five-spoke`, `ten-spoke`, `twin-five`, `mesh`, `turbine`, `aero`) | wheel centre |
+| `Body` | sculpted painted shell (164-220 station loft on a 34-point section, shoulder crease + sill tuck + fender-haunch swells + wheel-arch cut-outs and flared lips), greenhouse/roof/pillars, side skirt, sculpted mirrors on stalks, door shut lines + handles, thin accent pinstripes + fender hash marks (no full-length racing stripes), vents/gills/intakes, splitter with end fences and canards, lower intake mesh + air curtains, style grille, diffuser fins, exhaust tips, roof fin/scoop, engine-cover louvres, ducktail/wing with airfoil and endplates | (0, 0, 0) |
+| `Glass` | thickened glass panes: windscreen, rear glass, side windows (2 per side for 4-door, split or single for 2-door) with black trim surrounds | (0, 0, 0) |
+| `Interior` | dashboard slab + brow + instrument binnacle + centre stack + vents, centre display (Screen), steering wheel (torus + hub + spokes + column + paddles), 2 bucket seats with bolsters, accent inserts, headrests, rear bench, centre console + armrest + shifter | (0, 0, 0) |
+| `Wheel_FL` `Wheel_FR` `Wheel_RL` `Wheel_RR` | complete wheel: revolved tyre (46-52 segs x 43-point profile: rim protector, sidewall bulge, rounded shoulders, circumferential tread grooves), rim lip + flange + barrel, hub + centre cap + lug nuts + valve stem, lofted tapered concave spokes per design (`five-spoke`, `ten-spoke`, `twin-five`, `mesh`, `turbine`, `aero`, `y-spoke`) | wheel centre |
 | `BrakeDiscs` | 4 vented discs + hats (BrakeDisc / Trim) | (0, 0, 0) |
 | `Calipers` | 4 arc calipers in the car's caliper colour | (0, 0, 0) |
 | `Headlights` | emissive lens geometry + dark housing, at the front (glTF z > 0) | (0, 0, 0) |
@@ -125,18 +125,18 @@ Every non-wheel node has identity transform.
 
 | Name | Base colour | Metallic | Roughness | Extra |
 |---|---|---:|---:|---|
-| `Paint` | `car.paint` | 0.75 | 0.22 | clearcoat 1.0 / 0.03 |
-| `PaintAccent` | `car.accent` | 0.65 | 0.25 | clearcoat 0.9 / 0.04 |
-| `Glass` | `#0a1016` | 0.0 | 0.05 | `alphaMode: BLEND`, alpha 0.38, clearcoat 1.0 / 0.02 |
-| `Trim` | `#0b0c0e` | 0.10 | 0.45 | dark satin plastic/carbon |
+| `Paint` | `car.paint` | 0.78 | 0.20 | clearcoat 1.0 / 0.025 |
+| `PaintAccent` | `car.accent` | 0.68 | 0.24 | clearcoat 0.95 / 0.03 |
+| `Glass` | `#0a1016` | 0.0 | 0.04 | `alphaMode: BLEND`, alpha 0.42, clearcoat 1.0 / 0.015, ior 1.5 |
+| `Trim` | `#0b0c0e` | 0.12 | 0.42 | dark satin plastic/carbon |
 | `Tyre` | `#080809` | 0.0 | 0.93 | rubber |
-| `Rim` | `car.rim` | 1.0 | 0.22 | clearcoat 0.7 / 0.04 |
-| `Caliper` | `car.caliper` | 0.35 | 0.32 | clearcoat 0.8 / 0.05 |
+| `Rim` | `car.rim` | 1.0 | 0.20 | clearcoat 0.75 / 0.035 |
+| `Caliper` | `car.caliper` | 0.35 | 0.30 | clearcoat 0.85 / 0.04 |
 | `Headlight` | `#e6eeff` | 0.0 | 0.08 | emission `#e8f0ff`, `KHR_materials_emissive_strength` 8.0 |
 | `Taillight` | `#4a0606` | 0.0 | 0.12 | emission `#ff1414`, strength 6.0 |
 | `Interior` | `#141210` | 0.0 | 0.70 | dark leather |
-| `BrakeDisc` | `#8e9196` | 1.0 | 0.32 | steel |
-| `Chrome` | `#d9dde3` | 1.0 | 0.08 | exhaust tips, mirror glass, wheel caps |
+| `BrakeDisc` | `#8e9196` | 1.0 | 0.30 | steel |
+| `Chrome` | `#d9dde3` | 1.0 | 0.07 | exhaust tips, mirror glass, wheel caps |
 | `Plate` | `#e8e8e2` | 0.0 | 0.45 | extra: number plates |
 | `Screen` | `#08131c` | 0.0 | 0.15 | extra: emission `#2fd2ff`, strength 2.5 (dashboard display) |
 
@@ -146,40 +146,60 @@ Colours are converted from sRGB hex to linear before being written to Blender (a
 ### 4.4 Per-car shape system
 
 `STYLE_SPECS` in `car_shapes.py` holds, per `bodyStyle`, the half-width profile `hw(s)`, the deck height profile
-`top(s)` (fraction of overall height), cabin stations (`ws` windscreen base, `rf` roof front, `rr` roof rear,
+`top(s)` (fraction of overall height), the hood/deck `crown`, the lower `sill` factor, front/rear fender-haunch
+swells (`swell_f`, `swell_r`, `swell_sigma`), cabin stations (`ws` windscreen base, `rf` roof front, `rr` roof rear,
 `rg` rear glass base), greenhouse base/roof width factors, shoulder height, rim ratio, fin type, default spoiler,
 vent, grille, headlight, taillight, exhaust and the list of candidate wheel designs.
 
 | bodyStyle | Cars | Character |
 |---|---|---|
-| `hatch` | ardoise-rive, ardoise-rive-cup | short tail, tall roof, 4 doors, roof lip spoiler; Cup adds accent lip, stripes, side stripe, dual exhaust |
-| `sports` | fennec-r19, fennec-r19-clubsport, kestrel-sable-rs, fennec-r19-gtp | low 2-door coupe; Clubsport/RS/GTP get rear wing + side intakes; GTP gets stripes |
-| `tuner` | okami-kaze, okami-raijin | 2-door with big rear wing, side scoop, stripes; Raijin gets `wing_big` |
+| `hatch` | ardoise-rive, ardoise-rive-cup | short tail, tall roof, 4 doors, roof lip spoiler; Cup adds accent lip, pinstripes, side stripe, dual exhaust |
+| `sports` | fennec-r19, fennec-r19-clubsport, kestrel-sable-rs, fennec-r19-gtp | low 2-door coupe; Clubsport/RS get a rear wing + side intakes; GTP gets a low wing, gills |
+| `tuner` | okami-kaze, okami-raijin | 2-door with rear wing, side scoop, pinstripes + fender hash marks; Raijin gets `wing_big` |
 | `muscle` | solis-tempest, solis-tempest-gt | long bonnet, short deck, hood scoop, quad round lamps, tri-bar tails, ducktail; GT adds accent ducktail + quad exhaust |
 | `sedan` | halden-k4, halden-k4-touring | three-box saloon, 4 doors, shark fin; Touring extends the roof to an estate-like tail, gets accent lip and side gills |
-| `ev` | lumin-arc, lumin-arc-apex, tarn-vind, tarn-storm | cab-forward, full-width light bar front/rear, closed grille, no exhausts, aero/turbine rims; Apex adds accent lip + stripes |
+| `ev` | lumin-arc, lumin-arc-apex, tarn-vind, tarn-storm | cab-forward, full-width light bar front/rear, closed grille, no exhausts, aero/turbine rims; Apex adds accent lip |
 | `gt` | kestrel-sable-gt, blackwell-regent, blackwell-regent-speed | long bonnet fastback, 2 doors, teardrop lamps, side gills, ducktail |
-| `supercar` | marinelli-tessa, veyra-corsa, marinelli-tessa-stradale | mid-engine wedge, low canopy, roof scoop, side intakes, quad centre exhaust; Stradale/Corsa get low wing |
-| `hypercar` | aurelis-nerva, veyra-merlino | lowest/widest, active wing, accent lips, stripes on high trim |
+| `supercar` | marinelli-tessa, veyra-corsa, marinelli-tessa-stradale | mid-engine wedge, low canopy, roof scoop, side intakes, quad centre exhaust; Stradale/Corsa get a low wing |
+| `hypercar` | aurelis-nerva, veyra-merlino | lowest/widest, active wing, accent lips, pinstripes on high trim |
 
 Trim level is derived from the id (`cup`, `clubsport`, `-rs`, `-gt`, `touring` = mid; `gtp`, `stradale`, `apex`, `speed`, `storm`, `merlino` = high).
 Wheel design = `wheel_designs[(sha256(id) + trim) % len]`, plus per-car jitter on the rear roof/glass station
 so two cars of the same style differ.
+Every car also gets a deterministic `detail` level, `detail = clamp(STYLE_WEIGHT[style] + CLASS_WEIGHT[class] + trim, 0, 8)`
+(hatch/sedan 0, ev/sports/tuner/muscle 1, gt 2, supercar 3, hypercar 4; class B/A +1, S/S+ +2).
+`detail` drives mesh density: `body_stations = 164 + 7 * detail`, `wheel_segs = 46 + 2 * (detail // 2)`,
+`arch_segs = 24 + detail`, `brake_segs = 38 + 2 * (detail // 2)`.
+The seed also picks the brake rotor style (`drilled` or `slotted`), the front/rear caliper arc angle and the accent level.
+
 Body construction details:
 
-- 72-station cross-section loft (20-point ring: 11 points on the right half: underside, sill, lower body,
-  shoulder, upper side, shoulder roll, deck, crown; mirrored).
+- 164-220 station cross-section loft, 34-point ring (18-point right half, mirrored): underside, tucked sill,
+  concave lower door, crisp shoulder crease at the `shoulder` fraction, tumblehome, deck edge, crowned hood/deck.
+  Half-width is normalised so the widest station is exactly `half_width` (never beyond it); Gaussian fender
+  swells around both axles add the haunches, and `crown` raises the hood centre (positive) or the fender peaks (negative).
 - Circular wheel-arch cut-outs: the bottom edge of each station is `max(approach/departure lift, arch circle)`,
-  with `arch radius = wheelRadius + 0.026..0.032`, so all wheels sit inside arches; a raised arch lip follows the
+  with `arch radius = wheelRadius + 0.022..0.030`, so all wheels sit inside arches; a flared arch lip follows the
   circle; tyres touch z = 0 exactly.
-- Greenhouse loft (26 stations) from `ws` to `rg` with tumblehome; roof height = `height - fin`.
+- Greenhouse loft (26 stations) from `ws` to `rg` with an 8-point half section and tumblehome; roof height = `height - fin`.
 - Roof fin / scoop brings the total height to exactly `car.height` (height is measured as max Y − min Y).
 - Ground clearance comes from `dimensions.groundClearance` (body underside between the arches).
-- Bonnet stripe, side stripe, side intake / scoop / gills, hood scoop, door shut lines and handles,
-  mirror housings (mirrors reach exactly ±width/2), side skirts, front splitter + end plates, grille with bars
-  (6 variants), headlamp shape (swept, angular, slash, teardrop, dual_round, lightbar), taillight shape
-  (pods, bar, tri_bar, slash, lightbar), spoiler (roof_lip, lip, ducktail, wing, wing_big, wing_low, wing_active),
-  exhaust tips (single, dual, quad, quad_center, none).
+- Front fascia layers are strictly separated in depth: dark mask, grille/intake backing, mesh bars/slats,
+  headlamp housings and lenses. Front splitter with accent lip, end fences and bumper canards; lower intake mesh;
+  corner air curtains; 6 grille styles (`trapezoid`, `oval`, `intercooler`, `wide_slats`, `slats`, `splitter_mouth`, `closed`).
+- Rear: diffuser with fins, exhaust tips (`single`, `dual`, `quad`, `quad_center`, `none`), accent valance line,
+  engine-cover louvres, ducktail or wing (`roof_lip`, `lip`, `ducktail`, `wing`, `wing_big`, `wing_low`, `wing_active`)
+  with airfoil section, endplates and mounts.
+- Lights: headlamp shapes `swept`, `angular`, `slash`, `teardrop`, `dual_round`, `lightbar` with dark housing,
+  emissive lenses and projector details; taillight shapes `pods`, `bar`, `tri_bar`, `slash`, `lightbar` with dark bezel.
+- Wheels: 7 designs (`five-spoke`, `ten-spoke`, `twin-five`, `mesh`, `turbine`, `aero`, `y-spoke`), 46-52 radial
+  segments, 43-point revolved tyre profile (bead, rim protector rib, sidewall bulge, rounded shoulder,
+  circumferential tread grooves), rim lip + flange + barrel, lofted tapered concave spokes, hub, centre cap,
+  lug nuts and valve stem. Brake discs: 38-44 segment vented rotors with drilled or slotted detail, hats and
+  hardware; calipers are chunky multi-segment arcs in the car's caliper colour.
+- Door shut lines and handles, aerodynamic mirrors with body-colour caps and black stalks, side skirts,
+  accent pinstripes + fender hash marks on tuned trims (`PaintAccent`; full-length centre stripes are the
+  runtime livery option, not baked into the GLB).
 
 ### 4.5 Validation
 
@@ -191,22 +211,26 @@ Body construction details:
 - wheel origins exact to 1e-4 m (both GLB and LOD)
 - non-wheel nodes at (0,0,0), no unapplied rotation/scale
 - `Interior` bounds inside `Body` bounds
-- 8,000 ≤ triangles ≤ 30,000
-- LOD: same nodes/materials, under 30 % of main triangles, bounds within 5–6 cm, same wheel origins
+- 30,000 <= triangles <= 110,000 (`TRI_BUDGET_MIN` / `TRI_BUDGET_MAX`)
+- LOD: same nodes/materials, under 30 % of main triangles, bounds within 5-6 cm, same wheel origins
 
-Result: **24 / 24 pass** (`qa/blender_cars_report.json`, `qa/blender_cars_report.md`).
-The only sub-tolerance deviations are widths: `fennec-r19-gtp` measures 1.950 m vs 1.920 m and `blackwell-regent-speed` 2.000 vs 1.980 m
-because their published `track/2 + wheelWidth/2` (0.975 / 1.000 m) is wider than the published `width/2`;
-the body is built to the tyre envelope so the wheels stay inside the fenders.
-Other cars match the published width to within 0.02 m (arch lips and mirrors are clamped to ±width/2).
+Result: **24 / 24 pass** (`qa/blender_cars_report.json`, `qa/blender_cars_report.md`):
+1,364,630 main triangles (49,846 `ardoise-rive` to 67,302 `marinelli-tessa-stradale`, mean 56,860).
+Six cars exceed the published `width` by 1-3 cm because their published `track/2 + wheelWidth/2`
+(tyre envelope) is wider than the published `width/2`; the body is built to the tyre envelope so the
+wheels stay inside the fenders: `okami-kaze` 1.800 m vs 1.790 m, `marinelli-tessa` 1.950 vs 1.940,
+`marinelli-tessa-stradale` 1.990 vs 1.980, `fennec-r19-gtp` 1.950 vs 1.920,
+`blackwell-regent-speed` 2.000 vs 1.980, `tarn-storm` 2.030 vs 2.020.
+Every other car matches the published length, width and height exactly.
 
 ### 4.6 LOD
 
 For each car, copies of all 13 objects are made, a Collapse Decimate modifier is applied per node
 (Body 0.22, Glass 0.50, Interior 0.30, Wheels 0.20, BrakeDiscs/Calipers 0.35, Headlights/Taillights 0.45, Plates 0.40)
 and the decimated objects are exported with the same node and material names.
-Resulting LOD ratio: **21.7 % – 23.5 %** of main triangles (all < 30 %).
-The LOD keeps the wheel origins and node names so the same runtime code can load it.
+Resulting LOD ratio: **22.8 % - 23.95 %** of main triangles (all < 30 %); 317,664 LOD triangles, 8,098,420 bytes.
+The LOD keeps the wheel origins and node names so the same runtime code can load it
+(the player car uses the main GLB; AI racers, traffic and roadblocks use the LOD).
 
 ### 4.7 Editable `.blend`
 
@@ -275,10 +299,10 @@ items: [ { name, id, category, description, file, path, url, bytes, triangles, v
   "source": "data/cars.json",
   "sourceSha256": "…",
   "count": 24,
-  "totalTriangles": 285046,
-  "totalLodTriangles": 64330,
-  "totalBytes": 8207244,
-  "totalLodBytes": 2261532,
+  "totalTriangles": 1364630,
+  "totalLodTriangles": 317664,
+  "totalBytes": 34910640,
+  "totalLodBytes": 8098420,
   "nodeContract": ["Body", "Glass", "Interior", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR", "BrakeDiscs", "Calipers", "Headlights", "Taillights", "Plate_Front", "Plate_Rear"],
   "wheelNodes": ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"],
   "materialContract": ["Paint", "PaintAccent", "Glass", "Trim", "Tyre", "Rim", "Caliper", "Headlight", "Taillight", "Interior", "BrakeDisc", "Chrome"],
@@ -315,14 +339,14 @@ denoiser, exposure, camera, sourceGlb, complete`) plus the pass configuration an
 | pass1 | renders/cars/pass1/veyra-merlino-front-three-quarter.png | 1280x720 | 64 | 7 | 63.81 | 1095.8 | 826,062 | 25.4 | 87.0 | f994e7a5dbdc0767 |
 | pass1 | renders/cars/pass1/veyra-merlino-rear-three-quarter.png | 1280x720 | 64 | 7 | 33.21 | 1088.6 | 827,583 | 33.7 | 198.0 | b4aedeefdb8a99cc |
 | pass1 | renders/cars/pass1/veyra-merlino-side-profile.png | 1280x720 | 64 | 7 | 30.65 | 1102.0 | 767,897 | 17.4 | 31.0 | e4ded4eb28674707 |
-| final | renders/cars/final/ardoise-rive-front-three-quarter.png | 1280x720 | 128 | 11 | 45.15 | 1102.5 | 842,913 | 79.9 | 199.0 | 6feab2fefe8aae50 |
-| final | renders/cars/final/garage-lineup.png | 1280x720 | 128 | 12 | 30.45 | 1137.5 | 831,275 | 52.7 | 128.0 | 6779eeb0d0979ea7 |
+| final | renders/cars/final/ardoise-rive-front-three-quarter.png | 1280x720 | 128 | 11 | 40.55 | 1121.6 | 879,290 | 68.6 | 190.0 | bfebdcf932aa30bd |
+| final | renders/cars/final/garage-lineup.png | 1280x720 | 128 | 12 | 29.51 | 1224.0 | 840,547 | 50.1 | 101.0 | 0a866aae45c3e2bc |
 | final | renders/city/final/port-meridian-establishing.png | 1600x900 | 112 | 13 | 291.27 | 1690.4 | 1,904,633 | 76.4 | 230.0 | 0bc3bc85ad1b4680 |
-| final | renders/cars/final/veyra-merlino-front-three-quarter.png | 1280x720 | 128 | 11 | 39.41 | 1088.9 | 874,056 | 50.9 | 149.0 | d776073f5e6149cd |
-| final | renders/cars/final/veyra-merlino-rear-three-quarter.png | 1280x720 | 128 | 11 | 42.80 | 1102.4 | 843,507 | 49.8 | 172.0 | cdc563cb98258675 |
-| final | renders/cars/final/veyra-merlino-side-profile.png | 1280x720 | 128 | 11 | 41.56 | 1102.5 | 892,407 | 54.8 | 176.0 | 70d26ef7107c972b |
+| final | renders/cars/final/veyra-merlino-front-three-quarter.png | 1280x720 | 128 | 11 | 34.32 | 1107.5 | 922,238 | 51.4 | 149.0 | 5515b832ffa48b69 |
+| final | renders/cars/final/veyra-merlino-rear-three-quarter.png | 1280x720 | 128 | 11 | 32.95 | 1121.6 | 881,680 | 50.4 | 187.0 | 890e97ccd23a338b |
+| final | renders/cars/final/veyra-merlino-side-profile.png | 1280x720 | 128 | 11 | 38.40 | 1121.6 | 939,652 | 55.1 | 170.0 | 138ae67298c017eb |
 
-Total measured render time for the 12 plates: **839.57 s** (14.0 min); total bytes 11,557,275.
+Total measured render time for the 12 plates: **815.93 s** (13.6 min); total bytes 11,736,524. The five car plates were re-rendered on 27 Dec 2026 from the sculpted car GLBs; the city plate is unchanged.
 
 Note on the city plate: pass 1 was 1280x720 / 64 samples (158.67 s); final was 1600x900 / 112 samples (291.27 s). The final is darker on average (mean luma 76.4 vs 109.0) because the blown-out crosswalk slabs and over-bright window wall are gone; p95 is unchanged (230 vs 235) so the highlights still read.
 
