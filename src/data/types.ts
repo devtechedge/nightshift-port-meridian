@@ -243,6 +243,23 @@ export interface OwnedCar {
   customisation: CarCustomisation;
 }
 
+/** One sampled pose of a time-attack ghost line (metres, radians, seconds since the green light). */
+export interface GhostFrame {
+  t: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+/** Recorded best time-attack lap of an event, replayed as a ghost car on later attempts. */
+export interface GhostRun {
+  /** Lap time the ghost finished in (seconds). */
+  time: number;
+  carId: string;
+  frames: GhostFrame[];
+}
+
 export interface EventRecord {
   eventId: string;
   completed: boolean;
@@ -252,6 +269,10 @@ export interface EventRecord {
   medal: "gold" | "silver" | "bronze" | null;
   attempts: number;
   timesCompleted: number;
+  /** Fastest single lap of a cleared run (seconds); absent on saves written before ghosts. */
+  bestLapSeconds?: number | null;
+  /** Ghost line of the fastest time-attack lap, when one has been saved. */
+  ghost?: GhostRun | null;
 }
 
 export interface CareerSave {

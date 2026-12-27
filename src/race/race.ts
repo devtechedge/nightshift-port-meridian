@@ -10,6 +10,8 @@ import {
   CLASS_ORDER,
   CREWS_BY_ID,
   type EventConfig,
+  type GhostFrame,
+  type GhostRun,
   type RaceMode,
   type SurfaceType,
   type VehicleClass,
@@ -19,6 +21,7 @@ import { NEUTRAL_INPUT, PHYSICS_DT, VehicleSim, type ControlInput } from "../veh
 import { computeRatings } from "../vehicle/engine";
 import { DriverAI, type DriverParams } from "../ai/driver";
 import { arcDelta, locateOnTrack, positionAt, sampleAt, type TrackLocation, type TrackModel } from "./track";
+import { GHOST_INTERVAL, GHOST_MAX_FRAMES, GHOST_MIN_FRAMES, quantizeGhostFrame } from "./ghost";
 import { clamp, mulberry32 } from "../util/rng";
 
 export type RaceModeEx = RaceMode | "free-roam";
@@ -251,6 +254,9 @@ export class RaceSession {
   raceStartTime = 0;
   result: RaceResult | null = null;
   launchQuality: "perfect" | "early" | "late" | "good" | null = null;
+  /** Time-attack ghost line recorded during this run (empty in every other mode). */
+  readonly ghostFrames: GhostFrame[] = [];
+  private nextGhostAt = 0;
   private accumulator = 0;
   private rng: () => number;
   private finishOrder: RacerState[] = [];
@@ -752,6 +758,8 @@ export class RaceSession {
     this.raceStartTime = 0;
     this.accumulator = 0;
     this.result = null;
+    this.ghostFrames.length = 0;
+    this.nextGhostAt = 0;
     this.bustedRun = false;
     this.finishOrder = [];
     this.launchQuality = null;
@@ -769,6 +777,32 @@ export class RaceSession {
   /** True once the race has produced a result. */
   get ended(): boolean {
     return this.phase === "finished";
+  }
+
+  /**
+   * Sample the player's pose on the time-attack ghost line. Frames are spaced at
+   * GHOST_INTERVAL while racing; `force` appends the closing frame at the finish line.
+   */
+  private recordGhostSample(r: RacerState, force = false): void {
+    if (this.ghostFrames.length >= GHOST_MAX_FRAMES) return;
+    const t = this.raceTime;
+    if (!force) {
+      if (this.phase !== "racing") return;
+      if (t + 1e-6 < this.nextGhostAt) return;
+    }
+    const last = this.ghostFrames[this.ghostFrames.length - 1];
+    if (last && t <= last.t + 1e-4) return;
+    const st = r.sim.state;
+    const y = sampleAt(this.track, r.location.s).y;
+    this.ghostFrames.push(quantizeGhostFrame(t, st.x, y, st.z, st.yaw));
+    while (this.nextGhostAt <= t + 1e-6) this.nextGhostAt += GHOST_INTERVAL;
+  }
+
+  /** The recorded time-attack ghost of this run, or null when there is nothing usable. */
+  ghostRun(): GhostRun | null {
+    if (this.mode !== "time-attack" || this.ghostFrames.length < GHOST_MIN_FRAMES) return null;
+    const last = this.ghostFrames[this.ghostFrames.length - 1];
+    return { time: last.t, carId: this.player.carId, frames: this.ghostFrames };
   }
 
   /** Advance the simulation by dt seconds (accumulated into fixed 120 Hz steps). Returns the number of steps run. */
@@ -876,6 +910,8 @@ export class RaceSession {
         this.onGearShift?.(r.sim.state.lastShift as 1 | -1);
       }
       this.resolveBoundary(r);
+      // Sample the player's line for the time-attack ghost before checkpoints can finish the run.
+      if (r.isPlayer && this.mode === "time-attack") this.recordGhostSample(r);
       this.updateProgress(r, dt);
       this.updateRacerResources(r, dt);
       r.topSpeedKmh = Math.max(r.topSpeedKmh, r.sim.state.speedKmh);
@@ -1376,6 +1412,8 @@ export class RaceSession {
   private buildResult(progressSuccess: boolean, reason: string): void {
     this.updatePositions();
     const p = this.player;
+    // Close the ghost line on the finish line so the replay ends where the run did.
+    if (this.mode === "time-attack" && this.ghostFrames.length > 0) this.recordGhostSample(p, true);
     const totalTime = p.finishTime ?? this.simTime - this.raceStartTime;
     let success = progressSuccess;
     let finalReason = reason;

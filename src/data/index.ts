@@ -28,6 +28,8 @@ export type {
   EventMedals,
   EventRecord,
   EventRewards,
+  GhostFrame,
+  GhostRun,
   HandlingProfile,
   InstalledUpgrade,
   OwnedCar,
