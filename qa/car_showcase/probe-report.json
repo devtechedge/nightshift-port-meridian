@@ -1,0 +1,1707 @@
+{
+  "probe": "nightshift-visual-qa/probe.mjs",
+  "label": "final",
+  "mode": "full",
+  "baseUrl": "http://127.0.0.1:4317/",
+  "outDir": "C:\\Users\\Devayan Mandal\\Desktop\\.ns_work\\cars2\\probe_final",
+  "startedAt": "2026-12-27T02:28:22.119Z",
+  "finishedAt": "2026-12-27T02:29:24.061Z",
+  "durationMs": 61942,
+  "config": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "browser": "system Chrome (channel: chrome)",
+    "channel": "chrome",
+    "headless": true,
+    "launchArgs": [
+      "--use-angle=d3d11",
+      "--ignore-gpu-blocklist",
+      "--enable-gpu",
+      "--autoplay-policy=no-user-gesture-required"
+    ],
+    "quality": "high",
+    "smoke": false,
+    "advanceSeconds": 9,
+    "postAdvanceWaitMs": 1500,
+    "slowFactor": 1,
+    "bootTimeoutMs": 90000,
+    "raceTimeoutMs": 30000,
+    "showroomViews": [
+      "front34",
+      "side",
+      "rear34",
+      "interior",
+      "wheel"
+    ],
+    "tracksFile": "C:\\Users\\Devayan Mandal\\Documents\\GitHub\\nightshift-port-meridian\\data\\tracks.json",
+    "tracksPlanned": [
+      "meridian-grand-loop",
+      "glassline-sprint",
+      "docks-9-circuit",
+      "port-authority-run",
+      "seawall-run",
+      "breakwater-circuit",
+      "ironwood-switchback",
+      "ridge-crown-circuit",
+      "sunport-ring",
+      "runway-interceptor",
+      "meridian-nightline",
+      "cross-district-express",
+      "runway-drag-strip"
+    ],
+    "eventsPlanned": [
+      "ch1-01",
+      "ch2-05"
+    ]
+  },
+  "environment": {
+    "commit": "local",
+    "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "initialQualityAtBoot": "high"
+  },
+  "timings": {
+    "bootMs": 2070,
+    "raceStartMs": null,
+    "raceWallMs": null,
+    "toMetricsMs": null
+  },
+  "setup": {
+    "screen": "career",
+    "qualityBefore": "high",
+    "qualityAfter": "high",
+    "settingsPath": "game.updateSettings({graphics:{quality}})"
+  },
+  "menu": {
+    "screen": "menu",
+    "quality": "high",
+    "metrics": {
+      "fps": 60.2,
+      "drawCalls": 134,
+      "triangles": 136039,
+      "activeChunks": 0,
+      "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "telemetry": {
+      "fps": 60.2,
+      "frameTimeMs": 16,
+      "low1PercentFps": 0.8,
+      "maxFrameMs": 1299.97,
+      "minFrameMs": 0.83,
+      "frames": 78,
+      "drawCalls": 134,
+      "triangles": 136039,
+      "activeChunks": 0,
+      "activeVehicles": 1,
+      "physicsMs": 0.1,
+      "quality": "high",
+      "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "elapsedSeconds": 2.67
+    },
+    "screenshot": {
+      "file": "menu.png",
+      "bytes": 1016123
+    }
+  },
+  "showroom": [
+    {
+      "view": "front34",
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16,
+        "low1PercentFps": 0.8,
+        "maxFrameMs": 1299.97,
+        "minFrameMs": 0.83,
+        "frames": 141,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "activeVehicles": 1,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 3.72
+      },
+      "screenshot": {
+        "file": "showroom-front34.png",
+        "bytes": 1019238
+      }
+    },
+    {
+      "view": "side",
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.5,
+        "low1PercentFps": 1.4,
+        "maxFrameMs": 1299.97,
+        "minFrameMs": 0.83,
+        "frames": 203,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "activeVehicles": 1,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 4.75
+      },
+      "screenshot": {
+        "file": "showroom-side.png",
+        "bytes": 973390
+      }
+    },
+    {
+      "view": "rear34",
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.7,
+        "low1PercentFps": 1.4,
+        "maxFrameMs": 1299.97,
+        "minFrameMs": 0.83,
+        "frames": 264,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "activeVehicles": 1,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 5.77
+      },
+      "screenshot": {
+        "file": "showroom-rear34.png",
+        "bytes": 1040683
+      }
+    },
+    {
+      "view": "interior",
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 86,
+        "triangles": 55607,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.3,
+        "low1PercentFps": 2.1,
+        "maxFrameMs": 1299.97,
+        "minFrameMs": 0.83,
+        "frames": 325,
+        "drawCalls": 86,
+        "triangles": 55607,
+        "activeChunks": 0,
+        "activeVehicles": 1,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 6.78
+      },
+      "screenshot": {
+        "file": "showroom-interior.png",
+        "bytes": 839637
+      }
+    },
+    {
+      "view": "wheel",
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 111,
+        "triangles": 123559,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 2.1,
+        "maxFrameMs": 1299.97,
+        "minFrameMs": 0.83,
+        "frames": 385,
+        "drawCalls": 111,
+        "triangles": 123559,
+        "activeChunks": 0,
+        "activeVehicles": 1,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 7.78
+      },
+      "screenshot": {
+        "file": "showroom-wheel.png",
+        "bytes": 1094841
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "id": "meridian-grand-loop",
+      "name": "Meridian Grand Loop",
+      "district": "meridian-core",
+      "timeOfDay": "night",
+      "weather": "clear",
+      "started": true,
+      "startMs": 1105,
+      "raceWallMs": 1138,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 378,
+        "triangles": 792767,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 116.7,
+        "low1PercentFps": 60,
+        "maxFrameMs": 116.7,
+        "minFrameMs": 116.7,
+        "frames": 1,
+        "drawCalls": 378,
+        "triangles": 792767,
+        "activeChunks": 4,
+        "activeVehicles": 8,
+        "physicsMs": 0.6,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 0.12
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "meridian-grand-loop",
+        "raceTime": 5.5,
+        "speedKmh": 75.7,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "meridian-grand-loop-hud.png",
+          "bytes": 1934335
+        },
+        "nohud": {
+          "file": "meridian-grand-loop-nohud.png",
+          "bytes": 1981153
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 44.5,
+          "drawCalls": 408,
+          "triangles": 774193,
+          "activeChunks": 4,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 44.5,
+          "frameTimeMs": 16.8,
+          "low1PercentFps": 0.5,
+          "maxFrameMs": 2216.8,
+          "minFrameMs": 16.4,
+          "frames": 47,
+          "drawCalls": 408,
+          "triangles": 774193,
+          "activeChunks": 4,
+          "activeVehicles": 8,
+          "physicsMs": 0,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 3.22
+        }
+      }
+    },
+    {
+      "id": "glassline-sprint",
+      "name": "Glassline Sprint",
+      "district": "meridian-core",
+      "timeOfDay": "dusk",
+      "weather": "clear",
+      "started": true,
+      "startMs": 797,
+      "raceWallMs": 1032,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 411,
+        "triangles": 828453,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.7,
+        "low1PercentFps": 1,
+        "maxFrameMs": 1000.1,
+        "minFrameMs": 16,
+        "frames": 93,
+        "drawCalls": 411,
+        "triangles": 828453,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0.3,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.53
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "glassline-sprint",
+        "raceTime": 7.03,
+        "speedKmh": 95.6,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "glassline-sprint-hud.png",
+          "bytes": 2092850
+        },
+        "nohud": {
+          "file": "glassline-sprint-nohud.png",
+          "bytes": 2131519
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 409,
+          "triangles": 828403,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.6,
+          "low1PercentFps": 1,
+          "maxFrameMs": 1000.1,
+          "minFrameMs": 16,
+          "frames": 132,
+          "drawCalls": 409,
+          "triangles": 828403,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0.7,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 3.18
+        }
+      }
+    },
+    {
+      "id": "docks-9-circuit",
+      "name": "Docks 9 Circuit",
+      "district": "east-docks",
+      "timeOfDay": "night",
+      "weather": "light-rain",
+      "started": true,
+      "startMs": 547,
+      "raceWallMs": 1891,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 335,
+        "triangles": 279240,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.8,
+        "low1PercentFps": 0.6,
+        "maxFrameMs": 1816.7,
+        "minFrameMs": 16.2,
+        "frames": 94,
+        "drawCalls": 335,
+        "triangles": 279240,
+        "activeChunks": 4,
+        "activeVehicles": 8,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 3.38
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "docks-9-circuit",
+        "raceTime": 7.06,
+        "speedKmh": 90,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "docks-9-circuit-hud.png",
+          "bytes": 1837354
+        },
+        "nohud": {
+          "file": "docks-9-circuit-nohud.png",
+          "bytes": 1810246
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 333,
+          "triangles": 279226,
+          "activeChunks": 4,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 17,
+          "low1PercentFps": 0.6,
+          "maxFrameMs": 1816.7,
+          "minFrameMs": 16.2,
+          "frames": 135,
+          "drawCalls": 333,
+          "triangles": 279226,
+          "activeChunks": 4,
+          "activeVehicles": 8,
+          "physicsMs": 0.5,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 4.07
+        }
+      }
+    },
+    {
+      "id": "port-authority-run",
+      "name": "Port Authority Run",
+      "district": "east-docks",
+      "timeOfDay": "pre-dawn",
+      "weather": "clear",
+      "started": true,
+      "startMs": 177,
+      "raceWallMs": 530,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 487,
+        "triangles": 379027,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 15.3,
+        "low1PercentFps": 1.9,
+        "maxFrameMs": 516.6,
+        "minFrameMs": 15.3,
+        "frames": 92,
+        "drawCalls": 487,
+        "triangles": 379027,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.03
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "port-authority-run",
+        "raceTime": 7.02,
+        "speedKmh": 89.6,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "port-authority-run-hud.png",
+          "bytes": 1815931
+        },
+        "nohud": {
+          "file": "port-authority-run-nohud.png",
+          "bytes": 1815059
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 475,
+          "triangles": 376840,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.6,
+          "low1PercentFps": 1.9,
+          "maxFrameMs": 516.6,
+          "minFrameMs": 15.3,
+          "frames": 133,
+          "drawCalls": 475,
+          "triangles": 376840,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0.4,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.72
+        }
+      }
+    },
+    {
+      "id": "seawall-run",
+      "name": "Seawall Run",
+      "district": "coastline",
+      "timeOfDay": "golden-hour",
+      "weather": "clear",
+      "started": true,
+      "startMs": 335,
+      "raceWallMs": 606,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 493,
+        "triangles": 455304,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 1.7,
+        "maxFrameMs": 583.3,
+        "minFrameMs": 16.5,
+        "frames": 93,
+        "drawCalls": 493,
+        "triangles": 455304,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.12
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "seawall-run",
+        "raceTime": 7.03,
+        "speedKmh": 95.6,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "seawall-run-hud.png",
+          "bytes": 2016245
+        },
+        "nohud": {
+          "file": "seawall-run-nohud.png",
+          "bytes": 2042134
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 500,
+          "triangles": 467526,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.7,
+          "low1PercentFps": 1.7,
+          "maxFrameMs": 583.3,
+          "minFrameMs": 16.4,
+          "frames": 132,
+          "drawCalls": 500,
+          "triangles": 467526,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0.4,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.77
+        }
+      }
+    },
+    {
+      "id": "breakwater-circuit",
+      "name": "Breakwater Circuit",
+      "district": "coastline",
+      "timeOfDay": "dusk",
+      "weather": "light-rain",
+      "started": true,
+      "startMs": 323,
+      "raceWallMs": 522,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 255,
+        "triangles": 310331,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 2.1,
+        "maxFrameMs": 483.3,
+        "minFrameMs": 16.4,
+        "frames": 92,
+        "drawCalls": 255,
+        "triangles": 310331,
+        "activeChunks": 4,
+        "activeVehicles": 8,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.02
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "breakwater-circuit",
+        "raceTime": 7.03,
+        "speedKmh": 93.8,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "breakwater-circuit-hud.png",
+          "bytes": 2005128
+        },
+        "nohud": {
+          "file": "breakwater-circuit-nohud.png",
+          "bytes": 2002613
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 288,
+          "triangles": 407933,
+          "activeChunks": 5,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.7,
+          "low1PercentFps": 2.1,
+          "maxFrameMs": 483.3,
+          "minFrameMs": 16.4,
+          "frames": 131,
+          "drawCalls": 288,
+          "triangles": 407933,
+          "activeChunks": 5,
+          "activeVehicles": 8,
+          "physicsMs": 0,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.67
+        }
+      }
+    },
+    {
+      "id": "ironwood-switchback",
+      "name": "Ironwood Switchback",
+      "district": "ironwood-hills",
+      "timeOfDay": "night",
+      "weather": "clear",
+      "started": true,
+      "startMs": 165,
+      "raceWallMs": 451,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 167,
+        "triangles": 216131,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 2.3,
+        "maxFrameMs": 433.2,
+        "minFrameMs": 16.3,
+        "frames": 93,
+        "drawCalls": 167,
+        "triangles": 216131,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 1.97
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "ironwood-switchback",
+        "raceTime": 7.03,
+        "speedKmh": 94,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "ironwood-switchback-hud.png",
+          "bytes": 1748862
+        },
+        "nohud": {
+          "file": "ironwood-switchback-nohud.png",
+          "bytes": 1813571
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 166,
+          "triangles": 215779,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 15.4,
+          "low1PercentFps": 2.3,
+          "maxFrameMs": 433.2,
+          "minFrameMs": 6.3,
+          "frames": 131,
+          "drawCalls": 166,
+          "triangles": 215779,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.6
+        }
+      }
+    },
+    {
+      "id": "ridge-crown-circuit",
+      "name": "Ridge Crown Circuit",
+      "district": "ironwood-hills",
+      "timeOfDay": "pre-dawn",
+      "weather": "light-rain",
+      "started": true,
+      "startMs": 107,
+      "raceWallMs": 313,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60.4,
+        "drawCalls": 373,
+        "triangles": 326502,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60.4,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 3.5,
+        "maxFrameMs": 283.4,
+        "minFrameMs": 13.2,
+        "frames": 93,
+        "drawCalls": 373,
+        "triangles": 326502,
+        "activeChunks": 4,
+        "activeVehicles": 8,
+        "physicsMs": 0,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 1.82
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "ridge-crown-circuit",
+        "raceTime": 7.03,
+        "speedKmh": 95.5,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "ridge-crown-circuit-hud.png",
+          "bytes": 1366199
+        },
+        "nohud": {
+          "file": "ridge-crown-circuit-nohud.png",
+          "bytes": 1442483
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 396,
+          "triangles": 367476,
+          "activeChunks": 5,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.8,
+          "low1PercentFps": 3.5,
+          "maxFrameMs": 283.4,
+          "minFrameMs": 13.2,
+          "frames": 128,
+          "drawCalls": 396,
+          "triangles": 367476,
+          "activeChunks": 5,
+          "activeVehicles": 8,
+          "physicsMs": 0,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.4
+        }
+      }
+    },
+    {
+      "id": "sunport-ring",
+      "name": "Sunport Ring",
+      "district": "sunport-outskirts",
+      "timeOfDay": "golden-hour",
+      "weather": "clear",
+      "started": true,
+      "startMs": 190,
+      "raceWallMs": 518,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 282,
+        "triangles": 226608,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.7,
+        "low1PercentFps": 2,
+        "maxFrameMs": 499.4,
+        "minFrameMs": 16.3,
+        "frames": 92,
+        "drawCalls": 282,
+        "triangles": 226608,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.02
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "sunport-ring",
+        "raceTime": 7.02,
+        "speedKmh": 95.5,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "sunport-ring-hud.png",
+          "bytes": 1914744
+        },
+        "nohud": {
+          "file": "sunport-ring-nohud.png",
+          "bytes": 1934146
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 312,
+          "triangles": 265452,
+          "activeChunks": 4,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.8,
+          "low1PercentFps": 2,
+          "maxFrameMs": 499.4,
+          "minFrameMs": 16.3,
+          "frames": 131,
+          "drawCalls": 312,
+          "triangles": 265452,
+          "activeChunks": 4,
+          "activeVehicles": 8,
+          "physicsMs": 0,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.67
+        }
+      }
+    },
+    {
+      "id": "runway-interceptor",
+      "name": "Runway Interceptor",
+      "district": "sunport-outskirts",
+      "timeOfDay": "dusk",
+      "weather": "clear",
+      "started": true,
+      "startMs": 154,
+      "raceWallMs": 389,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 548,
+        "triangles": 325960,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 2.7,
+        "maxFrameMs": 366.8,
+        "minFrameMs": 16.5,
+        "frames": 92,
+        "drawCalls": 548,
+        "triangles": 325960,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 1.88
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "runway-interceptor",
+        "raceTime": 7.01,
+        "speedKmh": 95.4,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "runway-interceptor-hud.png",
+          "bytes": 1876652
+        },
+        "nohud": {
+          "file": "runway-interceptor-nohud.png",
+          "bytes": 1891675
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 547,
+          "triangles": 325958,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.6,
+          "low1PercentFps": 2.7,
+          "maxFrameMs": 366.8,
+          "minFrameMs": 16.5,
+          "frames": 132,
+          "drawCalls": 547,
+          "triangles": 325958,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0.2,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.55
+        }
+      }
+    },
+    {
+      "id": "meridian-nightline",
+      "name": "Meridian Nightline",
+      "district": "meridian-core",
+      "timeOfDay": "night",
+      "weather": "wet-night",
+      "started": true,
+      "startMs": 971,
+      "raceWallMs": 1194,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 312,
+        "triangles": 609086,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 0.9,
+        "maxFrameMs": 1166.6,
+        "minFrameMs": 16.4,
+        "frames": 90,
+        "drawCalls": 312,
+        "triangles": 609086,
+        "activeChunks": 4,
+        "activeVehicles": 8,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.7
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "meridian-nightline",
+        "raceTime": 7.03,
+        "speedKmh": 95.6,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "meridian-nightline-hud.png",
+          "bytes": 2027271
+        },
+        "nohud": {
+          "file": "meridian-nightline-nohud.png",
+          "bytes": 2035426
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 343,
+          "triangles": 810632,
+          "activeChunks": 5,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.7,
+          "low1PercentFps": 0.9,
+          "maxFrameMs": 1166.6,
+          "minFrameMs": 16.4,
+          "frames": 130,
+          "drawCalls": 343,
+          "triangles": 810632,
+          "activeChunks": 5,
+          "activeVehicles": 8,
+          "physicsMs": 0.6,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 3.37
+        }
+      }
+    },
+    {
+      "id": "cross-district-express",
+      "name": "Cross-District Express",
+      "district": "meridian-core",
+      "timeOfDay": "dusk",
+      "weather": "light-rain",
+      "started": true,
+      "startMs": 571,
+      "raceWallMs": 802,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 467,
+        "triangles": 842761,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.7,
+        "low1PercentFps": 1.3,
+        "maxFrameMs": 783.3,
+        "minFrameMs": 16.5,
+        "frames": 92,
+        "drawCalls": 467,
+        "triangles": 842761,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 2.3
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "cross-district-express",
+        "raceTime": 7.01,
+        "speedKmh": 95.4,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "cross-district-express-hud.png",
+          "bytes": 2117118
+        },
+        "nohud": {
+          "file": "cross-district-express-nohud.png",
+          "bytes": 2131986
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 419,
+          "triangles": 830975,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.6,
+          "low1PercentFps": 1.3,
+          "maxFrameMs": 783.3,
+          "minFrameMs": 16.5,
+          "frames": 134,
+          "drawCalls": 419,
+          "triangles": 830975,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0.2,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 3
+        }
+      }
+    },
+    {
+      "id": "runway-drag-strip",
+      "name": "Runway 09 Drag Strip",
+      "district": "sunport-outskirts",
+      "timeOfDay": "night",
+      "weather": "clear",
+      "started": true,
+      "startMs": 96,
+      "raceWallMs": 328,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 566,
+        "triangles": 332682,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 3.3,
+        "maxFrameMs": 300,
+        "minFrameMs": 16.3,
+        "frames": 93,
+        "drawCalls": 566,
+        "triangles": 332682,
+        "activeChunks": 3,
+        "activeVehicles": 8,
+        "physicsMs": 0,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 1.83
+      },
+      "race": {
+        "mode": "free-roam",
+        "phase": "racing",
+        "eventId": null,
+        "trackId": "runway-drag-strip",
+        "raceTime": 7.03,
+        "speedKmh": 95.6,
+        "position": 1,
+        "totalRacers": 1,
+        "traffic": 7,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "runway-drag-strip-hud.png",
+          "bytes": 1856219
+        },
+        "nohud": {
+          "file": "runway-drag-strip-nohud.png",
+          "bytes": 1863541
+        }
+      },
+      "nohud": {
+        "hudHidden": true,
+        "metrics": {
+          "fps": 60,
+          "drawCalls": 565,
+          "triangles": 332680,
+          "activeChunks": 3,
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "telemetry": {
+          "fps": 60,
+          "frameTimeMs": 16.8,
+          "low1PercentFps": 3.3,
+          "maxFrameMs": 300,
+          "minFrameMs": 16.3,
+          "frames": 133,
+          "drawCalls": 565,
+          "triangles": 332680,
+          "activeChunks": 3,
+          "activeVehicles": 8,
+          "physicsMs": 0.1,
+          "quality": "high",
+          "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedSeconds": 2.5
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "ch1-01",
+      "started": true,
+      "startMs": 698,
+      "raceWallMs": 947,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 313,
+        "triangles": 806607,
+        "activeChunks": 5,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.6,
+        "low1PercentFps": 4.6,
+        "maxFrameMs": 216.7,
+        "minFrameMs": 15.1,
+        "frames": 93,
+        "drawCalls": 313,
+        "triangles": 806607,
+        "activeChunks": 5,
+        "activeVehicles": 3,
+        "physicsMs": 0.1,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 1.77
+      },
+      "race": {
+        "mode": "circuit",
+        "phase": "racing",
+        "eventId": "ch1-01",
+        "trackId": "meridian-grand-loop",
+        "raceTime": 7.04,
+        "speedKmh": 95.5,
+        "position": 1,
+        "totalRacers": 3,
+        "traffic": 0,
+        "pursuitActive": false,
+        "heat": 0,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "event-ch1-01-hud.png",
+          "bytes": 1930912
+        },
+        "nohud": {
+          "file": "event-ch1-01-nohud.png",
+          "bytes": 1948125
+        }
+      }
+    },
+    {
+      "id": "ch2-05",
+      "started": true,
+      "startMs": 918,
+      "raceWallMs": 1202,
+      "advancedSeconds": 9,
+      "metrics": {
+        "fps": 60,
+        "drawCalls": 294,
+        "triangles": 606855,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "fps": 60,
+        "frameTimeMs": 16.9,
+        "low1PercentFps": 4,
+        "maxFrameMs": 250,
+        "minFrameMs": 16.5,
+        "frames": 92,
+        "drawCalls": 294,
+        "triangles": 606855,
+        "activeChunks": 4,
+        "activeVehicles": 3,
+        "physicsMs": 0.2,
+        "quality": "high",
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "elapsedSeconds": 1.78
+      },
+      "race": {
+        "mode": "pursuit",
+        "phase": "racing",
+        "eventId": "ch2-05",
+        "trackId": "meridian-nightline",
+        "raceTime": 7.03,
+        "speedKmh": 95.6,
+        "position": 1,
+        "totalRacers": 3,
+        "traffic": 0,
+        "pursuitActive": true,
+        "heat": 3,
+        "wallHits": 0,
+        "hudHidden": false
+      },
+      "quality": "high",
+      "screenshots": {
+        "hud": {
+          "file": "event-ch2-05-hud.png",
+          "bytes": 1993828
+        },
+        "nohud": {
+          "file": "event-ch2-05-nohud.png",
+          "bytes": 2002091
+        }
+      }
+    }
+  ],
+  "summary": {
+    "label": "final",
+    "mode": "full",
+    "baseUrl": "http://127.0.0.1:4317/",
+    "quality": "high",
+    "commit": "local",
+    "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "timings": {
+      "bootMs": 2070,
+      "raceStartMs": null,
+      "raceWallMs": null,
+      "toMetricsMs": null
+    },
+    "menu": {
+      "fps": 60.2,
+      "drawCalls": 134,
+      "triangles": 136039,
+      "activeChunks": 0,
+      "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "showroom": [
+      {
+        "view": "front34",
+        "fps": 60,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "view": "side",
+        "fps": 60,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "view": "rear34",
+        "fps": 60,
+        "drawCalls": 134,
+        "triangles": 136039,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "view": "interior",
+        "fps": 60,
+        "drawCalls": 86,
+        "triangles": 55607,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "view": "wheel",
+        "fps": 60,
+        "drawCalls": 111,
+        "triangles": 123559,
+        "activeChunks": 0,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      }
+    ],
+    "tracks": [
+      {
+        "id": "meridian-grand-loop",
+        "fps": 60,
+        "drawCalls": 378,
+        "triangles": 792767,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "glassline-sprint",
+        "fps": 60,
+        "drawCalls": 411,
+        "triangles": 828453,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "docks-9-circuit",
+        "fps": 60,
+        "drawCalls": 335,
+        "triangles": 279240,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "port-authority-run",
+        "fps": 60,
+        "drawCalls": 487,
+        "triangles": 379027,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "seawall-run",
+        "fps": 60,
+        "drawCalls": 493,
+        "triangles": 455304,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "breakwater-circuit",
+        "fps": 60,
+        "drawCalls": 255,
+        "triangles": 310331,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "ironwood-switchback",
+        "fps": 60,
+        "drawCalls": 167,
+        "triangles": 216131,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "ridge-crown-circuit",
+        "fps": 60.4,
+        "drawCalls": 373,
+        "triangles": 326502,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "sunport-ring",
+        "fps": 60,
+        "drawCalls": 282,
+        "triangles": 226608,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "runway-interceptor",
+        "fps": 60,
+        "drawCalls": 548,
+        "triangles": 325960,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "meridian-nightline",
+        "fps": 60,
+        "drawCalls": 312,
+        "triangles": 609086,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "cross-district-express",
+        "fps": 60,
+        "drawCalls": 467,
+        "triangles": 842761,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "runway-drag-strip",
+        "fps": 60,
+        "drawCalls": 566,
+        "triangles": 332682,
+        "activeChunks": 3,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      }
+    ],
+    "events": [
+      {
+        "id": "ch1-01",
+        "fps": 60,
+        "drawCalls": 313,
+        "triangles": 806607,
+        "activeChunks": 5,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      },
+      {
+        "id": "ch2-05",
+        "fps": 60,
+        "drawCalls": 294,
+        "triangles": 606855,
+        "activeChunks": 4,
+        "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "error": null
+      }
+    ],
+    "issueCounts": {}
+  },
+  "issueCounts": {},
+  "issues": []
+}
