@@ -1,9 +1,9 @@
 {
-  "verifiedAt": "2026-12-27T12:35:36.104Z",
+  "verifiedAt": "2026-12-27T20:28:24.463Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "923feb405cb124d00a2dd8341b79b26fbf8d7a4a",
-  "bootMs": 6706,
-  "raceStartMs": 1320,
+  "deployedCommit": "a0325b6df31d9c836c67ac2e38615f65b4d0a082",
+  "bootMs": 51676,
+  "raceStartMs": 1387,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 72,
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-fuHCvHe7.js"
+      "detail": "/static/index-B1II7259.js"
     },
     {
       "name": "theme boot script loads before the module bundle",
@@ -94,7 +94,7 @@
     {
       "name": "car manifest served with 24 cars",
       "ok": true,
-      "detail": "76960 bytes"
+      "detail": "76957 bytes"
     },
     {
       "name": "city manifest served with 19 items",
@@ -129,12 +129,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "6706 ms"
+      "detail": "51676 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "923feb405cb124d00a2dd8341b79b26fbf8d7a4a"
+      "detail": "a0325b6df31d9c836c67ac2e38615f65b4d0a082"
     },
     {
       "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
@@ -181,7 +181,7 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "1320 ms to start"
+      "detail": "1387 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
@@ -305,11 +305,11 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "923feb405cb124d00a2dd8341b79b26fbf8d7a4a"
+    "commit": "a0325b6df31d9c836c67ac2e38615f65b4d0a082"
   },
   "race": {
     "start": {
-      "ms": 1320,
+      "ms": 1387,
       "screen": "race",
       "phase": "countdown"
     },
