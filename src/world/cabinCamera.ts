@@ -23,6 +23,7 @@ interface CabinGeometry {
   /** Flat triangle list: 9 floats per triangle (a.xyz, b.xyz, c.xyz) in model-local metres. */
   tris: Float32Array;
   screen: THREE.Box3 | null;
+  interior: THREE.Box3 | null;
 }
 
 function hasAncestorNamed(object: THREE.Object3D, name: string, root: THREE.Object3D): boolean {
@@ -34,7 +35,7 @@ function hasAncestorNamed(object: THREE.Object3D, name: string, root: THREE.Obje
   return false;
 }
 
-/** Collect the Interior node's triangles and the dashboard screen box in model-local space. */
+/** Collect the Interior node's triangles, bounds and dashboard screen box in model-local space. */
 function collectCabinGeometry(model: THREE.Object3D): CabinGeometry {
   model.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
@@ -42,7 +43,9 @@ function collectCabinGeometry(model: THREE.Object3D): CabinGeometry {
   const v = new THREE.Vector3();
   const positions: number[] = [];
   const screen = new THREE.Box3();
+  const interior = new THREE.Box3();
   let hasScreen = false;
+  let hasInterior = false;
 
   model.traverse((object) => {
     const mesh = object as THREE.Mesh;
@@ -61,6 +64,8 @@ function collectCabinGeometry(model: THREE.Object3D): CabinGeometry {
         const vi = index ? index.getX(i + k) : i + k;
         v.fromBufferAttribute(posAttr, vi).applyMatrix4(local);
         positions.push(v.x, v.y, v.z);
+        interior.expandByPoint(v);
+        hasInterior = true;
         if (isScreen) {
           screen.expandByPoint(v);
           hasScreen = true;
@@ -69,7 +74,11 @@ function collectCabinGeometry(model: THREE.Object3D): CabinGeometry {
     }
   });
 
-  return { tris: new Float32Array(positions), screen: hasScreen ? screen : null };
+  return {
+    tris: new Float32Array(positions),
+    screen: hasScreen ? screen : null,
+    interior: hasInterior ? interior : null,
+  };
 }
 
 /** Squared distance from point p to triangle (a, b, c) (Ericson, Real-Time Collision Detection). */
@@ -145,19 +154,17 @@ export function findDashboardScreenCenter(model: THREE.Object3D): THREE.Vector3 
   return collectCabinGeometry(model).screen?.getCenter(new THREE.Vector3()) ?? null;
 }
 
-const CABIN_FOV = 68;
+const CABIN_FOV = 62;
 /** Clearance kept between the eye point and the nearest interior surface. */
 const MIN_CLEARANCE = 0.03;
 
 /**
  * Find the passenger-side cockpit 3/4 eye point.
  *
- * The eye sits on the centreline between the seats (so neither seat back nor
- * the steering wheel is in front of the lens), about 86% of the car height up,
- * roughly 0.94 m behind the dashboard screen, and looks across at the driver's
- * wheel, the centre screen and the console. The z offset is clamped for very
- * long or very short cabins, and nudged forward when the centreline point
- * would be inside a console/seat.
+ * The eye sits slightly on the passenger side (-X in glTF right-handed +Z forward space),
+ * about 1.06 m behind the dashboard screen (never clamped forward past the driver's wheel
+ * on short-cabin supercars like Solis Tempest), and aims slightly toward the driver's wheel
+ * (+X is left on screen) and the centre screen so both clear the left UI panel at 1440x900.
  *
  * Returns null when the model has no dashboard screen.
  */
@@ -166,15 +173,19 @@ export function findCabinCamera(model: THREE.Object3D, dimensions: CarDimensions
   if (!cabin.screen) return null;
   const screenCenter = cabin.screen.getCenter(new THREE.Vector3());
   const height = dimensions.height;
-  const eyeY = height * 0.86;
-  const eyeZ = THREE.MathUtils.clamp(screenCenter.z - 0.94, -0.3, -0.05);
-  const eye = new THREE.Vector3(0, eyeY, eyeZ);
-  // Nudge forward toward the screen if the centreline spot touches interior geometry.
+  const widthScale = THREE.MathUtils.clamp(dimensions.width / 1.86, 0.9, 1.15);
+  const eyeX = -0.14;
+  const eyeY = Math.min(height * 0.89, screenCenter.y + 0.24);
+  const minZ = cabin.interior ? cabin.interior.min.z + 0.14 : -0.95;
+  const maxZ = screenCenter.z - 0.5;
+  const eyeZ = THREE.MathUtils.clamp(screenCenter.z - 0.96, minZ, Math.max(minZ, maxZ));
+  const eye = new THREE.Vector3(eyeX, eyeY, eyeZ);
+  // Nudge forward toward the screen if the eye point touches interior geometry.
   if (cabin.tris.length > 0) {
     const clearanceSq = MIN_CLEARANCE * MIN_CLEARANCE;
     if (minClearanceSq(eye.x, eye.y, eye.z, cabin.tris) < clearanceSq) {
-      for (let step = 1; step <= 6; step++) {
-        const candidate = new THREE.Vector3(0, eyeY, eyeZ + step * 0.05);
+      for (let step = 1; step <= 8; step++) {
+        const candidate = new THREE.Vector3(eyeX, eyeY, eyeZ + step * 0.05);
         if (candidate.z > screenCenter.z - 0.35) break;
         if (minClearanceSq(candidate.x, candidate.y, candidate.z, cabin.tris) >= clearanceSq) {
           eye.copy(candidate);
@@ -183,6 +194,6 @@ export function findCabinCamera(model: THREE.Object3D, dimensions: CarDimensions
       }
     }
   }
-  const target = new THREE.Vector3(0.22, height * 0.66, 0.9);
+  const target = new THREE.Vector3(0.24 * widthScale, screenCenter.y - 0.04, screenCenter.z + 0.08);
   return { position: eye, target, fov: CABIN_FOV };
 }

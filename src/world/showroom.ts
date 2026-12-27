@@ -132,6 +132,10 @@ export class Showroom {
   private glassMeshes: THREE.Mesh[] = [];
   /** Soft interior fill lights, parented to the car so they follow the turntable. */
   private cabinLights: THREE.PointLight[] = [];
+  /** Dark matte footwell/bulkhead tub shown only in CABIN view so the studio floor stays masked. */
+  private cabinTub: THREE.Group | null = null;
+  /** Exterior nodes hidden while the CABIN cutaway is active. */
+  private exteriorNodes: THREE.Object3D[] = [];
 
   constructor(assets: AssetManager, envTexture: THREE.Texture | null) {
     this.assets = assets;
@@ -140,18 +144,17 @@ export class Showroom {
     this.scene.fog = new THREE.FogExp2(0x03050a, 0.02);
     if (envTexture) {
       this.scene.environment = envTexture;
-      this.scene.environmentIntensity = 0.42;
+      this.scene.environmentIntensity = 0.36;
     }
 
     // --- Studio lighting ---------------------------------------------------
-    // Softbox reflections come from the PMREM environment; the directional rig adds
-    // crisp, sculptural highlights along the shoulders and bonnet while keeping the
-    // dark studio mood. Exposure is raised a touch in renderer.showShowroom.
-    const hemi = new THREE.HemisphereLight(0x9db4e6, 0x14151c, 0.3);
+    // Softbox reflections come primarily from the PMREM environment; directional lights
+    // are kept soft and broad so flat roofs and rear decks never develop harsh GGX glare.
+    const hemi = new THREE.HemisphereLight(0x9db4e6, 0x161820, 0.36);
     this.scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff1e0, 1.3);
-    key.position.set(5.5, 8.5, 6.5);
+    const key = new THREE.DirectionalLight(0xfff1e0, 0.48);
+    key.position.set(6.5, 9.8, 5.5);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.left = -6.5;
@@ -165,20 +168,26 @@ export class Showroom {
     key.shadow.radius = 4;
     this.scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0x8fb2ff, 0.62);
+    const rim = new THREE.DirectionalLight(0x8fb2ff, 0.46);
     rim.position.set(-7, 5.5, -6.5);
     this.scene.add(rim);
 
-    const rimWarm = new THREE.DirectionalLight(0xffc48a, 0.4);
+    const rimWarm = new THREE.DirectionalLight(0xffc48a, 0.24);
     rimWarm.position.set(6.5, 4.2, -6.5);
     this.scene.add(rimWarm);
 
-    const fill = new THREE.DirectionalLight(0xdce8ff, 0.25);
-    fill.position.set(-5.5, 3.2, 6);
+    const fill = new THREE.DirectionalLight(0xdce8ff, 0.36);
+    fill.position.set(-5.5, 1.5, 6);
     this.scene.add(fill);
 
-    const top = new THREE.SpotLight(0xfff6ea, 2.9, 22, 0.68, 0.9, 2);
-    top.position.set(0, 8.2, 0.8);
+    // Low flank fill on the +X (SIDE camera) side lifts dark-paint door panels without
+    // adding any overhead specular hotspot on the roof or rear deck.
+    const sideFill = new THREE.DirectionalLight(0xdce6ff, 0.62);
+    sideFill.position.set(8.5, 1.4, 2.2);
+    this.scene.add(sideFill);
+
+    const top = new THREE.SpotLight(0xfff6ea, 0.45, 28, 1.05, 1.0, 2);
+    top.position.set(0, 10.5, 0.0);
     top.target.position.set(0, 0.5, 0);
     this.scene.add(top);
     this.scene.add(top.target);
@@ -290,6 +299,7 @@ export class Showroom {
   async setCar(car: VehicleConfig, custom?: Partial<CarCustomisation>): Promise<void> {
     if (this.car && this.carId === car.id && !custom) return;
     const asset = await this.assets.loadCar(car.id, false);
+    this.disposeCabinTub();
     if (this.car) this.car.dispose();
     this.car = createCarVisual(car, asset, custom, { isPlayer: true, studio: true });
     this.car.group.position.set(0, 0, 0);
@@ -300,10 +310,28 @@ export class Showroom {
     this.wheelTarget.set(car.dimensions.trackFront / 2, car.dimensions.wheelRadius, car.dimensions.wheelbase / 2);
 
     // Collect the body shell (GLB: <car>__Body_mesh*, fallback: Body / Roof) so the
-    // cockpit view can cut it away, and add two warm fills for the dark interior trim.
+    // cockpit view can cut it away, hide floating exterior wheels/lamps during the cutaway,
+    // and add a dark matte cabin tub + two warm fills for the dark interior trim.
     this.shellMeshes = [];
     this.glassMeshes = [];
+    this.exteriorNodes = [];
+    const exteriorNames = new Set([
+      "Headlights",
+      "Taillights",
+      "Plate_Front",
+      "Plate_Rear",
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR",
+      "BrakeDiscs",
+      "Calipers",
+    ]);
     this.car.model.traverse((o) => {
+      if (exteriorNames.has(o.name)) {
+        this.exteriorNodes.push(o);
+        return;
+      }
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       if (/__Body_mesh/.test(mesh.name) || mesh.name === "Body" || mesh.name === "Roof") this.shellMeshes.push(mesh);
@@ -312,15 +340,50 @@ export class Showroom {
     });
     this.cabinLights = [];
     for (const [x, y, z, distance] of [
-      [0.15, 1.3, 0.25, 5.0],
-      [0.36, 1.15, -0.5, 3.0],
+      [-0.22, 1.58, -0.25, 6.0],
+      [0.34, 1.48, -0.35, 4.5],
     ] as [number, number, number, number][]) {
-      const light = new THREE.PointLight(0xfff0dd, 0, distance, 2);
+      const light = new THREE.PointLight(0xfff0dd, 0, distance, 1);
       light.position.set(x, y, z);
       light.name = "CabinFill";
       this.car.group.add(light);
       this.cabinLights.push(light);
     }
+    this.cabinTub = this.buildCabinTub(car);
+    this.cabinTub.visible = false;
+    this.car.group.add(this.cabinTub);
+  }
+
+  /** Dark matte floor pan, forward bulkhead and side sills shown only in CABIN view. */
+  private buildCabinTub(car: VehicleConfig): THREE.Group {
+    const group = new THREE.Group();
+    group.name = "CabinTub";
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x0b0e14,
+      roughness: 0.92,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+    });
+    const w = car.dimensions.width * 0.92;
+    const h = car.dimensions.height;
+    const fwdZ = this.cabinPose ? this.cabinPose.target.z + 0.08 : 0.72;
+    // Floor pan beneath the pedals and console
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.8), mat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, Math.max(0.18, h * 0.28), fwdZ - 1.25);
+    group.add(floor);
+    // Firewall behind the dash so the showroom floor/turntable never peek through
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, h * 0.85), mat);
+    wall.position.set(0, h * 0.56, fwdZ + 0.06);
+    group.add(wall);
+    // Lower side sills framing the footwell
+    for (const side of [-1, 1]) {
+      const sill = new THREE.Mesh(new THREE.PlaneGeometry(2.8, h * 0.55), mat);
+      sill.rotation.y = Math.PI / 2;
+      sill.position.set(side * (w * 0.5), h * 0.48, fwdZ - 1.25);
+      group.add(sill);
+    }
+    return group;
   }
 
   update(dt: number): void {
@@ -336,12 +399,14 @@ export class Showroom {
     const ride = this.car?.appearance.rideHeightDelta ?? 0;
 
     // Cockpit cutaway: the body shell is a closed outer surface, so from the driver's
-    // eye it would only show the inside of the bonnet/roof. Hide it (and light the trim)
-    // only while the CABIN view is selected; every other view keeps the full car.
+    // eye it would only show the inside of the bonnet/roof. Hide it (plus floating exterior
+    // wheels/lights) and show the dark cabin tub only while CABIN view is active.
     const cockpit = this.view === "interior";
     for (const mesh of this.shellMeshes) mesh.visible = !cockpit;
     for (const mesh of this.glassMeshes) mesh.visible = !cockpit;
-    for (let i = 0; i < this.cabinLights.length; i++) this.cabinLights[i].intensity = cockpit ? (i === 0 ? 2.8 : 0.9) : 0;
+    for (const node of this.exteriorNodes) node.visible = !cockpit;
+    if (this.cabinTub) this.cabinTub.visible = cockpit;
+    for (let i = 0; i < this.cabinLights.length; i++) this.cabinLights[i].intensity = cockpit ? (i === 0 ? 1.85 : 1.15) : 0;
 
     if (this.view === "interior") {
       // Driver's eye in the clear gap between the seat back and the dashboard, looking
@@ -383,13 +448,28 @@ export class Showroom {
     this.camera.updateProjectionMatrix();
   }
 
+  private disposeCabinTub(): void {
+    if (!this.cabinTub) return;
+    this.cabinTub.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((m) => m.dispose());
+    });
+    this.cabinTub.removeFromParent();
+    this.cabinTub = null;
+  }
+
   dispose(): void {
+    this.disposeCabinTub();
     if (this.car) {
       this.car.dispose();
       this.car = null;
     }
     this.shellMeshes = [];
     this.glassMeshes = [];
+    this.exteriorNodes = [];
     this.cabinLights = [];
     this.reflector?.dispose();
     this.reflector = null;
@@ -408,27 +488,28 @@ export function createEnvironmentTexture(renderer: THREE.WebGLRenderer): THREE.T
       mesh.position.set(pos[0], pos[1], pos[2]);
       scene.add(mesh);
     };
-    // Overhead softbox running down the centreline of the car.
-    panel(0xfff6ea, 2.7, [0, 9.5, 0], [4.6, 0.3, 11]);
-    // Long, thin flank strips: these produce the continuous softbox streak along the
-    // shoulder line and hood that makes the clearcoat read in the dark studio.
-    panel(0xfff0dc, 3.4, [-9.5, 2.9, 0], [0.45, 1.0, 14]);
-    panel(0xa8c4ff, 3.6, [9.5, 3.3, 0], [0.45, 0.9, 14]);
+    // Broad overhead softbox running down the centreline of the car (kept soft so
+    // roofs and rear glass do not clip to pure white).
+    panel(0xfff6ea, 0.95, [0, 10.5, 0], [8.0, 0.3, 14]);
+    // Long, thin flank strips: produce a soft streak along the shoulder line without
+    // throwing a bright glare onto the rear deck from the rear 3/4 view.
+    panel(0xfff0dc, 1.3, [-9.5, 2.5, 0], [0.65, 1.2, 14]);
+    panel(0xa8c4ff, 1.55, [9.5, 2.7, 0], [0.65, 1.2, 14]);
     // Low front strip to catch the nose and bumper lip.
-    panel(0xfff6ea, 2.4, [0, 1.4, 12.5], [9, 0.5, 0.35]);
-    // Front-left warm key softbox.
-    panel(0xfff0dc, 3.6, [-8.5, 4.4, 7.6], [3.8, 5.4, 0.3]);
+    panel(0xfff6ea, 1.3, [0, 1.4, 12.5], [9, 0.5, 0.35]);
+    // Front-left warm key softbox (broad and lower gain to kill the rear34 deck blowout).
+    panel(0xfff0dc, 1.15, [-8.5, 4.8, 7.6], [6.2, 6.2, 0.3]);
     // Right-rear cool rim strip.
-    panel(0x9dbcff, 4.0, [9.2, 4.6, -5.6], [2.4, 6.2, 0.3]);
+    panel(0x9dbcff, 1.65, [9.2, 4.6, -5.6], [3.0, 6.2, 0.3]);
     // Warm horizon strip behind the car.
-    panel(0xffb060, 2.6, [0, 2.6, -11.5], [12, 1.0, 0.3]);
+    panel(0xffb060, 1.25, [0, 2.6, -11.5], [12, 1.0, 0.3]);
     // Cyan accent low on the left.
-    panel(0x38bdf8, 2.0, [-10, 1.5, -4.8], [5, 0.7, 0.3]);
-    // Soft front-right fill.
-    panel(0xdfe8ff, 1.1, [10, 2.8, 8.2], [3.2, 3.2, 0.3]);
+    panel(0x38bdf8, 1.2, [-10, 1.5, -4.8], [5, 0.7, 0.3]);
+    // Soft front-right fill (lifts dark-paint side views).
+    panel(0xdfe8ff, 1.3, [10, 2.0, 6.2], [4.5, 3.6, 0.3]);
     // Dark floor bounce.
     panel(0x05070b, 1.0, [0, -0.4, 0], [70, 0.2, 70]);
-    const tex = pmrem.fromScene(scene, 0.025).texture;
+    const tex = pmrem.fromScene(scene, 0.038).texture;
     pmrem.dispose();
     return tex;
   } catch {

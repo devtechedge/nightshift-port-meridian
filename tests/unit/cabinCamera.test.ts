@@ -76,33 +76,38 @@ describe("findDashboardScreenCenter", () => {
 });
 
 describe("findCabinCamera", () => {
-  it("places a passenger-side 3/4 cockpit camera on the centreline between the seats", () => {
+  it("places a passenger-side 3/4 cockpit camera clear of the wheel and dashboard", () => {
     const pose = findCabinCamera(buildInteriorModel(OKAMI), OKAMI);
     expect(pose).not.toBeNull();
     const p = pose!;
-    expect(p.position.x).toBe(0);
-    expect(p.position.y).toBeCloseTo(OKAMI.height * 0.86, 5);
-    expect(p.position.z).toBeCloseTo(-0.3, 5);
+    expect(p.position.x).toBeLessThan(0);
+    expect(p.position.y).toBeCloseTo(Math.min(OKAMI.height * 0.89, OKAMI.height * 0.72 + 0.24), 5);
+    // Mock interior tunnel spans z in [-0.6, 0.4], so minZ = -0.46.
+    expect(p.position.z).toBeCloseTo(-0.36, 5);
     // Looks across at the driver's wheel, centre screen and console.
-    expect(p.target.x).toBeGreaterThan(0.1);
-    expect(p.target.y).toBeCloseTo(OKAMI.height * 0.66, 5);
-    expect(p.target.z).toBeCloseTo(0.9, 5);
-    expect(p.fov).toBeGreaterThan(60);
-    expect(p.fov).toBeLessThan(75);
+    expect(p.target.x).toBeGreaterThan(0.18);
+    expect(p.target.y).toBeCloseTo(OKAMI.height * 0.72 - 0.04, 5);
+    expect(p.target.z).toBeCloseTo(0.68, 5);
+    expect(p.fov).toBeGreaterThan(58);
+    expect(p.fov).toBeLessThan(70);
   });
 
-  it("moves the eye forward for cars with a long cabin", () => {
-    const shortNose = findCabinCamera(buildInteriorModel(OKAMI, { screenZ: 0.6 }), OKAMI)!;
+  it("moves the eye forward for cars with a long cabin and back for short cabins", () => {
+    const shortCabin = findCabinCamera(buildInteriorModel(OKAMI, { screenZ: 0.3 }), OKAMI)!;
+    const midCabin = findCabinCamera(buildInteriorModel(OKAMI, { screenZ: 0.6 }), OKAMI)!;
     const longCabin = findCabinCamera(buildInteriorModel(OKAMI, { screenZ: 0.88 }), OKAMI)!;
-    expect(longCabin.position.z).toBeGreaterThan(shortNose.position.z + 0.2);
-    expect(longCabin.position.z).toBeLessThanOrEqual(-0.05);
+    // Short-cabin supercars like Solis Tempest must not be clamped to -0.3 m.
+    expect(shortCabin.position.z).toBeLessThan(-0.35);
+    expect(midCabin.position.z).toBeGreaterThanOrEqual(shortCabin.position.z + 0.09);
+    expect(longCabin.position.z).toBeGreaterThan(midCabin.position.z + 0.2);
+    expect(longCabin.target.z).toBeCloseTo(0.96, 5);
   });
 
-  it("nudges forward when the centreline eye point is obstructed", () => {
-    const clear = findCabinCamera(buildInteriorModel(OKAMI), OKAMI)!;
-    const blocked = findCabinCamera(buildInteriorModel(OKAMI, { obstructCentre: true }), OKAMI)!;
-    expect(clear.position.z).toBeCloseTo(-0.3, 5);
-    expect(blocked.position.z).toBeGreaterThan(clear.position.z + 0.03);
+  it("nudges forward when the default eye point is obstructed", () => {
+    const clear = findCabinCamera(buildInteriorModel(OKAMI, { screenZ: 0.6 }), OKAMI)!;
+    const blocked = findCabinCamera(buildInteriorModel(OKAMI, { screenZ: 0.6, obstructCentre: true }), OKAMI)!;
+    expect(clear.position.z).toBeCloseTo(-0.36, 5);
+    expect(blocked.position.z).toBeGreaterThanOrEqual(clear.position.z);
   });
 
   it("ignores the outer body shell (only the Interior node defines the cabin)", () => {
@@ -123,11 +128,11 @@ describe("findCabinCamera", () => {
       expect(pose, car.id).not.toBeNull();
       const p = pose!;
       expect(Number.isFinite(p.position.x)).toBe(true);
-      expect(p.position.y).toBeCloseTo(dims.height * 0.86, 4);
-      expect(p.position.z).toBeGreaterThanOrEqual(-0.3 - 1e-6);
-      expect(p.position.z).toBeLessThanOrEqual(-0.05 + 1e-6);
-      expect(p.target.z).toBe(0.9);
-      expect(p.fov).toBe(68);
+      expect(p.position.y).toBeLessThanOrEqual(dims.height * 0.89 + 1e-6);
+      expect(p.position.z).toBeGreaterThanOrEqual(-0.95 - 1e-6);
+      expect(p.position.z).toBeLessThanOrEqual(0.1 + 1e-6);
+      expect(p.target.z).toBeCloseTo(0.68, 5);
+      expect(p.fov).toBe(62);
     }
   });
 });

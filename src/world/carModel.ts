@@ -136,36 +136,35 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
         metalness: appearance.finishMetalness,
         roughness: appearance.finishRoughness,
         clearcoat: 1,
-        clearcoatRoughness: 0.09,
-        envMapIntensity: 1.35,
-        specularIntensity: 1,
-        reflectivity: 1,
+        clearcoatRoughness: 0.14,
+        envMapIntensity: 1.05,
+        specularIntensity: 0.85,
+        reflectivity: 0.9,
       };
       switch (finish) {
         case "gloss":
           params.metalness = 0.42;
-          // Base coat roughness is kept high enough that the clearcoat highlight does not
-          // alias into sparkle on the bumper / hood at 1440p (measured: 0.16 -> 0.30 cuts
-          // specular outliers by ~4x). The clearcoat stays glossy on top.
-          params.roughness = 0.3;
-          params.clearcoat = 1;
-          params.clearcoatRoughness = 0.09;
-          params.envMapIntensity = 1.35;
+          // Base coat and clearcoat roughness are tuned so glossy highlights roll smoothly
+          // across curved bodywork without aliasing into sparkle or clipping under studio lights.
+          params.roughness = 0.38;
+          params.clearcoat = 0.78;
+          params.clearcoatRoughness = 0.18;
+          params.envMapIntensity = 0.96;
           break;
         case "metallic":
-          params.metalness = 0.86;
-          params.roughness = 0.3;
-          params.clearcoat = 1;
-          params.clearcoatRoughness = 0.1;
-          params.envMapIntensity = 1.35;
+          params.metalness = 0.84;
+          params.roughness = 0.37;
+          params.clearcoat = 0.82;
+          params.clearcoatRoughness = 0.18;
+          params.envMapIntensity = 1.0;
           break;
         case "pearl":
           params.metalness = 0.58;
-          params.roughness = 0.28;
-          params.clearcoat = 1;
-          params.clearcoatRoughness = 0.09;
-          params.envMapIntensity = 1.35;
-          params.iridescence = 0.45;
+          params.roughness = 0.36;
+          params.clearcoat = 0.82;
+          params.clearcoatRoughness = 0.17;
+          params.envMapIntensity = 1.0;
+          params.iridescence = 0.42;
           params.iridescenceIOR = 1.32;
           params.iridescenceThicknessRange = [180, 520];
           params.sheen = 0.3;
@@ -175,23 +174,23 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
         case "satin":
           params.metalness = 0.5;
           params.roughness = 0.46;
-          params.clearcoat = 0.6;
-          params.clearcoatRoughness = 0.22;
-          params.envMapIntensity = 1.15;
+          params.clearcoat = 0.55;
+          params.clearcoatRoughness = 0.24;
+          params.envMapIntensity = 0.98;
           break;
         case "matte":
           params.metalness = 0.2;
           params.roughness = 0.74;
-          params.clearcoat = 0.2;
+          params.clearcoat = 0.18;
           params.clearcoatRoughness = 0.5;
-          params.envMapIntensity = 1.05;
+          params.envMapIntensity = 0.95;
           break;
       }
       if (!lod) {
         // Flake lives in the base coat only; the clearcoat topcoat stays optically smooth
         // (putting flake normals in the clearcoat frosts the paint into a milky sheen).
         const flake = getFlakeNormalTexture();
-        const ns = finish === "metallic" ? 0.06 : finish === "pearl" ? 0.04 : 0.028;
+        const ns = finish === "metallic" ? 0.04 : finish === "pearl" ? 0.03 : 0.02;
         params.normalMap = flake;
         params.normalScale = new THREE.Vector2(ns, ns);
         params.roughnessMap = getPaintRoughnessTexture();
@@ -202,15 +201,16 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
       const params: THREE.MeshPhysicalMaterialParameters = {
         color: new THREE.Color(appearance.accentHex),
         metalness: 0.72,
-        roughness: 0.3,
-        clearcoat: 1,
-        clearcoatRoughness: 0.09,
-        envMapIntensity: 1.35,
+        roughness: 0.34,
+        clearcoat: 0.92,
+        clearcoatRoughness: 0.14,
+        envMapIntensity: 1.05,
+        specularIntensity: 0.85,
       };
       if (!lod) {
         const flake = getFlakeNormalTexture();
         params.normalMap = flake;
-        params.normalScale = new THREE.Vector2(0.035, 0.035);
+        params.normalScale = new THREE.Vector2(0.025, 0.025);
       }
       return physical(params);
     }
@@ -239,17 +239,17 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
         envMapIntensity: 1.9,
       });
     case "Glass": {
-      const opacity = Math.max(0.3, Math.min(0.82, appearance.tintOpacity * 1.12));
+      const opacity = Math.max(0.32, Math.min(0.84, appearance.tintOpacity * 1.14));
       return physical({
         color: new THREE.Color("#0a1119"),
         metalness: 0.0,
-        roughness: 0.06,
-        clearcoat: 0.65,
-        clearcoatRoughness: 0.06,
-        envMapIntensity: 1.15,
-        ior: 1.52,
-        reflectivity: 1,
-        specularIntensity: 1,
+        roughness: 0.12,
+        clearcoat: 0.38,
+        clearcoatRoughness: 0.16,
+        envMapIntensity: 0.62,
+        ior: 1.5,
+        reflectivity: 0.72,
+        specularIntensity: 0.68,
         transparent: true,
         opacity,
         depthWrite: false,

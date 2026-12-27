@@ -45,13 +45,13 @@ interface RacerVisual {
 /** Grade used for the showroom / garage studio. */
 const SHOWROOM_POST: PostSettings = {
   ...DEFAULT_POST,
-  bloomStrength: 0.14,
-  bloomRadius: 0.42,
-  bloomThreshold: 2.4,
-  vignette: 0.26,
-  grain: 0.012,
-  saturation: 1.08,
-  contrast: 1.09,
+  bloomStrength: 0.04,
+  bloomRadius: 0.34,
+  bloomThreshold: 4.8,
+  vignette: 0.24,
+  grain: 0.008,
+  saturation: 1.07,
+  contrast: 1.06,
 };
 
 const SHADOW_EXTENT = 85;

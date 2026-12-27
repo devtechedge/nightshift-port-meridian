@@ -75,12 +75,12 @@ export function getFlakeNormalTexture(): THREE.Texture {
       }
     }
 
-    // Fine metallic flakes: sharp specks a couple of pixels across.
-    for (let i = 0; i < 3200; i++) {
+    // Fine metallic flakes: soft specks wide enough to filter cleanly without single-pixel sparkle.
+    for (let i = 0; i < 2400; i++) {
       const cx = rand() * size;
       const cy = rand() * size;
-      const rad = 0.55 + rand() * 0.95;
-      const amp = 0.45 + rand() * 0.75;
+      const rad = 0.9 + rand() * 0.9;
+      const amp = 0.3 + rand() * 0.45;
       const r = Math.ceil(rad + 0.5);
       for (let y = -r; y <= r; y++) {
         for (let x = -r; x <= r; x++) {
@@ -95,7 +95,7 @@ export function getFlakeNormalTexture(): THREE.Texture {
     }
 
     const data = new Uint8Array(size * size * 4);
-    const strength = 1.35;
+    const strength = 0.45;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const l = height[y * size + wrap(x - 1)];
@@ -113,7 +113,8 @@ export function getFlakeNormalTexture(): THREE.Texture {
       }
     }
     const tex = rgbaTexture(data, size);
-    tex.repeat.set(6, 6);
+    tex.repeat.set(5, 5);
+    tex.anisotropy = 4;
     tex.name = "FlakeNormal";
     return tex;
   });
@@ -153,8 +154,9 @@ function valueNoiseTexture(key: string, size: number, seed: number, low: number,
         // Two octaves of smooth noise; `streak` stretches the noise along U to
         // mimic the circumferential grain of a tyre sidewall.
         let n = sample(u, streak ? v * 2 : v) * 0.65 + sample(u * 2, streak ? v * 4 : v * 2) * 0.35;
-        // Fine speckle for orange-peel / dust.
-        n = Math.min(1, Math.max(0, n + (rand() - 0.5) * 0.18));
+        // Subtle fine grain only on streaked rubber; keep paint roughness smooth so it
+        // does not alias into specular sparkle across curved panels.
+        if (streak) n = Math.min(1, Math.max(0, n + (rand() - 0.5) * 0.14));
         const value = low + (high - low) * n;
         const i = (y * size + x) * 4;
         const byte = Math.round(value * 255);
@@ -165,6 +167,7 @@ function valueNoiseTexture(key: string, size: number, seed: number, low: number,
       }
     }
     const tex = rgbaTexture(data, size);
+    tex.anisotropy = 4;
     tex.name = key;
     return tex;
   });
