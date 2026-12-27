@@ -191,6 +191,54 @@ export function getTyreRoughnessTexture(): THREE.Texture {
 }
 
 /**
+ * Tangent-space normal map for tyres: circumferential tread channels and subtle
+ * moulded sidewall ribs so rubber tyres catch grazing studio and street light
+ * instead of reading as flat black rings.
+ */
+export function getTyreNormalTexture(): THREE.Texture {
+  return cached("tyreNormal", () => {
+    const size = 128;
+    const height = new Float32Array(size * size);
+    const wrap = (v: number): number => ((v % size) + size) % size;
+    const rand = seeded(0x7c15a3f1);
+    for (let y = 0; y < size; y++) {
+      const v = y / size;
+      // Circumferential grooves + fine sidewall bands
+      const groove = Math.sin(v * Math.PI * 10) * 0.45 + Math.sin(v * Math.PI * 24) * 0.18;
+      for (let x = 0; x < size; x++) {
+        const u = x / size;
+        // Subtle radial siping blocks along the circumference
+        const sipe = Math.sin((u * 32 + Math.floor(v * 6) * 0.4) * Math.PI * 2) * 0.22;
+        height[y * size + x] = groove + sipe + (rand() - 0.5) * 0.08;
+      }
+    }
+    const data = new Uint8Array(size * size * 4);
+    const strength = 0.72;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const l = height[y * size + wrap(x - 1)];
+        const r = height[y * size + wrap(x + 1)];
+        const u = height[wrap(y - 1) * size + x];
+        const d = height[wrap(y + 1) * size + x];
+        const nx = (l - r) * strength;
+        const ny = (u - d) * strength;
+        const inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+        const i = (y * size + x) * 4;
+        data[i] = Math.round((nx * inv * 0.5 + 0.5) * 255);
+        data[i + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+        data[i + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+        data[i + 3] = 255;
+      }
+    }
+    const tex = rgbaTexture(data, size);
+    tex.repeat.set(4, 4);
+    tex.anisotropy = 4;
+    tex.name = "TyreNormal";
+    return tex;
+  });
+}
+
+/**
  * Soft additive cone gradient for headlight beams. ConeGeometry maps v=1 at
  * the apex (the lamp) and v=0 at the open base, so the canvas is brightest a
  * quarter of the way from the top and fades to nothing at both ends.

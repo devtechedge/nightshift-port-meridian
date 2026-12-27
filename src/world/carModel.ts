@@ -19,6 +19,7 @@ import {
   getFlakeNormalTexture,
   getGroundPoolTexture,
   getPaintRoughnessTexture,
+  getTyreNormalTexture,
   getTyreRoughnessTexture,
 } from "./showroomTextures";
 
@@ -32,6 +33,12 @@ export interface CarVisual {
   setBrake(active: boolean): void;
   setHeadlightBoost(boost: boolean): void;
   setVisible(visible: boolean): void;
+  /**
+   * Cockpit camera cutaway: the camera sits inside the car, where the GLB greenhouse is
+   * opaque body paint, so everything except the Interior mesh (and its light glows) is
+   * hidden while the cockpit camera is active.
+   */
+  setCockpitCutaway(active: boolean): void;
   dispose(): void;
 }
 
@@ -312,7 +319,13 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
         roughness: 0.9,
         envMapIntensity: 0.85,
       };
-      if (!lod) params.roughnessMap = getTyreRoughnessTexture();
+      if (!lod) {
+        // Rubber grain in the roughness plus moulded tread/sidewall relief in a normal map,
+        // so tyres catch grazing light instead of reading as flat black rings.
+        params.roughnessMap = getTyreRoughnessTexture();
+        params.normalMap = getTyreNormalTexture();
+        params.normalScale = new THREE.Vector2(0.6, 0.6);
+      }
       return physical(params);
     }
     case "BrakeDisc":
@@ -861,6 +874,24 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
 
   const rig = buildLightRig(model, group, car, cheapLights, studio, owned, ownedGeometries, ctx);
 
+  // Cockpit cutaway set: every mesh under the model that is not part of the Interior node
+  // (body shell, glass, wheels, lamps, plates, aero/livery extras, wheel discs). Collected
+  // after the discs are attached so they are included.
+  const exteriorMeshes: THREE.Mesh[] = [];
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    let interior = false;
+    for (let n: THREE.Object3D | null = mesh; n && n !== model; n = n.parent) {
+      if (/(^|__)Interior/.test(n.name)) {
+        interior = true;
+        break;
+      }
+    }
+    if (!interior) exteriorMeshes.push(mesh);
+  });
+  const lightGlows = group.getObjectByName("CarLights") ?? null;
+
   let brake = false;
 
   const visual: CarVisual = {
@@ -899,6 +930,10 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
     },
     setVisible(visible: boolean) {
       group.visible = visible;
+    },
+    setCockpitCutaway(active: boolean) {
+      for (const m of exteriorMeshes) m.visible = !active;
+      if (lightGlows) lightGlows.visible = !active;
     },
     dispose() {
       group.removeFromParent();

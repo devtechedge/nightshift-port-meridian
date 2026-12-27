@@ -541,6 +541,9 @@ export class WorldRenderer {
     const pElev = sampleAt(session.track, player.location.s).y;
     this.cameraRig.groundY = pElev;
     this.cameraRig.update(dtClamped, pst, { mode: opts.cameraMode, shake: opts.shake, carHeight: pst.wheels.length ? player.sim.car.dimensions.height : 1.3 });
+    // The cockpit camera sits inside the car, where the GLB greenhouse is opaque body paint:
+    // cut the shell away so the dashboard, gauges and road are visible instead of a wall.
+    this.racerVisuals.get(player.id)?.visual.setCockpitCutaway(opts.cameraMode === "cockpit");
     if (this.skyDome) moveSkyDome(this.skyDome, this.camera.position.x, this.camera.position.z);
     if (pst.nitroActive) {
       this.camera.fov = Math.min(92, this.camera.fov + 3.5);

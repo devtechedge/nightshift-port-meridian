@@ -63,9 +63,19 @@ export class ChaseCamera {
       desiredLook = new THREE.Vector3(state.x + fx * 32, carY + opts.carHeight * 0.82, state.z + fz * 32);
       desiredFov = 68 + speedNorm * 12;
     } else if (opts.mode === "cockpit") {
-      desiredPos = new THREE.Vector3(state.x + fx * 0.05 + rx * 0.34, carY + opts.carHeight * 0.7, state.z + fz * 0.05 + rz * 0.34);
-      desiredLook = new THREE.Vector3(state.x + fx * 30, carY + 1.2, state.z + fz * 30);
-      desiredFov = 70 + speedNorm * 12;
+      // Positioned cleanly behind the steering wheel and high enough above the cowl so
+      // the road, sculpted wheel rim and digital gauges read with no clipping plane.
+      desiredPos = new THREE.Vector3(
+        state.x - fx * 0.08 + rx * 0.34,
+        carY + opts.carHeight * 0.78,
+        state.z - fz * 0.08 + rz * 0.34,
+      );
+      desiredLook = new THREE.Vector3(
+        state.x + fx * 30 + rx * 0.16,
+        carY + opts.carHeight * 0.74,
+        state.z + fz * 30 + rz * 0.16,
+      );
+      desiredFov = 68 + speedNorm * 11;
     } else {
       const distance = 6.0 + speedNorm * 2.6;
       const height = 2.2 + speedNorm * 0.4;
