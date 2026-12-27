@@ -1,9 +1,9 @@
 {
-  "verifiedAt": "2026-12-26T23:33:35.882Z",
+  "verifiedAt": "2026-12-27T02:38:47.793Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "741d52493b8deae0cb8d15dccfb55dc992bcd0b5",
-  "bootMs": 6778,
-  "raceStartMs": 1245,
+  "deployedCommit": "c8170c845af5e8f4dc2be60a2d74911b88308c8e",
+  "bootMs": 7173,
+  "raceStartMs": 1718,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 72,
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-pKzCfn9p.js"
+      "detail": "/static/index-Cuh7wIZv.js"
     },
     {
       "name": "theme boot script loads before the module bundle",
@@ -94,7 +94,7 @@
     {
       "name": "car manifest served with 24 cars",
       "ok": true,
-      "detail": "74081 bytes"
+      "detail": "76960 bytes"
     },
     {
       "name": "city manifest served with 19 items",
@@ -114,12 +114,12 @@
     {
       "name": "social preview served",
       "ok": true,
-      "detail": "683946 bytes"
+      "detail": "642881 bytes"
     },
     {
       "name": "live social preview is byte-identical to both committed copies",
       "ok": true,
-      "detail": "live 683946 bytes 1a336deb2d70; docs/screenshots/social-preview.png: 683946 bytes 1a336deb2d70; public/social-preview.png: 683946 bytes 1a336deb2d70"
+      "detail": "live 642881 bytes 06db752096cd; docs/screenshots/social-preview.png: 642881 bytes 06db752096cd; public/social-preview.png: 642881 bytes 06db752096cd"
     },
     {
       "name": "missing GLB returns 404",
@@ -129,12 +129,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "6778 ms"
+      "detail": "7173 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "741d52493b8deae0cb8d15dccfb55dc992bcd0b5"
+      "detail": "c8170c845af5e8f4dc2be60a2d74911b88308c8e"
     },
     {
       "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
@@ -181,7 +181,7 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "1245 ms to start"
+      "detail": "1718 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
@@ -200,7 +200,7 @@
         "progress": 40.191329613094126,
         "pos": 1,
         "fps": 60,
-        "draws": 259,
+        "draws": 291,
         "chunks": 3
       }
     },
@@ -264,9 +264,9 @@
       "detail": {
         "mode": "free-roam",
         "district": "coastline",
-        "kmh": 65.45190412477676,
+        "kmh": 65.33532039454789,
         "fps": 60,
-        "draws": 452,
+        "draws": 494,
         "chunks": 3
       }
     },
@@ -305,11 +305,11 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "741d52493b8deae0cb8d15dccfb55dc992bcd0b5"
+    "commit": "c8170c845af5e8f4dc2be60a2d74911b88308c8e"
   },
   "race": {
     "start": {
-      "ms": 1245,
+      "ms": 1718,
       "screen": "race",
       "phase": "countdown"
     },
@@ -323,7 +323,7 @@
       "progress": 40.191329613094126,
       "pos": 1,
       "fps": 60,
-      "draws": 259,
+      "draws": 291,
       "chunks": 3
     },
     "finish": {
@@ -359,9 +359,9 @@
     "districtInfo": {
       "mode": "free-roam",
       "district": "coastline",
-      "kmh": 65.45190412477676,
+      "kmh": 65.33532039454789,
       "fps": 60,
-      "draws": 452,
+      "draws": 494,
       "chunks": 3
     }
   },
