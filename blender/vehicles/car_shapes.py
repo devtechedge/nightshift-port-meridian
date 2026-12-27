@@ -1918,6 +1918,28 @@ def build_interior(spec):
     md.box((0.0, y_face + 0.005, z_bl - 0.126), (strip_w, 0.010, 0.012), "PaintAccent")
     md.box((0.0, y_face + 0.010, z_bl - 0.140), (1.22 * sh.hw, 0.022, 0.012), "Trim")
 
+    # Class-specific cabin details so the 24 interiors are not one identical dash:
+    #  - sports / tuner / supercar / hypercar: twin round analogue dials over the cluster
+    #  - sedan / gt / ev: an analogue clock in a chrome bezel plus a passenger-side inlay
+    sporty = style in ("supercar", "hypercar", "sports", "tuner")
+    lounge = style in ("sedan", "gt", "ev")
+    if sporty:
+        for dx in (-0.062, 0.062):
+            md.torus((x_drv + dx, y_face + 0.016, z_bl - 0.066), (0.0, 1.0, 0.0), 0.036, 0.0045, "Chrome",
+                     seg_major=18, seg_minor=5)
+            md.cylinder((x_drv + dx, y_face + 0.012, z_bl - 0.066), (x_drv + dx, y_face + 0.020, z_bl - 0.066),
+                        0.0075, 0.0075, 10, "Chrome", cap0="Chrome", cap1="Chrome")
+            md.box((x_drv + dx + 0.011, y_face + 0.019, z_bl - 0.058), (0.032, 0.004, 0.004), "PaintAccent")
+    elif lounge:
+        cx_clk = -(scr_w / 2.0 + 0.17)
+        md.cylinder((cx_clk, y_face + 0.002, z_bl - 0.060), (cx_clk, y_face + 0.014, z_bl - 0.060),
+                    0.026, 0.026, 18, "Chrome", cap0="Chrome", cap1="Chrome")
+        md.cylinder((cx_clk, y_face + 0.014, z_bl - 0.060), (cx_clk, y_face + 0.017, z_bl - 0.060),
+                    0.022, 0.022, 18, "Plate", cap0="Plate", cap1="Plate")
+        md.box((cx_clk + 0.006, y_face + 0.0185, z_bl - 0.054), (0.003, 0.002, 0.015), "Trim")
+        md.box((cx_clk + 0.010, y_face + 0.0185, z_bl - 0.062), (0.016, 0.002, 0.003), "Trim")
+        md.box((cx_clk, y_face + 0.006, z_bl - 0.108), (0.15, 0.010, 0.016), "PaintAccent")
+
     # Smooth 40-segment steering wheel (sport flat-bottom styling on performance cars).
     # The hub sits partway down the fascia, not level with its top edge: at the old height
     # the rim rose above the dashboard and cut across the horizon in the cockpit view.
@@ -2092,15 +2114,15 @@ def _caliper(md, xc, ay, cz, r_d, side, a_mid_deg):
     r1 = r_d * 1.10
     a0 = math.radians(a_mid_deg - 34.0)
     a1 = math.radians(a_mid_deg + 34.0)
-    n = 10
-    ch = min(0.011, (r1 - r0) * 0.2)
+    n = 12
+    ch = min(0.016, (r1 - r0) * 0.28)
     rings = []
     for i in range(n + 1):
         a = lerp(a0, a1, i / n)
         ca, sa = math.cos(a), math.sin(a)
         prof = [
-            (x0, r0 + ch), (x0 + 0.009, r0), (x1 - 0.009, r0), (x1, r0 + ch),
-            (x1, r1 - ch), (x1 - 0.009, r1), (x0 + 0.009, r1), (x0, r1 - ch),
+            (x0, r0 + ch), (x0 + 0.012, r0), (x1 - 0.012, r0), (x1, r0 + ch),
+            (x1, r1 - ch), (x1 - 0.012, r1), (x0 + 0.012, r1), (x0, r1 - ch),
         ]
         rings.append([(px, ay + pr * ca, cz + pr * sa) for (px, pr) in prof])
     md.loft(rings, "Caliper", closed=True, cap_start="Caliper", cap_end="Caliper")

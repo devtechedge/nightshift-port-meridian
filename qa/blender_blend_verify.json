@@ -3,8 +3,8 @@
   "blenderVersion": "5.3.1",
   "cars": {
     "file": "project/nightshift_cars.blend",
-    "bytes": 12910332,
-    "sha256": "70bcc70ced797ce69dfbeefa56eefe5c766c493223ab7c3c9b3ccdfff7da3e76",
+    "bytes": 13217898,
+    "sha256": "1743c0bebbf501ce0ed8903738162b831d322653c94781352a7a59a06ced5270",
     "scene": "NIGHTSHIFT_Cars",
     "collections": {
       "ardoise-rive": {
