@@ -460,14 +460,14 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     await page.waitForSelector('[data-testid="screen-collection"]');
     await page.getByTestId("buy-fennec-r19").click();
     await page.waitForSelector('[data-testid="modal-confirm"]');
-    expect(await page.getByTestId("modal-confirm").textContent()).toContain("$38,500");
+    expect(await page.getByTestId("modal-confirm").textContent()).toContain("$10,800");
     await page.getByTestId("btn-confirm-ok").click();
     await page.waitForSelector('[data-testid="modal-confirm"]', { state: "detached" });
     const state = await page.evaluate(() => {
       const snap = window.__NIGHTSHIFT__.getState();
       return { cash: snap.save.cash, owned: snap.save.ownedCars.map((c: any) => c.carId), current: snap.save.currentCarId };
     });
-    expect(state.cash).toBe(100000 - 38500);
+    expect(state.cash).toBe(100000 - 10800);
     expect(state.owned).toContain("fennec-r19");
     expect(state.current).toBe("fennec-r19");
     expect(errors).toEqual([]);

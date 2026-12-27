@@ -35,6 +35,17 @@ for (const cfg of TRACKS) {
   void carAsset;
 }
 
+// Verify every event has ordered gold/silver/bronze thresholds.
+for (const ev of EVENTS) {
+  const m = ev.medals;
+  if (!m) {
+    problems.push(`event ${ev.id}: missing medals`);
+    continue;
+  }
+  const ascending = ev.mode === "drift" ? m.bronze < m.silver && m.silver < m.gold : m.gold < m.silver && m.silver < m.bronze;
+  if (!ascending) problems.push(`event ${ev.id}: unordered medals ${JSON.stringify(m)}`);
+}
+
 // Verify every car has a Blender GLB and LOD on disk.
 for (const car of CARS) {
   for (const suffix of ["", "-lod"]) {

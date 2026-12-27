@@ -687,13 +687,15 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
   const opponentNames = crew && ev.opponents > 0 ? crew.driverNames.slice(0, ev.opponents) : [];
   const circuitLaps = raceLapsTotal("circuit", ev.laps, trackCfg.laps);
   const taLaps = raceLapsTotal("time-attack", ev.laps, trackCfg.laps);
+  const medals = ev.medals;
+  const timeMedals = medals ? ` Medals (finish time): gold <= ${medals.gold}s, silver <= ${medals.silver}s, bronze <= ${medals.bronze}s.` : "";
   const rules: Record<string, string> = {
-    circuit: `${cap(lapPhrase(circuitLaps))}. Finish ahead of every rival. Complete checkpoints in order.`,
-    sprint: "Point-to-point sprint. Pass every checkpoint and cross the finish first.",
+    circuit: `${cap(lapPhrase(circuitLaps))}. Finish ahead of every rival. Complete checkpoints in order.${timeMedals}`,
+    sprint: `Point-to-point sprint. Pass every checkpoint and cross the finish first.${timeMedals}`,
     drift: `Complete the route (${lapPhrase(raceLapsTotal("drift", ev.laps, trackCfg.laps))}). Score with sustained slides, chain them for a multiplier. Gold at ${num(ev.medals?.gold ?? ev.driftTarget ?? 0)} pts, silver ${num(ev.medals?.silver ?? 0)}, bronze ${num(ev.medals?.bronze ?? 0)}. Walls cost points.`,
-    drag: `${ev.dragDistance ?? 400} m staged start. Hit the throttle inside the green window for a perfect launch.`,
+    drag: `${ev.dragDistance ?? 400} m staged start. Hit the throttle inside the green window for a perfect launch.${timeMedals}`,
     "time-attack": `${taLaps === 1 ? "One timed lap" : `${taLaps} timed laps`} against the clock. Gold ${ev.medals?.gold ?? "-"}s, silver ${ev.medals?.silver ?? "-"}s, bronze ${ev.medals?.bronze ?? "-"}s.`,
-    pursuit: `Evade ${ev.opponents} Meridian PD units for ${ev.pursuitSeconds ?? 30} seconds. Break away to trigger the search, or keep the pursuit alive until it is called off. Do not stop near a unit.`,
+    pursuit: `Evade ${ev.opponents} Meridian PD units for ${ev.pursuitSeconds ?? 30} seconds. Break away to trigger the search, or keep the pursuit alive until it is called off. Do not stop near a unit.${medals ? ` Clean-escape medals (wall + traffic hits): gold ${medals.gold}, silver <= ${medals.silver}, bronze <= ${medals.bronze}.` : ""}`,
   };
 
   return `<div class="screen" data-testid="screen-briefing">

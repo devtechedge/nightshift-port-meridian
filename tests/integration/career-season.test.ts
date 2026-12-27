@@ -15,6 +15,7 @@ interface RunLog {
   position: number;
   time: number;
   reason: string;
+  medal: string | null;
 }
 
 function raceEvent(save: CareerSave, ev: EventConfig, carId: string, seed = 20261225): { result: ReturnType<typeof runAutopilotSession>; carId: string } {
@@ -199,9 +200,9 @@ describe("career integration flow", () => {
         const { result, attempts, save: raced, carId } = winEvent(save, ev);
         save = setCurrentCar(raced, carId);
         expect(result.finished, `${ev.id} should finish`).toBe(true);
-        log.push({ eventId: ev.id, carId, success: result.success, position: result.position, time: result.totalTime, reason: result.reason });
+        log.push({ eventId: ev.id, carId, success: result.success, position: result.position, time: result.totalTime, reason: result.reason, medal: result.result?.medal ?? null });
         // eslint-disable-next-line no-console
-        console.log(`[season] ${ev.id.padEnd(9)} ${result.success ? "CLEAR" : "FAIL "} P${result.position} ${result.totalTime.toFixed(1)}s attempts=${attempts} car=${carId} cash=${save.cash} owned=${save.ownedCars.map((o) => o.carId + ":" + o.upgrades.length).join(",")}`);
+        console.log(`[season] ${ev.id.padEnd(9)} ${result.success ? "CLEAR" : "FAIL "} P${result.position} ${result.totalTime.toFixed(1)}s attempts=${attempts} car=${carId} medal=${result.result?.medal ?? "-"} cash=${save.cash} owned=${save.ownedCars.map((o) => o.carId + ":" + o.upgrades.length).join(",")}`);
         expect(result.success, `${ev.id} (${ev.mode}) should be winnable within ${attempts} attempts: ${result.reason}`).toBe(true);
         const applied = applyRaceResult(save, ev, {
           mode: ev.mode,
@@ -238,7 +239,7 @@ describe("career integration flow", () => {
     console.log(`[season] ${log.filter((l) => l.position === 1).length}/${log.length} wins; final cash $${save.cash}; rep ${save.rep}; cars ${save.ownedCars.length}`);
     for (const l of log) {
       // eslint-disable-next-line no-console
-      console.log(`[season] ${l.eventId.padEnd(9)} ${l.success ? "CLEAR" : "FAIL "} P${l.position} ${l.time.toFixed(1)}s ${l.carId}`);
+      console.log(`[season] ${l.eventId.padEnd(9)} ${l.success ? "CLEAR" : "FAIL "} P${l.position} ${l.time.toFixed(1)}s ${l.carId} ${l.medal ?? "-"}`);
     }
   }, 900000);
 

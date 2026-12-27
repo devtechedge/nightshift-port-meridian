@@ -1,83 +1,82 @@
-$ vitest run tests/integration/career-season.test.ts
 
- RUN  v4.1.12 C:/Users/Devayan Mandal/Documents/GitHub/nightshift-port-meridian
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mC:/Users/Devayan Mandal/Documents/GitHub/nightshift-port-meridian[39m
 
-stdout | tests/integration/career-season.test.ts > career integration flow > plays the whole career from a fresh save to the Meridian Crown and after-hours
-[season] pro-01    CLEAR P1 64.9s attempts=1 car=ardoise-rive cash=12000 owned=ardoise-rive:0
-[season] pro-02    CLEAR P1 62.4s attempts=1 car=ardoise-rive cash=14500 owned=ardoise-rive:0
-[season] ch1-01    CLEAR P1 122.2s attempts=1 car=ardoise-rive cash=18000 owned=ardoise-rive:0
-[season] ch1-02    CLEAR P1 72.7s attempts=6 car=ardoise-rive cash=700 owned=ardoise-rive:1
-[season] ch1-03    CLEAR P1 166.8s attempts=1 car=ardoise-rive cash=7700 owned=ardoise-rive:1
-[season] ch1-04    CLEAR P1 15.1s attempts=1 car=ardoise-rive cash=15175 owned=ardoise-rive:1
-[season] ch1-05    CLEAR P1 65.6s attempts=1 car=ardoise-rive cash=22525 owned=ardoise-rive:1
-[season] ch1-final CLEAR P1 60.1s attempts=6 car=ardoise-rive cash=320 owned=ardoise-rive:4
-[season] ch2-01    CLEAR P1 181.1s attempts=11 car=ardoise-rive cash=14320 owned=ardoise-rive:4,ardoise-rive-cup:0
-[season] ch2-02    CLEAR P1 71.8s attempts=10 car=ardoise-rive cash=26320 owned=ardoise-rive:4,ardoise-rive-cup:0
-[season] ch2-03    CLEAR P1 173.5s attempts=1 car=ardoise-rive-cup cash=39970 owned=ardoise-rive:4,ardoise-rive-cup:0
-[season] ch2-04    CLEAR P1 16.1s attempts=18 car=fennec-r19 cash=3920 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1
-[season] ch2-05    CLEAR P1 35.0s attempts=1 car=ardoise-rive-cup cash=18620 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1
-[season] ch2-final CLEAR P1 255.4s attempts=10 car=fennec-r19 cash=33620 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1
-[season] ch3-01    CLEAR P1 67.4s attempts=1 car=kestrel-sable-rs cash=57620 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0
-[season] ch3-02    CLEAR P1 153.8s attempts=1 car=kestrel-sable-rs cash=77620 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0
-[season] ch3-03    CLEAR P1 116.9s attempts=1 car=kestrel-sable-rs cash=99620 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0
-[season] ch3-04    CLEAR P1 73.8s attempts=1 car=kestrel-sable-rs cash=119620 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0
-[season] ch3-05    CLEAR P1 141.8s attempts=1 car=kestrel-sable-rs cash=143350 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0
-[season] ch3-final CLEAR P1 76.7s attempts=1 car=kestrel-sable-rs cash=167350 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0
-[season] ch4-01    CLEAR P1 76.2s attempts=1 car=fennec-r19-gtp cash=205350 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:0
-[season] ch4-02    CLEAR P1 134.8s attempts=3 car=fennec-r19-gtp cash=237350 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:0
-[season] ch4-03    CLEAR P1 67.0s attempts=1 car=fennec-r19-gtp cash=271350 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:0
-[season] ch4-04    CLEAR P1 16.3s attempts=6 car=fennec-r19-gtp cash=38050 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5
-[season] ch4-05    CLEAR P1 24.9s attempts=1 car=fennec-r19-gtp cash=71650 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5
-[season] ch4-final CLEAR P1 153.7s attempts=1 car=fennec-r19-gtp cash=109450 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5
-[season] ah-01     CLEAR P1 153.6s attempts=1 car=fennec-r19-gtp cash=188200 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-02     CLEAR P1 223.4s attempts=1 car=fennec-r19-gtp cash=219700 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-03     CLEAR P1 217.6s attempts=1 car=fennec-r19-gtp cash=253300 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-04     CLEAR P1 162.1s attempts=1 car=fennec-r19-gtp cash=287300 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-05     CLEAR P1 65.3s attempts=1 car=fennec-r19-gtp cash=321300 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-06     CLEAR P1 52.6s attempts=1 car=fennec-r19-gtp cash=352800 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-07     CLEAR P1 119.7s attempts=1 car=fennec-r19-gtp cash=382700 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] ah-08     CLEAR P1 16.5s attempts=1 car=fennec-r19-gtp cash=410700 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:1,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
-[season] 34/34 wins; final cash $448500; rep 5713; cars 6
-[season] pro-01    CLEAR P1 64.9s ardoise-rive
-[season] pro-02    CLEAR P1 62.4s ardoise-rive
-[season] ch1-01    CLEAR P1 122.2s ardoise-rive
-[season] ch1-02    CLEAR P1 72.7s ardoise-rive
-[season] ch1-03    CLEAR P1 166.8s ardoise-rive
-[season] ch1-04    CLEAR P1 15.1s ardoise-rive
-[season] ch1-05    CLEAR P1 65.6s ardoise-rive
-[season] ch1-final CLEAR P1 60.1s ardoise-rive
-[season] ch2-01    CLEAR P1 181.1s ardoise-rive
-[season] ch2-02    CLEAR P1 71.8s ardoise-rive
-[season] ch2-03    CLEAR P1 173.5s ardoise-rive-cup
-[season] ch2-04    CLEAR P1 16.1s fennec-r19
-[season] ch2-05    CLEAR P1 35.0s ardoise-rive-cup
-[season] ch2-final CLEAR P1 255.4s fennec-r19
-[season] ch3-01    CLEAR P1 67.4s kestrel-sable-rs
-[season] ch3-02    CLEAR P1 153.8s kestrel-sable-rs
-[season] ch3-03    CLEAR P1 116.9s kestrel-sable-rs
-[season] ch3-04    CLEAR P1 73.8s kestrel-sable-rs
-[season] ch3-05    CLEAR P1 141.8s kestrel-sable-rs
-[season] ch3-final CLEAR P1 76.7s kestrel-sable-rs
-[season] ch4-01    CLEAR P1 76.2s fennec-r19-gtp
-[season] ch4-02    CLEAR P1 134.8s fennec-r19-gtp
-[season] ch4-03    CLEAR P1 67.0s fennec-r19-gtp
-[season] ch4-04    CLEAR P1 16.3s fennec-r19-gtp
-[season] ch4-05    CLEAR P1 24.9s fennec-r19-gtp
-[season] ch4-final CLEAR P1 153.7s fennec-r19-gtp
-[season] ah-01     CLEAR P1 153.6s fennec-r19-gtp
-[season] ah-02     CLEAR P1 223.4s fennec-r19-gtp
-[season] ah-03     CLEAR P1 217.6s fennec-r19-gtp
-[season] ah-04     CLEAR P1 162.1s fennec-r19-gtp
-[season] ah-05     CLEAR P1 65.3s fennec-r19-gtp
-[season] ah-06     CLEAR P1 52.6s fennec-r19-gtp
-[season] ah-07     CLEAR P1 119.7s fennec-r19-gtp
-[season] ah-08     CLEAR P1 16.5s fennec-r19-gtp
+[90mstdout[2m | tests/integration/career-season.test.ts[2m > [22m[2mcareer integration flow[2m > [22m[2mplays the whole career from a fresh save to the Meridian Crown and after-hours
+[22m[39m[season] pro-01    CLEAR P1 64.9s attempts=1 car=ardoise-rive medal=silver cash=12000 owned=ardoise-rive:0
+[season] pro-02    CLEAR P1 62.4s attempts=1 car=ardoise-rive medal=silver cash=14700 owned=ardoise-rive:0
+[season] ch1-01    CLEAR P1 122.2s attempts=1 car=ardoise-rive medal=silver cash=18480 owned=ardoise-rive:0
+[season] ch1-02    CLEAR P1 72.7s attempts=6 car=ardoise-rive medal=silver cash=1660 owned=ardoise-rive:1
+[season] ch1-03    CLEAR P1 166.8s attempts=1 car=ardoise-rive medal=gold cash=9220 owned=ardoise-rive:1
+[season] ch1-04    CLEAR P1 15.1s attempts=1 car=ardoise-rive medal=silver cash=16695 owned=ardoise-rive:1
+[season] ch1-05    CLEAR P1 65.6s attempts=1 car=ardoise-rive medal=bronze cash=24605 owned=ardoise-rive:1
+[season] ch1-final CLEAR P1 60.1s attempts=6 car=ardoise-rive medal=silver cash=2400 owned=ardoise-rive:4
+[season] ch2-01    CLEAR P1 181.1s attempts=11 car=ardoise-rive medal=silver cash=17520 owned=ardoise-rive:4,ardoise-rive-cup:0
+[season] ch2-02    CLEAR P1 71.8s attempts=10 car=ardoise-rive medal=silver cash=30480 owned=ardoise-rive:4,ardoise-rive-cup:0
+[season] ch2-03    CLEAR P1 173.5s attempts=1 car=ardoise-rive-cup medal=gold cash=45170 owned=ardoise-rive:4,ardoise-rive-cup:0
+[season] ch2-04    CLEAR P1 15.3s attempts=18 car=fennec-r19-clubsport medal=gold cash=8570 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0
+[season] ch2-05    CLEAR P1 35.0s attempts=1 car=fennec-r19-clubsport medal=gold cash=25370 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0
+[season] ch2-final CLEAR P1 249.3s attempts=1 car=fennec-r19-clubsport medal=silver cash=43370 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0
+[season] ch3-01    CLEAR P1 67.4s attempts=1 car=kestrel-sable-rs medal=silver cash=70490 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0
+[season] ch3-02    CLEAR P1 153.8s attempts=1 car=kestrel-sable-rs medal=silver cash=92090 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0
+[season] ch3-03    CLEAR P1 116.9s attempts=1 car=kestrel-sable-rs medal=- cash=115850 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0
+[season] ch3-04    CLEAR P1 73.8s attempts=1 car=kestrel-sable-rs medal=silver cash=135850 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0
+[season] ch3-05    CLEAR P1 141.8s attempts=1 car=kestrel-sable-rs medal=silver cash=159580 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0
+[season] ch3-final CLEAR P1 76.7s attempts=1 car=kestrel-sable-rs medal=silver cash=185500 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0
+[season] ch4-01    CLEAR P1 76.2s attempts=1 car=fennec-r19-gtp medal=silver cash=226540 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:0
+[season] ch4-02    CLEAR P1 134.8s attempts=3 car=fennec-r19-gtp medal=silver cash=261100 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:0
+[season] ch4-03    CLEAR P1 67.0s attempts=1 car=fennec-r19-gtp medal=silver cash=297820 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:0
+[season] ch4-04    CLEAR P1 16.3s attempts=6 car=fennec-r19-gtp medal=silver cash=67240 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5
+[season] ch4-05    CLEAR P1 24.9s attempts=1 car=fennec-r19-gtp medal=gold cash=103400 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5
+[season] ch4-final CLEAR P1 153.7s attempts=1 car=fennec-r19-gtp medal=silver cash=146600 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5
+[season] ah-01     CLEAR P1 153.6s attempts=1 car=fennec-r19-gtp medal=silver cash=231350 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-02     CLEAR P1 223.4s attempts=1 car=fennec-r19-gtp medal=silver cash=265250 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-03     CLEAR P1 217.6s attempts=1 car=fennec-r19-gtp medal=silver cash=301410 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-04     CLEAR P1 162.1s attempts=1 car=fennec-r19-gtp medal=silver cash=338130 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-05     CLEAR P1 65.3s attempts=1 car=fennec-r19-gtp medal=silver cash=374850 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-06     CLEAR P1 52.6s attempts=1 car=fennec-r19-gtp medal=gold cash=408750 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-07     CLEAR P1 119.7s attempts=1 car=fennec-r19-gtp medal=- cash=438650 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] ah-08     CLEAR P1 16.5s attempts=1 car=fennec-r19-gtp medal=gold cash=466650 owned=ardoise-rive:4,ardoise-rive-cup:0,fennec-r19:0,okami-kaze:0,fennec-r19-clubsport:0,kestrel-sable-rs:0,fennec-r19-gtp:5,aurelis-nerva:0
+[season] 34/34 wins; final cash $509850; rep 6260; cars 8
+[season] pro-01    CLEAR P1 64.9s ardoise-rive silver
+[season] pro-02    CLEAR P1 62.4s ardoise-rive silver
+[season] ch1-01    CLEAR P1 122.2s ardoise-rive silver
+[season] ch1-02    CLEAR P1 72.7s ardoise-rive silver
+[season] ch1-03    CLEAR P1 166.8s ardoise-rive gold
+[season] ch1-04    CLEAR P1 15.1s ardoise-rive silver
+[season] ch1-05    CLEAR P1 65.6s ardoise-rive bronze
+[season] ch1-final CLEAR P1 60.1s ardoise-rive silver
+[season] ch2-01    CLEAR P1 181.1s ardoise-rive silver
+[season] ch2-02    CLEAR P1 71.8s ardoise-rive silver
+[season] ch2-03    CLEAR P1 173.5s ardoise-rive-cup gold
+[season] ch2-04    CLEAR P1 15.3s fennec-r19-clubsport gold
+[season] ch2-05    CLEAR P1 35.0s fennec-r19-clubsport gold
+[season] ch2-final CLEAR P1 249.3s fennec-r19-clubsport silver
+[season] ch3-01    CLEAR P1 67.4s kestrel-sable-rs silver
+[season] ch3-02    CLEAR P1 153.8s kestrel-sable-rs silver
+[season] ch3-03    CLEAR P1 116.9s kestrel-sable-rs -
+[season] ch3-04    CLEAR P1 73.8s kestrel-sable-rs silver
+[season] ch3-05    CLEAR P1 141.8s kestrel-sable-rs silver
+[season] ch3-final CLEAR P1 76.7s kestrel-sable-rs silver
+[season] ch4-01    CLEAR P1 76.2s fennec-r19-gtp silver
+[season] ch4-02    CLEAR P1 134.8s fennec-r19-gtp silver
+[season] ch4-03    CLEAR P1 67.0s fennec-r19-gtp silver
+[season] ch4-04    CLEAR P1 16.3s fennec-r19-gtp silver
+[season] ch4-05    CLEAR P1 24.9s fennec-r19-gtp gold
+[season] ch4-final CLEAR P1 153.7s fennec-r19-gtp silver
+[season] ah-01     CLEAR P1 153.6s fennec-r19-gtp silver
+[season] ah-02     CLEAR P1 223.4s fennec-r19-gtp silver
+[season] ah-03     CLEAR P1 217.6s fennec-r19-gtp silver
+[season] ah-04     CLEAR P1 162.1s fennec-r19-gtp silver
+[season] ah-05     CLEAR P1 65.3s fennec-r19-gtp silver
+[season] ah-06     CLEAR P1 52.6s fennec-r19-gtp gold
+[season] ah-07     CLEAR P1 119.7s fennec-r19-gtp -
+[season] ah-08     CLEAR P1 16.5s fennec-r19-gtp gold
 
- ✓ tests/integration/career-season.test.ts (4 tests) 26124ms
-     ✓ plays the whole career from a fresh save to the Meridian Crown and after-hours  25921ms
+ [32m✓[39m tests/integration/career-season.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 17650[2mms[22m[39m
+     [33m[2m✓[22m[39m plays the whole career from a fresh save to the Meridian Crown and after-hours [33m 17495[2mms[22m[39m
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  03:57:09
-   Duration  26.85s (transform 350ms, setup 0ms, import 558ms, tests 26.12s, environment 0ms)
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 04:57:00
+[2m   Duration [22m 18.27s[2m (transform 196ms, setup 0ms, import 534ms, tests 17.65s, environment 0ms)[22m
 

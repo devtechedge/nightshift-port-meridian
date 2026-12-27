@@ -17,6 +17,7 @@ import {
   type VehicleConfig,
 } from "../data/index";
 import { cloneSave, defaultOwnedCar } from "../persistence/save";
+import { medalForEvent } from "./medals";
 import {
   applyCustomisationPhysics,
   applyUpgrades,
@@ -232,29 +233,26 @@ export interface SettleResult {
 }
 
 /** Cash + reputation for a finished race, before mutating the save. */
-export function computeRewards(event: EventConfig, opts: { position: number; success: boolean; totalRacers: number; wallHits: number; driftScore: number; lapTimes: number[]; bestLap: number | null; mode: string; medal?: "gold" | "silver" | "bronze" | null }): SettleResult {
+export function computeRewards(event: EventConfig, opts: { position: number; success: boolean; totalRacers: number; wallHits: number; trafficHits?: number; driftScore: number; lapTimes: number[]; bestLap: number | null; mode: string; totalTime?: number; medal?: "gold" | "silver" | "bronze" | null }): SettleResult {
   const { position, success, wallHits } = opts;
   let cashFactor = 0;
   let repFactor = 0;
-  let medal: "gold" | "silver" | "bronze" | null = opts.medal ?? null;
+  let medal: "gold" | "silver" | "bronze" | null = opts.medal ?? medalForEvent(event, {
+    mode: opts.mode,
+    success,
+    totalTime: opts.totalTime ?? opts.lapTimes.reduce((a, b) => a + b, 0),
+    bestLap: opts.bestLap,
+    driftScore: opts.driftScore,
+    wallHits,
+    trafficHits: opts.trafficHits ?? 0,
+  });
 
   if (opts.mode === "drift") {
     cashFactor = success ? 1 : 0.25;
     repFactor = success ? 1 : 0.25;
-    if (!medal && event.medals && opts.driftScore > 0) {
-      if (opts.driftScore >= event.medals.gold) medal = "gold";
-      else if (opts.driftScore >= event.medals.silver) medal = "silver";
-      else if (opts.driftScore >= event.medals.bronze) medal = "bronze";
-    }
   } else if (opts.mode === "time-attack") {
     cashFactor = success ? 1 : 0.2;
     repFactor = success ? 1 : 0.2;
-    if (!medal && event.medals) {
-      const best = opts.bestLap ?? opts.lapTimes[0] ?? Infinity;
-      if (best <= event.medals.gold) medal = "gold";
-      else if (best <= event.medals.silver) medal = "silver";
-      else if (best <= event.medals.bronze) medal = "bronze";
-    }
   } else if (opts.mode === "pursuit") {
     cashFactor = success ? 1 : 0.15;
     repFactor = success ? 1 : 0.15;
@@ -343,6 +341,7 @@ export function applyRaceResult(
     driftScore: result.driftScore,
     lapTimes: result.lapTimes,
     bestLap: result.bestLap,
+    totalTime: result.totalTime,
     mode: result.mode,
     medal: result.medal ?? null,
   });

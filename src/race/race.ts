@@ -21,6 +21,7 @@ import { NEUTRAL_INPUT, PHYSICS_DT, VehicleSim, type ControlInput } from "../veh
 import { computeRatings } from "../vehicle/engine";
 import { DriverAI, type DriverParams } from "../ai/driver";
 import { arcDelta, locateOnTrack, positionAt, sampleAt, type TrackLocation, type TrackModel } from "./track";
+import { medalForEvent, type Medal } from "../career/medals";
 import { GHOST_INTERVAL, GHOST_MAX_FRAMES, GHOST_MIN_FRAMES, quantizeGhostFrame } from "./ghost";
 import { clamp, mulberry32 } from "../util/rng";
 
@@ -1417,27 +1418,11 @@ export class RaceSession {
     const totalTime = p.finishTime ?? this.simTime - this.raceStartTime;
     let success = progressSuccess;
     let finalReason = reason;
-    let medal: "gold" | "silver" | "bronze" | null = null;
-    const medals = this.event?.medals;
     if (this.mode === "drift") {
       // Completing the route clears the trial; medals reward sustained slides.
       success = progressSuccess;
-      const score = p.driftScore;
-      const gold = medals?.gold ?? this.event?.driftTarget ?? 0;
-      const silver = medals?.silver ?? gold * 0.6;
-      const bronze = medals?.bronze ?? gold * 0.3;
-      if (score >= gold) medal = "gold";
-      else if (score >= silver) medal = "silver";
-      else if (score >= bronze) medal = "bronze";
-      finalReason = `Drift score ${Math.round(score)} (${medal ? `${medal} medal` : "no medal"})`;
     } else if (this.mode === "time-attack") {
       success = true;
-      const best = p.bestLap ?? p.lapTimes[0] ?? Infinity;
-      if (medals) {
-        if (best <= medals.gold) medal = "gold";
-        else if (best <= medals.silver) medal = "silver";
-        else if (best <= medals.bronze) medal = "bronze";
-      }
     } else if (this.mode === "drag") {
       success = p.position === 1;
       finalReason = success ? "Drag won" : `Finished P${p.position}`;
@@ -1450,6 +1435,16 @@ export class RaceSession {
       success = p.position === 1;
       if (!success) finalReason = `Finished P${p.position}`;
     }
+    const medal: Medal = medalForEvent(this.event, {
+      mode: this.mode,
+      success,
+      totalTime,
+      bestLap: p.bestLap,
+      driftScore: p.driftScore,
+      wallHits: p.wallHits,
+      trafficHits: p.trafficHits,
+    });
+    if (this.mode === "drift") finalReason = `Drift score ${Math.round(p.driftScore)} (${medal ? `${medal} medal` : "no medal"})`;
 
     const leaderTime = this.racers.filter((r) => r.finished).sort((a, b) => (a.finishTime ?? 0) - (b.finishTime ?? 0))[0]?.finishTime ?? null;
     const standings: RaceStanding[] = [...this.racers]
