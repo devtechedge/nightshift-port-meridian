@@ -4,7 +4,7 @@
   "blenderBuildHash": "6dba84d904e6",
   "architecture": "ARM64",
   "platform": "Windows-11-10.0.26300-SP0",
-  "generatedAt": "2026-12-27T01:07:00+00:00",
+  "generatedAt": "2026-12-27T12:08:20+00:00",
   "dataFile": "data/cars.json",
   "dataSha256": "f9e3fe7b9f091799d485ef296a765f1d915fccc055fe7da08fe916098a667c0c",
   "summary": {
@@ -18,8 +18,8 @@
     "totalLodTriangles": 317664,
     "minLodRatio": 0.228,
     "maxLodRatio": 0.2395,
-    "totalBytes": 34910640,
-    "totalLodBytes": 8098420,
+    "totalBytes": 34702544,
+    "totalLodBytes": 8022132,
     "tolerance": {
       "length": "max(0.02 m, 1%)",
       "width": "0.035 m",
@@ -140,14 +140,14 @@
         "minY": 0.0
       },
       "triangles": 49846,
-      "vertices": 43297,
-      "bytes": 1269604,
-      "sha256": "f52cb8120570a459d2fe7119d45827914fe06ee04879f0bb7c9d92fed6ba44cf",
+      "vertices": 42939,
+      "bytes": 1261012,
+      "sha256": "bfa1e884d7927e24db620a343f27766598257c9dfc3636971aa1acac17a49a23",
       "file": "public/assets/cars/ardoise-rive.glb",
       "lodTriangles": 11726,
       "lodRatio": 0.2352,
-      "lodBytes": 302992,
-      "lodSha256": "73701bbab5b76e67717096b5fd4dfc6830dceceddf14cb3cd237978ab9b177d3",
+      "lodBytes": 299172,
+      "lodSha256": "59101125b33380737044713c141c5e5bf187e6605553e9402f031802f7f90d38",
       "lodFile": "public/assets/cars/ardoise-rive-lod.glb",
       "bounds": {
         "min": [
@@ -527,14 +527,14 @@
         "minY": 0.0
       },
       "triangles": 50640,
-      "vertices": 43886,
-      "bytes": 1287900,
-      "sha256": "e67467db6fafc4637ce13823e8fb71c6d0cca0b3aea07c0225f37264d739b2f3",
+      "vertices": 43510,
+      "bytes": 1278872,
+      "sha256": "be40b32daf64b545fc4b99045f92f2be9f943a79b8e6fe6aa1cb861743b87fbe",
       "file": "public/assets/cars/fennec-r19.glb",
       "lodTriangles": 11897,
       "lodRatio": 0.2349,
-      "lodBytes": 303300,
-      "lodSha256": "6a352159b53c06843098b991b787fe6ea8318eea6d660c31d34ed487fc168c97",
+      "lodBytes": 299340,
+      "lodSha256": "363d2e4ee18cb70d7891b127fc45b88a4f2bb221528f406d4022cc16c8237807",
       "lodFile": "public/assets/cars/fennec-r19-lod.glb",
       "bounds": {
         "min": [
@@ -914,14 +914,14 @@
         "minY": 0.0
       },
       "triangles": 56566,
-      "vertices": 50758,
-      "bytes": 1476880,
-      "sha256": "fe772a6bfe5485b8103301d592b35492114ca565d53039531f0038981c5d1fc2",
+      "vertices": 50412,
+      "bytes": 1468576,
+      "sha256": "62e908e3e906495bd0ef0b2eb96951011dd24aed8d4cd01e0af8fa87a5720908",
       "file": "public/assets/cars/okami-kaze.glb",
       "lodTriangles": 13097,
       "lodRatio": 0.2315,
-      "lodBytes": 338180,
-      "lodSha256": "8a44866c6544c9ebef5ea1cc4041befd684155f6c7aaa21819715974872fc7c2",
+      "lodBytes": 334844,
+      "lodSha256": "51521caec6b25c0ea817836c6e062c5b318e22aea6b4ec8afa20e4370f4f160c",
       "lodFile": "public/assets/cars/okami-kaze-lod.glb",
       "bounds": {
         "min": [
@@ -1301,14 +1301,14 @@
         "minY": 0.0
       },
       "triangles": 53356,
-      "vertices": 46622,
-      "bytes": 1370528,
-      "sha256": "38890027bf992457db76e48c70dd2d518ee20cbdfd351e296bcb4e13a5ea116a",
+      "vertices": 46294,
+      "bytes": 1362656,
+      "sha256": "d072c2bc1c477c1d8c0d86e89312dafcc1821b75aba85007ebc945f0d78dfb6b",
       "file": "public/assets/cars/solis-tempest.glb",
       "lodTriangles": 12778,
       "lodRatio": 0.2395,
-      "lodBytes": 323828,
-      "lodSha256": "643903fe260c5c4dbaa2f8bb2807f60471c8bf0d8726008ff712a80d77e8aea7",
+      "lodBytes": 320444,
+      "lodSha256": "c13f70a6f514dbc4a91119134954505fa430f826fe4998e3be32503dadae62fb",
       "lodFile": "public/assets/cars/solis-tempest-lod.glb",
       "bounds": {
         "min": [
@@ -1688,14 +1688,14 @@
         "minY": 0.0
       },
       "triangles": 51312,
-      "vertices": 45006,
-      "bytes": 1316072,
-      "sha256": "93994760c17522a02de4dd6ca3c364c602905a48f233a06e5491cf27e285650b",
+      "vertices": 44724,
+      "bytes": 1309304,
+      "sha256": "5b93c73b7bbb7a2bcd82aab57355697a85323886a2bdf37b2b7e1fc8242c9510",
       "file": "public/assets/cars/halden-k4.glb",
       "lodTriangles": 12073,
       "lodRatio": 0.2353,
-      "lodBytes": 308372,
-      "lodSha256": "f63f2def6eb7402ac559823201775ff1cfa26ba47ad534ffc3c4e004310efc73",
+      "lodBytes": 305204,
+      "lodSha256": "9ee16a8b6971bb41881c486001e083604c9ece765c5c41fe2946ef267832ebca",
       "lodFile": "public/assets/cars/halden-k4-lod.glb",
       "bounds": {
         "min": [
@@ -2075,14 +2075,14 @@
         "minY": 0.0
       },
       "triangles": 51912,
-      "vertices": 45549,
-      "bytes": 1336180,
-      "sha256": "f4e9074dfe08ac35aa4340beffdb3e5b787d2410f468acf7d77a592d06d04d39",
+      "vertices": 45234,
+      "bytes": 1328620,
+      "sha256": "eba61c507218116bbce0f678259287593747f63d95a97661cba8c18f29d39637",
       "file": "public/assets/cars/ardoise-rive-cup.glb",
       "lodTriangles": 12219,
       "lodRatio": 0.2354,
-      "lodBytes": 317348,
-      "lodSha256": "1cbb5cab0247e1bba20da4b07183cb9f86212f089b8cbedcb4be29aa48c50318",
+      "lodBytes": 314228,
+      "lodSha256": "99b70e813c1774add1ef03f8c79d40a5bc59204ffe621a03c81a982fe3cd6525",
       "lodFile": "public/assets/cars/ardoise-rive-cup-lod.glb",
       "bounds": {
         "min": [
@@ -2462,14 +2462,14 @@
         "minY": 0.0
       },
       "triangles": 55914,
-      "vertices": 49097,
-      "bytes": 1437560,
-      "sha256": "1b2114db94b3591c04d218e34ed57f092b39d9e8fdb6f189899bc4bd82bd9007",
+      "vertices": 48746,
+      "bytes": 1429132,
+      "sha256": "f00b3e7844df5a578b5ff379c5631df6007658b1b67bb43057931e2f9cf94f96",
       "file": "public/assets/cars/fennec-r19-clubsport.glb",
       "lodTriangles": 13074,
       "lodRatio": 0.2338,
-      "lodBytes": 329056,
-      "lodSha256": "55b58320a2409e631548f864fc6131235578de95b5d891608552a61288488e4b",
+      "lodBytes": 326056,
+      "lodSha256": "a22f3285c6540768618f9c788357a325a173c9fd7806a377f1e4be8cdf36af0f",
       "lodFile": "public/assets/cars/fennec-r19-clubsport-lod.glb",
       "bounds": {
         "min": [
@@ -2849,14 +2849,14 @@
         "minY": 0.0
       },
       "triangles": 55830,
-      "vertices": 49352,
-      "bytes": 1443236,
-      "sha256": "089c3dd3a783c9f273f00b38bcd518fa12d921205321fa3abe1d4e23206b408c",
+      "vertices": 49012,
+      "bytes": 1435076,
+      "sha256": "04a5ceab7c1fc34019667ef68d81e8321246942d7a06d2395497cb7e7b1c89fc",
       "file": "public/assets/cars/okami-raijin.glb",
       "lodTriangles": 13048,
       "lodRatio": 0.2337,
-      "lodBytes": 332504,
-      "lodSha256": "10a9c2eb2c5b2300e47afb0ea678ab0ab06c42119cfd8d76d1e89ff40c0eb2a2",
+      "lodBytes": 329720,
+      "lodSha256": "db687a6186d747461ff2767f536342275945d84b3068d3cae4c7cb2d76dcda72",
       "lodFile": "public/assets/cars/okami-raijin-lod.glb",
       "bounds": {
         "min": [
@@ -3236,14 +3236,14 @@
         "minY": 0.0
       },
       "triangles": 55492,
-      "vertices": 48894,
-      "bytes": 1422968,
-      "sha256": "3e4113c97c15406418655c5079bbd03496f3f61fe998fd543a6db03fb8db3537",
+      "vertices": 48540,
+      "bytes": 1414472,
+      "sha256": "3bd5defeb66ba77c59659ca8316f0bdf86dc8acf22ff580b08422c34e2643b1b",
       "file": "public/assets/cars/lumin-arc.glb",
       "lodTriangles": 12836,
       "lodRatio": 0.2313,
-      "lodBytes": 324112,
-      "lodSha256": "c576d99ebb53d9ca2db64dd29370e5edf01bffcd0e5d6cff685a178dddd9acee",
+      "lodBytes": 319864,
+      "lodSha256": "27f2a07b8cc948bf84507888d2c92af541347df75f034d2ae44e825d8aad5fe8",
       "lodFile": "public/assets/cars/lumin-arc-lod.glb",
       "bounds": {
         "min": [
@@ -3623,14 +3623,14 @@
         "minY": 0.0
       },
       "triangles": 55420,
-      "vertices": 48028,
-      "bytes": 1405940,
-      "sha256": "cc22d026f25a6c0781c05deeddd5cca71d4ff8b1979f657f9c5916f15a4d81fe",
+      "vertices": 47725,
+      "bytes": 1398668,
+      "sha256": "ce0418231d08a1f65635674e24c5248ea71c6870c9a40dd3111ef2c54eb2cc71",
       "file": "public/assets/cars/halden-k4-touring.glb",
       "lodTriangles": 12919,
       "lodRatio": 0.2331,
-      "lodBytes": 330700,
-      "lodSha256": "e184beabb8e4eef6eba7e409886158793042eff161d33b6e6fb9d37c523feee7",
+      "lodBytes": 326640,
+      "lodSha256": "9304b12d41d5121dff7902d35f1f8199ad9a344b2bc3cf3a269a190e12ef615f",
       "lodFile": "public/assets/cars/halden-k4-touring-lod.glb",
       "bounds": {
         "min": [
@@ -4010,14 +4010,14 @@
         "minY": 0.0
       },
       "triangles": 58120,
-      "vertices": 50368,
-      "bytes": 1472816,
-      "sha256": "00eb3fc0e30856e849e617ac67de4e30aedbdf6f14a889eab575640838f3cc09",
+      "vertices": 50034,
+      "bytes": 1464796,
+      "sha256": "a3df455f40b0ea89a68c24d14bfe5e1e384ecf7da3d8e4fd0b8e20c9c7e7724b",
       "file": "public/assets/cars/kestrel-sable-gt.glb",
       "lodTriangles": 13556,
       "lodRatio": 0.2332,
-      "lodBytes": 346712,
-      "lodSha256": "097a11ee262fa09e8c63cc8eaced70c6746fae2a543aa24d936f4a0b3fb2abe9",
+      "lodBytes": 344048,
+      "lodSha256": "87c74f14293e5f44fbc6b26402a4104c8989e86a97d63a9c92b2285ee8065246",
       "lodFile": "public/assets/cars/kestrel-sable-gt-lod.glb",
       "bounds": {
         "min": [
@@ -4397,14 +4397,14 @@
         "minY": 0.0
       },
       "triangles": 55680,
-      "vertices": 47793,
-      "bytes": 1408100,
-      "sha256": "6becf5b3775ae17ce1f2b7eb70086e0e79e521b29f98cb065bf97700503a99fe",
+      "vertices": 47483,
+      "bytes": 1400660,
+      "sha256": "93e26783491b657b2d22edb0b14cc147f22f2dead62f9a183db6a2dbc57d4fa3",
       "file": "public/assets/cars/solis-tempest-gt.glb",
       "lodTriangles": 13240,
       "lodRatio": 0.2378,
-      "lodBytes": 334164,
-      "lodSha256": "c01f1a4e85ba4ab50ef8a939bcd4e66682b758c0d3a8664830270f23250717ed",
+      "lodBytes": 331380,
+      "lodSha256": "8649d8c23aab4b846aa266de618a7124e6a9b50de62d16eed160685ce9e6d57c",
       "lodFile": "public/assets/cars/solis-tempest-gt-lod.glb",
       "bounds": {
         "min": [
@@ -4784,14 +4784,14 @@
         "minY": 0.0
       },
       "triangles": 57784,
-      "vertices": 50283,
-      "bytes": 1472204,
-      "sha256": "78941ca3d8354b8df7423dd361ee590ea736fa0f5f0709498cf2fcf5296efbb7",
+      "vertices": 49941,
+      "bytes": 1463992,
+      "sha256": "53cf25118e6593d65df7ac1fe3947dc800b98098ea43fba46180c334adefade1",
       "file": "public/assets/cars/marinelli-tessa.glb",
       "lodTriangles": 13312,
       "lodRatio": 0.2304,
-      "lodBytes": 341680,
-      "lodSha256": "546dca117713a64675f34895e03fa099b9795ce1cfaca03b3b82ba95a9838ae9",
+      "lodBytes": 339112,
+      "lodSha256": "2fdf76d047f002614f36f7dac05cbe6a1df9e8ff2cc37a5e41ba5901baa456a4",
       "lodFile": "public/assets/cars/marinelli-tessa-lod.glb",
       "bounds": {
         "min": [
@@ -5171,14 +5171,14 @@
         "minY": 0.0
       },
       "triangles": 55562,
-      "vertices": 48137,
-      "bytes": 1412472,
-      "sha256": "f310fcde8bc8c57d15ea684409c7f28341a94ddd4cf59501b473df154501e898",
+      "vertices": 47791,
+      "bytes": 1404168,
+      "sha256": "280d7755ac5e7dff15f0591e4d26441998df7348358b5e0775cf1a65a7112847",
       "file": "public/assets/cars/kestrel-sable-rs.glb",
       "lodTriangles": 12957,
       "lodRatio": 0.2332,
-      "lodBytes": 332656,
-      "lodSha256": "c5bfa7c20eb0b768855ee269efed038df49fc6ad6d1484ee7beecb2f5ad7fe40",
+      "lodBytes": 330064,
+      "lodSha256": "b87706e27e6cd1ac5160a8af40d9d386eba24a7898996d23112f927c314eb4dd",
       "lodFile": "public/assets/cars/kestrel-sable-rs-lod.glb",
       "bounds": {
         "min": [
@@ -5558,14 +5558,14 @@
         "minY": 0.0
       },
       "triangles": 54652,
-      "vertices": 46952,
-      "bytes": 1377996,
-      "sha256": "3cbba4975a690003f0c065a5b2942740dcc570ad4ed079729e72635ae95ff3a1",
+      "vertices": 46617,
+      "bytes": 1369956,
+      "sha256": "ce26df3f71626939a8b9362494ae4cfae0edb4c39153c42d4e3a6b695d029971",
       "file": "public/assets/cars/blackwell-regent.glb",
       "lodTriangles": 12826,
       "lodRatio": 0.2347,
-      "lodBytes": 326100,
-      "lodSha256": "4feb63153d12ef99acf6e821c3979218ad0f7ebca0419306357a98331fe93090",
+      "lodBytes": 323700,
+      "lodSha256": "60db17346886e3e019249497aaa5a5ad97fa12e91cbfd426af6eb0c562e31f3b",
       "lodFile": "public/assets/cars/blackwell-regent-lod.glb",
       "bounds": {
         "min": [
@@ -5945,14 +5945,14 @@
         "minY": 0.0
       },
       "triangles": 58376,
-      "vertices": 50436,
-      "bytes": 1471840,
-      "sha256": "05582f743e4048145a6569a25de1d3315a3e403c15b13076ae3f6c8fb9e24cc6",
+      "vertices": 50104,
+      "bytes": 1463872,
+      "sha256": "936e606b707863c945c33499a7c34184f4aec94ffd52af9cacbc045ee70e462d",
       "file": "public/assets/cars/lumin-arc-apex.glb",
       "lodTriangles": 13419,
       "lodRatio": 0.2299,
-      "lodBytes": 334012,
-      "lodSha256": "59470e12039b7087ace11369e6807a857d2ca3464f775c64f6cf75dcf5c73fa4",
+      "lodBytes": 331132,
+      "lodSha256": "0c04c9d6311be19fc4b54d25b8619765ce1646b621e6d1f44fff3c6d976dade8",
       "lodFile": "public/assets/cars/lumin-arc-apex-lod.glb",
       "bounds": {
         "min": [
@@ -6332,14 +6332,14 @@
         "minY": 0.0
       },
       "triangles": 61148,
-      "vertices": 54017,
-      "bytes": 1574628,
-      "sha256": "17825d7288a75e892db37733a16b632eed4c9d6ae014d59a745016f1895d2435",
+      "vertices": 53637,
+      "bytes": 1565508,
+      "sha256": "0aba5fc8289338f0f9397044c5f8c00eedf27d262a7418c1c6c130810672f478",
       "file": "public/assets/cars/veyra-corsa.glb",
       "lodTriangles": 14030,
       "lodRatio": 0.2294,
-      "lodBytes": 355688,
-      "lodSha256": "205d342fddd6ba4b73d8bb890cff12763f678d9cbc55888b316dc56e094ea407",
+      "lodBytes": 353168,
+      "lodSha256": "cea7a8db1230f84e57623bd31dd86fdcfc5efdd99308d0182ca8774b7f9fd80c",
       "lodFile": "public/assets/cars/veyra-corsa-lod.glb",
       "bounds": {
         "min": [
@@ -6719,14 +6719,14 @@
         "minY": 0.0
       },
       "triangles": 67302,
-      "vertices": 60178,
-      "bytes": 1747344,
-      "sha256": "860f8e7bfc3d0f4472dcf766e551f3eff8d738c1c43b09e9e05157aac00753b0",
+      "vertices": 59734,
+      "bytes": 1736688,
+      "sha256": "5933eff02b0a57dda72a6916c39f3516d332df7a87d3323b84b00eb083167a95",
       "file": "public/assets/cars/marinelli-tessa-stradale.glb",
       "lodTriangles": 15347,
       "lodRatio": 0.228,
-      "lodBytes": 392732,
-      "lodSha256": "09aea66afc569bb1247b85072444b09ecc856655fcba1a2e51f15d8f30ca4b30",
+      "lodBytes": 388628,
+      "lodSha256": "32aa3b6a0a2684855f0ea464740023fd20cbe7c35a0755bca445d911d350e76d",
       "lodFile": "public/assets/cars/marinelli-tessa-stradale-lod.glb",
       "bounds": {
         "min": [
@@ -7106,14 +7106,14 @@
         "minY": 0.0
       },
       "triangles": 58482,
-      "vertices": 50977,
-      "bytes": 1493120,
-      "sha256": "65ae1c1e1b27ded3906a569281343ab586b8a26cd51ca252421f9905b5d0fdaa",
+      "vertices": 50606,
+      "bytes": 1484216,
+      "sha256": "ed5d2291169f3c668683c6beb06846063b2c51d1bc31fd7511d444cd04725a4b",
       "file": "public/assets/cars/fennec-r19-gtp.glb",
       "lodTriangles": 13636,
       "lodRatio": 0.2332,
-      "lodBytes": 351100,
-      "lodSha256": "f32fffeb51fa7437d7efed94f5a95df7aa80babc299444b4a5b43070528a7405",
+      "lodBytes": 348432,
+      "lodSha256": "654471b4b06980a1f476042c59723f4f3fb2a73f93a68ededc7bcf0542d0136e",
       "lodFile": "public/assets/cars/fennec-r19-gtp-lod.glb",
       "bounds": {
         "min": [
@@ -7493,14 +7493,14 @@
         "minY": 0.0
       },
       "triangles": 56852,
-      "vertices": 49749,
-      "bytes": 1449288,
-      "sha256": "b11837a53a804d72361dce4f44840f5e15b3011549fad33e63e22a014ff949eb",
+      "vertices": 49429,
+      "bytes": 1441608,
+      "sha256": "e3ea18fcf2343434a91447d10f44fad7d4c0a2ad896446c3df729efd170017a8",
       "file": "public/assets/cars/tarn-vind.glb",
       "lodTriangles": 13137,
       "lodRatio": 0.2311,
-      "lodBytes": 328288,
-      "lodSha256": "69dcd4a91b0d43deeef9dee3a62460d7beed77066d41797349941e770a77601c",
+      "lodBytes": 325812,
+      "lodSha256": "2a6ebd402eda6e6936c06711cfe86518ef175721a5e353d7ac6b4d3a7de44d7a",
       "lodFile": "public/assets/cars/tarn-vind-lod.glb",
       "bounds": {
         "min": [
@@ -7880,14 +7880,14 @@
         "minY": 0.0
       },
       "triangles": 60308,
-      "vertices": 52546,
-      "bytes": 1536856,
-      "sha256": "66b280042e95019f2b5916784ca7f01bd45036fb6b82b086974a9bd6eed07886",
+      "vertices": 52220,
+      "bytes": 1529032,
+      "sha256": "a5b5c46cb7009a438ea5d94e8552f2877c893525f614e88326e21c16aab54126",
       "file": "public/assets/cars/blackwell-regent-speed.glb",
       "lodTriangles": 14105,
       "lodRatio": 0.2339,
-      "lodBytes": 357776,
-      "lodSha256": "83b98682cddb518309e4bd2b211fc0bdc64adf025ffc97387d72c15145f5e657",
+      "lodBytes": 355544,
+      "lodSha256": "f953396c2d318bde8be76ab9f9b82de3895aa5ddf3513566789a07cfa7407b87",
       "lodFile": "public/assets/cars/blackwell-regent-speed-lod.glb",
       "bounds": {
         "min": [
@@ -8267,14 +8267,14 @@
         "minY": 0.0
       },
       "triangles": 64202,
-      "vertices": 56623,
-      "bytes": 1650052,
-      "sha256": "d253e8d5366e60ae7f059bd0d050b5f37c3f3eff8556cd62e91ffe71d176b287",
+      "vertices": 56153,
+      "bytes": 1638772,
+      "sha256": "d889b518448f341a4ea6033c3794e1f964d9305f414719c3bb8ab4ee2ba8f361",
       "file": "public/assets/cars/aurelis-nerva.glb",
       "lodTriangles": 14712,
       "lodRatio": 0.2292,
-      "lodBytes": 376376,
-      "lodSha256": "0322e56d8070b48791e6ca015059ea0a9b115c16def8696579ea6ab43fe3e698",
+      "lodBytes": 372848,
+      "lodSha256": "93d7f76640287d618b12a4136e0e3e4f1f37963a0d6d76e6517d9fa10e71fc1b",
       "lodFile": "public/assets/cars/aurelis-nerva-lod.glb",
       "bounds": {
         "min": [
@@ -8654,14 +8654,14 @@
         "minY": 0.0
       },
       "triangles": 56780,
-      "vertices": 49299,
-      "bytes": 1442356,
-      "sha256": "6c75b74e0a0ccc5eb523d63d60da18c89250e30891e2c9cef5e1f478eb82bf37",
+      "vertices": 48846,
+      "bytes": 1431484,
+      "sha256": "18541fa4e3eedcea55868b6e67200a8d43d686e686fe4f56df9eb02b3541321d",
       "file": "public/assets/cars/tarn-storm.glb",
       "lodTriangles": 13173,
       "lodRatio": 0.232,
-      "lodBytes": 333584,
-      "lodSha256": "a8d83f9bc5a617a9e4f27db11abe99c58ffa88ae4e25299aaf31b1eb15b4196e",
+      "lodBytes": 329720,
+      "lodSha256": "2d428265623f66124a815a581176cbeececc3804c4d85042bbd99d649f652413",
       "lodFile": "public/assets/cars/tarn-storm-lod.glb",
       "bounds": {
         "min": [
@@ -9041,14 +9041,14 @@
         "minY": 0.0
       },
       "triangles": 63094,
-      "vertices": 55950,
-      "bytes": 1634700,
-      "sha256": "5873bffa4694a3e8d57965bafafc435fc095632c06691c077ea0ed8b379bed0a",
+      "vertices": 55396,
+      "bytes": 1621404,
+      "sha256": "99e6b8e29352c4e7d961599d798f643356ded00071d60c7c6a2d2bb6db5d0de4",
       "file": "public/assets/cars/veyra-merlino.glb",
       "lodTriangles": 14547,
       "lodRatio": 0.2306,
-      "lodBytes": 377160,
-      "lodSha256": "aebb41abda97c9160f1d84316ad37d11b93f178a997969a894209f4ce4d2adfe",
+      "lodBytes": 373032,
+      "lodSha256": "bcaa759ca95cd2f3fc9cd6c59a544537450bebf5fb0b58e347d299ad6192c4d0",
       "lodFile": "public/assets/cars/veyra-merlino-lod.glb",
       "bounds": {
         "min": [
@@ -9319,5 +9319,5 @@
       "generator": "Khronos glTF Blender I/O v5.3.43"
     }
   ],
-  "seconds": 11.93
+  "seconds": 23.59
 }

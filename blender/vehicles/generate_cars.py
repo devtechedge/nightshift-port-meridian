@@ -144,7 +144,11 @@ def make_object(name, md, mat_map, origin=(0.0, 0.0, 0.0), collection=None, offs
     bm.to_mesh(mesh)
     bm.free()
     if md.smooth and hasattr(mesh, "set_sharp_from_angle"):
-        mesh.set_sharp_from_angle(angle=math.radians(38.0))
+        # Use a higher threshold on Body so curved hood/fender transitions stay smooth
+        # without splitting normals into dotted specular seams; hard edges (>55 deg)
+        # such as splitters, intake recesses and wheel-arch returns stay crisp.
+        sharp_deg = 55.0 if name.endswith("__Body") else 38.0
+        mesh.set_sharp_from_angle(angle=math.radians(sharp_deg))
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     obj.location = (origin[0] + offset[0], origin[1] + offset[1], origin[2] + offset[2])
