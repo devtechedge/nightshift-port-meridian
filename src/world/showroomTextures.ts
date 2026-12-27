@@ -239,6 +239,110 @@ export function getTyreNormalTexture(): THREE.Texture {
 }
 
 /**
+ * Draw text along an arc of a circle (baseline at `radius`, centred on `midAngle`, canvas
+ * angles in radians). Characters are squeezed toward `spread` when the string is too long.
+ */
+function drawArcText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  radius: number,
+  midAngle: number,
+  spread: number,
+  font: string,
+  fill: string,
+  letterSpacing: number,
+): void {
+  ctx.save();
+  ctx.font = font;
+  ctx.fillStyle = fill;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const natural = widths.reduce((a, b) => a + b, 0) + letterSpacing * Math.max(0, chars.length - 1);
+  const maxLen = spread * radius;
+  const squeeze = natural > maxLen ? maxLen / natural : 1;
+  const total = natural * squeeze;
+  let a = midAngle - total / radius / 2;
+  for (let i = 0; i < chars.length; i++) {
+    const da = (widths[i] * squeeze) / radius;
+    const ang = a + da / 2;
+    ctx.save();
+    ctx.translate(cx + Math.cos(ang) * radius, cy + Math.sin(ang) * radius);
+    ctx.rotate(ang + Math.PI / 2);
+    ctx.fillText(chars[i], 0, 0);
+    ctx.restore();
+    a += da + (letterSpacing * squeeze) / radius;
+  }
+  ctx.restore();
+}
+
+/**
+ * Tyre sidewall albedo with radial lettering. The tyre's box-projected UVs are planar
+ * metres around the wheel centre (u = z, v = y on the sidewall faces), so one canvas
+ * covering +-0.36 m maps straight onto the sidewall: rubber base, bead shadow and two
+ * arcs of raised-look lettering kept to the left and right of the wheel (where the tread
+ * bow-projection UVs never reach, so no text smears onto the tread).
+ */
+export function getTyreSidewallTexture(): THREE.Texture {
+  return cached("tyreSidewall", () => {
+    const size = 1024;
+    const span = 0.72;
+    const px = size / span;
+    const c = size / 2;
+    const { canvas, ctx } = makeCanvas(size, size);
+    ctx.fillStyle = "#101114";
+    ctx.fillRect(0, 0, size, size);
+    // Rubber mottling so the sidewall is not a perfectly flat fill.
+    const rand = seeded(0x51a7e3);
+    for (let i = 0; i < 9000; i++) {
+      const v = 14 + Math.floor(rand() * 22);
+      ctx.fillStyle = `rgba(${v},${v + 1},${v + 3},0.5)`;
+      ctx.fillRect(rand() * size, rand() * size, 1 + rand() * 2, 1 + rand() * 2);
+    }
+    // Bead-seat shadow next to the rim.
+    const bead = ctx.createRadialGradient(c, c, 0.17 * px, c, c, 0.235 * px);
+    bead.addColorStop(0, "rgba(6,7,8,0.95)");
+    bead.addColorStop(1, "rgba(6,7,8,0)");
+    ctx.fillStyle = bead;
+    ctx.beginPath();
+    ctx.arc(c, c, 0.235 * px, 0, Math.PI * 2);
+    ctx.fill();
+    const boldFont = '700 46px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+    const smallFont = '600 27px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+    const mainCol = "rgba(214,218,224,0.94)";
+    const smallCol = "rgba(160,166,175,0.92)";
+    for (const side of [0, Math.PI]) {
+      drawArcText(ctx, side === 0 ? "NIGHTSHIFT" : "PORT MERIDIAN", c, c, 0.286 * px, side, 1.35, boldFont, mainCol, 9);
+      drawArcText(
+        ctx,
+        side === 0 ? "SPORT  265/35 ZR19" : "TREADWEAR 240  TRACTION AA",
+        c,
+        c,
+        0.252 * px,
+        side,
+        1.25,
+        smallFont,
+        smallCol,
+        3,
+      );
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.anisotropy = 8;
+    tex.name = "TyreSidewall";
+    // Box UVs are metres around the wheel centre: map +-0.36 m onto the canvas.
+    tex.repeat.set(1 / span, 1 / span);
+    tex.offset.set(0.5, 0.5);
+    return tex;
+  });
+}
+
+/**
  * Soft additive cone gradient for headlight beams. ConeGeometry maps v=1 at
  * the apex (the lamp) and v=0 at the open base, so the canvas is brightest a
  * quarter of the way from the top and fades to nothing at both ends.

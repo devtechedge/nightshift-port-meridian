@@ -41,7 +41,7 @@ const VIEWS: Record<ShowroomView, ViewPreset> = {
   interior: { angle: 0.0, radius: 0.0, height: 0.8, fov: 66, lookY: 0.58 },
   // Hero close-up on the front wheel: a three-quarter side angle so the rim face,
   // spokes and caliper read clearly, framed inside the central column.
-  wheel: { angle: 1.3, radius: 2.45, height: 0.18, fov: 32, lookY: 0.42 },
+  wheel: { angle: 1.3, radius: 2.95, height: 0.22, fov: 32, lookY: 0.42 },
 };
 
 const REFERENCE_LENGTH = 4.4;
@@ -180,11 +180,15 @@ export class Showroom {
     fill.position.set(-5.5, 1.5, 6);
     this.scene.add(fill);
 
-    // Low flank fill on the +X (SIDE camera) side lifts dark-paint door panels without
-    // adding any overhead specular hotspot on the roof or rear deck.
-    const sideFill = new THREE.DirectionalLight(0xdce6ff, 0.62);
-    sideFill.position.set(8.5, 1.4, 2.2);
+    // Low flank fills on the +X (SIDE camera) side lift dark-paint door panels. They come
+    // from ahead of and behind the flank (not square-on: a lateral fill reflects straight
+    // back into the side camera as a clipped streak on bright silver paint).
+    const sideFill = new THREE.DirectionalLight(0xdce6ff, 1.12);
+    sideFill.position.set(8.7, 1.5, 2.0);
     this.scene.add(sideFill);
+    const sideFillRear = new THREE.DirectionalLight(0xc8d8ff, 0.45);
+    sideFillRear.position.set(8.3, 1.8, -4.2);
+    this.scene.add(sideFillRear);
 
     const top = new THREE.SpotLight(0xfff6ea, 0.45, 28, 1.05, 1.0, 2);
     top.position.set(0, 10.5, 0.0);
@@ -499,8 +503,8 @@ export function createEnvironmentTexture(renderer: THREE.WebGLRenderer): THREE.T
     panel(0xfff6ea, 1.3, [0, 1.4, 12.5], [9, 0.5, 0.35]);
     // Front-left warm key softbox (broad and lower gain to kill the rear34 deck blowout).
     panel(0xfff0dc, 1.15, [-8.5, 4.8, 7.6], [6.2, 6.2, 0.3]);
-    // Right-rear cool rim strip.
-    panel(0x9dbcff, 1.65, [9.2, 4.6, -5.6], [3.0, 6.2, 0.3]);
+    // Right-rear cool rim strip (kept modest: a hotter strip wipes out the rear glass/deck).
+    panel(0x9dbcff, 1.4, [9.2, 4.6, -5.6], [3.0, 6.2, 0.3]);
     // Warm horizon strip behind the car.
     panel(0xffb060, 1.25, [0, 2.6, -11.5], [12, 1.0, 0.3]);
     // Cyan accent low on the left.

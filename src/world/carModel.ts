@@ -21,6 +21,7 @@ import {
   getPaintRoughnessTexture,
   getTyreNormalTexture,
   getTyreRoughnessTexture,
+  getTyreSidewallTexture,
 } from "./showroomTextures";
 
 export interface CarVisual {
@@ -56,6 +57,90 @@ export const CAR_LIGHT_LEVELS = {
   screen: 1.6,
 } as const;
 
+/** Per-marque cabin palette: leather colour and instrument glow. */
+export interface InteriorTheme {
+  leather: string;
+  screen: string;
+}
+
+const MARQUE_INTERIORS: Record<string, InteriorTheme> = {
+  Ardoise: { leather: "#33363c", screen: "#7fd8ff" },
+  Fennec: { leather: "#4a1c1e", screen: "#ff8a5a" },
+  Okami: { leather: "#232a3a", screen: "#ffb454" },
+  Solis: { leather: "#6e4a2a", screen: "#ffcf6b" },
+  Halden: { leather: "#2b3138", screen: "#5fd0ff" },
+  Lumin: { leather: "#5f666e", screen: "#7fe9ff" },
+  Kestrel: { leather: "#5a3a22", screen: "#ffd08a" },
+  Marinelli: { leather: "#4d1b1d", screen: "#ff6b5e" },
+  Blackwell: { leather: "#6b5f4c", screen: "#ffd27a" },
+  Veyra: { leather: "#2c2e26", screen: "#c8f05a" },
+  Tarn: { leather: "#1f2c3c", screen: "#66f0e0" },
+  Aurelis: { leather: "#2f2440", screen: "#b78aff" },
+};
+const DEFAULT_INTERIOR: InteriorTheme = { leather: "#14151a", screen: "#2fa8ff" };
+
+/** Cabin theme for a car, keyed by marque (12 distinct leather + display colour pairs). */
+export function interiorThemeFor(car: { manufacturer?: string }): InteriorTheme {
+  return MARQUE_INTERIORS[car.manufacturer ?? ""] ?? DEFAULT_INTERIOR;
+}
+
+/**
+ * Stock rims are authored in very dark gunmetal (down to #15171b), which reflects almost
+ * no light under studio lighting. Lift any rim colour below 30% HSL lightness to a readable
+ * gunmetal while keeping its hue, so the spokes separate from the tyre.
+ */
+export function displayRimHex(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (l >= 0.3) return hex;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  const l2 = 0.3;
+  const s2 = Math.min(s, 0.16); // near-neutral gunmetal: keep it from turning candy-coloured
+  const c2 = (1 - Math.abs(2 * l2 - 1)) * s2;
+  const x2 = c2 * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m2 = l2 - c2 / 2;
+  let rr = 0;
+  let gg = 0;
+  let bb = 0;
+  if (h < 60) {
+    rr = c2;
+    gg = x2;
+  } else if (h < 120) {
+    rr = x2;
+    gg = c2;
+  } else if (h < 180) {
+    gg = c2;
+    bb = x2;
+  } else if (h < 240) {
+    gg = x2;
+    bb = c2;
+  } else if (h < 300) {
+    rr = x2;
+    bb = c2;
+  } else {
+    rr = c2;
+    bb = x2;
+  }
+  const to = (v: number): string => Math.round((v + m2) * 255).toString(16).padStart(2, "0");
+  return `#${to(rr)}${to(gg)}${to(bb)}`;
+}
+
 type FinishKind = "gloss" | "metallic" | "pearl" | "satin" | "matte";
 
 /** Infer the finish family from the resolved appearance values (upgrades.ts). */
@@ -71,6 +156,7 @@ function finishKindOf(appearance: ResolvedAppearance): FinishKind {
 interface TuneContext {
   appearance: ResolvedAppearance;
   finish: FinishKind;
+  interior: InteriorTheme;
   lod: boolean;
   owned: Set<THREE.Material>;
   headMaterials: THREE.MeshPhysicalMaterial[];
@@ -225,35 +311,35 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
       const style = appearance.wheelStyle;
       const rimFinish =
         style === "forged"
-          ? { metalness: 0.96, roughness: 0.17, clearcoat: 0.85, clearcoatRoughness: 0.05, envMapIntensity: 2.6 }
+          ? { metalness: 0.96, roughness: 0.17, clearcoat: 0.85, clearcoatRoughness: 0.05, envMapIntensity: 2.95 }
           : style === "split"
-            ? { metalness: 0.92, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.06, envMapIntensity: 2.5 }
+            ? { metalness: 0.92, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.06, envMapIntensity: 2.85 }
             : style === "mesh"
-              ? { metalness: 0.86, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.1, envMapIntensity: 2.3 }
-              : { metalness: 0.8, roughness: 0.26, clearcoat: 0.95, clearcoatRoughness: 0.045, envMapIntensity: 2.45 };
+              ? { metalness: 0.86, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.1, envMapIntensity: 2.65 }
+              : { metalness: 0.8, roughness: 0.26, clearcoat: 0.95, clearcoatRoughness: 0.045, envMapIntensity: 2.8 };
       return physical({
-        color: new THREE.Color(appearance.rimHex),
+        color: new THREE.Color(displayRimHex(appearance.rimHex)),
         ...rimFinish,
       });
     }
     case "Caliper":
       return physical({
         color: new THREE.Color(appearance.caliperHex),
-        metalness: 0.4,
-        roughness: 0.24,
+        metalness: 0.52,
+        roughness: 0.2,
         clearcoat: 1,
-        clearcoatRoughness: 0.05,
-        envMapIntensity: 1.9,
+        clearcoatRoughness: 0.04,
+        envMapIntensity: 2.35,
       });
     case "Glass": {
       const opacity = Math.max(0.32, Math.min(0.84, appearance.tintOpacity * 1.14));
       return physical({
         color: new THREE.Color("#0a1119"),
         metalness: 0.0,
-        roughness: 0.12,
+        roughness: 0.14,
         clearcoat: 0.38,
         clearcoatRoughness: 0.16,
-        envMapIntensity: 0.62,
+        envMapIntensity: 0.54,
         ior: 1.5,
         reflectivity: 0.72,
         specularIntensity: 0.68,
@@ -291,14 +377,15 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
       return m;
     }
     case "Interior": {
+      // Each marque gets its own cabin leather colour so the 24 interiors read differently.
       const m = new THREE.MeshPhysicalMaterial({
         name,
-        color: new THREE.Color("#14151a"),
-        metalness: 0.05,
-        roughness: 0.58,
-        clearcoat: 0.2,
-        clearcoatRoughness: 0.45,
-        envMapIntensity: 0.9,
+        color: new THREE.Color(ctx.interior.leather),
+        metalness: 0.02,
+        roughness: 0.62,
+        clearcoat: 0.12,
+        clearcoatRoughness: 0.5,
+        envMapIntensity: 0.85,
       });
       owned.add(m);
       return m;
@@ -314,17 +401,22 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
       });
     case "Tyre": {
       const params: THREE.MeshPhysicalMaterialParameters = {
-        color: new THREE.Color("#0e0f11"),
+        // White base: when the sidewall map is applied the texture supplies the rubber
+        // colour (#101114 base); without it the material falls back to #0e0f11 below.
+        color: new THREE.Color("#ffffff"),
         metalness: 0.0,
         roughness: 0.9,
         envMapIntensity: 0.85,
       };
       if (!lod) {
         // Rubber grain in the roughness plus moulded tread/sidewall relief in a normal map,
-        // so tyres catch grazing light instead of reading as flat black rings.
+        // so tyres catch grazing light instead of reading as flat black rings. The sidewall
+        // map carries the rubber colour and radial brand/size lettering in the same UV space.
         params.roughnessMap = getTyreRoughnessTexture();
         params.normalMap = getTyreNormalTexture();
         params.normalScale = new THREE.Vector2(0.6, 0.6);
+        if (typeof document !== "undefined") params.map = getTyreSidewallTexture();
+        else params.color = new THREE.Color("#0e0f11");
       }
       return physical(params);
     }
@@ -358,7 +450,7 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
     case "Screen":
       return physical({
         color: new THREE.Color("#06111a"),
-        emissive: new THREE.Color("#2fa8ff"),
+        emissive: new THREE.Color(ctx.interior.screen),
         emissiveIntensity: CAR_LIGHT_LEVELS.screen,
         roughness: 0.08,
         metalness: 0.1,
@@ -735,7 +827,7 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
     });
   }
   const cache = new Map<string, THREE.Material>();
-  const ctx: TuneContext = { appearance, finish, lod, owned, headMaterials: [], tailMaterials: [] };
+  const ctx: TuneContext = { appearance, finish, interior: interiorThemeFor(car), lod, owned, headMaterials: [], tailMaterials: [] };
   const studio = opts.studio === true;
 
   model.traverse((o) => {
