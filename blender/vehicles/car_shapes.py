@@ -4,6 +4,13 @@ Pure-Python geometry + material specs (no bpy imports).  Consumed by
 ``generate_cars.py`` which turns every ``MeshData`` returned here into a
 Blender mesh / GLB node.
 
+Every car is an ORIGINAL fictional design assembled from a parametric
+"studio" surface: a high-resolution lofted body with shoulder creases, fender
+haunches, an arch-cut lower edge with dark wheel wells, a separate tumblehome
+greenhouse, conforming surface details (grilles, intakes, vents, mirrors,
+door shut lines, aero, wings) and fully modelled multi-spoke wheels, brake
+discs and calipers.
+
 Coordinate conventions
 -----------------------
 * Blender (source .blend): metres, Z up, X lateral, car nose toward -Y.
@@ -37,6 +44,12 @@ REQUIRED_MATERIALS = [
 ]
 EXTRA_MATERIALS = ["Plate", "Screen"]
 MATERIAL_ORDER = REQUIRED_MATERIALS + EXTRA_MATERIALS
+
+# The body shell is lofted between these station fractions; the front splitter
+# and the rear diffuser/exhaust reach the exact 0.0 / 1.0 length limits.
+BODY_S0 = 0.006
+BODY_S1 = 0.994
+
 
 # --------------------------------------------------------------------------- math helpers
 def clamp(x, a, b):
@@ -76,6 +89,11 @@ def catmull(table, x):
     return table[-1][1]
 
 
+def gauss(x, centre, sigma):
+    d = (x - centre) / sigma
+    return math.exp(-d * d)
+
+
 # --------------------------------------------------------------------------- colour helpers
 def hex_to_srgb(h):
     h = str(h).strip().lstrip("#")
@@ -94,31 +112,36 @@ def hex_to_linear(h):
 
 # --------------------------------------------------------------------------- materials
 def material_specs(car):
-    """Per-car PBR material table (colour values are sRGB hex strings)."""
+    """Per-car PBR material table (colour values are sRGB hex strings).
+
+    Only the existing contract material names are used: Paint, PaintAccent,
+    Glass, Trim, Tyre, Rim, Caliper, Headlight, Taillight, Interior,
+    BrakeDisc, Chrome, Plate, Screen.
+    """
     return {
-        "Paint": dict(color=car["paint"], metallic=0.75, roughness=0.22,
-                       coat=1.0, coat_roughness=0.03),
-        "PaintAccent": dict(color=car["accent"], metallic=0.65, roughness=0.25,
-                              coat=0.9, coat_roughness=0.04),
-        "Glass": dict(color="#0a1016", metallic=0.0, roughness=0.05,
-                       coat=1.0, coat_roughness=0.02, alpha=0.38, ior=1.5),
-        "Trim": dict(color="#0b0c0e", metallic=0.10, roughness=0.45,
+        "Paint": dict(color=car["paint"], metallic=0.78, roughness=0.20,
+                       coat=1.0, coat_roughness=0.025),
+        "PaintAccent": dict(color=car["accent"], metallic=0.68, roughness=0.24,
+                              coat=0.95, coat_roughness=0.03),
+        "Glass": dict(color="#0a1016", metallic=0.0, roughness=0.04,
+                       coat=1.0, coat_roughness=0.015, alpha=0.42, ior=1.5),
+        "Trim": dict(color="#0b0c0e", metallic=0.12, roughness=0.42,
                       coat=0.0, coat_roughness=0.0),
         "Tyre": dict(color="#080809", metallic=0.0, roughness=0.93,
                       coat=0.0, coat_roughness=0.0),
-        "Rim": dict(color=car["rim"], metallic=1.0, roughness=0.22,
-                     coat=0.7, coat_roughness=0.04),
-        "Caliper": dict(color=car["caliper"], metallic=0.35, roughness=0.32,
-                         coat=0.8, coat_roughness=0.05),
+        "Rim": dict(color=car["rim"], metallic=1.0, roughness=0.20,
+                     coat=0.75, coat_roughness=0.035),
+        "Caliper": dict(color=car["caliper"], metallic=0.35, roughness=0.30,
+                          coat=0.85, coat_roughness=0.04),
         "Headlight": dict(color="#e6eeff", metallic=0.0, roughness=0.08,
                            emission="#e8f0ff", emission_strength=8.0),
         "Taillight": dict(color="#4a0606", metallic=0.0, roughness=0.12,
                            emission="#ff1414", emission_strength=6.0),
         "Interior": dict(color="#141210", metallic=0.0, roughness=0.70,
                           coat=0.0, coat_roughness=0.0),
-        "BrakeDisc": dict(color="#8e9196", metallic=1.0, roughness=0.32,
+        "BrakeDisc": dict(color="#8e9196", metallic=1.0, roughness=0.30,
                            coat=0.0, coat_roughness=0.0),
-        "Chrome": dict(color="#d9dde3", metallic=1.0, roughness=0.08,
+        "Chrome": dict(color="#d9dde3", metallic=1.0, roughness=0.07,
                         coat=0.0, coat_roughness=0.0),
         "Plate": dict(color="#e8e8e2", metallic=0.0, roughness=0.45,
                        coat=0.0, coat_roughness=0.0),
@@ -128,100 +151,124 @@ def material_specs(car):
 
 
 # --------------------------------------------------------------------------- body style specs
-# hw   : half-width factor along s in [0, 1] (0 = nose tip, 1 = tail tip)
-# top  : deck height as a fraction of overall height H
-# cabin: ws = windscreen base, rf = roof front, rr = roof rear, rg = rear glass base
-#        base_w / roof_w = greenhouse half-width at beltline / roof as fraction of body hw
+# Per style:
+#   hw        half-width ratio along s (0 nose tip .. 1 tail tip) BEFORE the
+#             axle haunch swells (swell_f / swell_r, gaussian sigma) are added
+#   top       deck/hood/beltline height as a fraction of overall height H
+#   crown     centre-of-hood bulge in metres relative to the fender top
+#             (positive = power dome, negative = fender peaks)
+#   sill      lower-body half-width as a fraction of the local max half-width
+#   shoulder  fraction of (top - bottom) where the shoulder crease sits
+#   cabin     ws windscreen base, rf roof front, rr roof rear, rg rear glass base
+#             base_w / roof_w greenhouse half-width at beltline / roof vs body hw
 STYLE_SPECS = {
     "hatch": dict(
-        front_overhang=0.83, shoulder=0.58, rim_ratio=0.64, fin=0.035, fin_type="shark",
+        front_overhang=0.82, shoulder=0.60, rim_ratio=0.73, fin=0.034, fin_type="shark",
         doors=4, spoiler="roof_lip", vent="none", grille="trapezoid", exhaust="single",
-        headlight="swept", taillight="pods", wheel_designs=["ten-spoke", "twin-five", "five-spoke"],
-        hw=[(0, 0.66), (0.03, 0.86), (0.08, 0.96), (0.18, 1.0), (0.55, 1.0), (0.84, 1.0),
-            (0.94, 0.965), (0.985, 0.88), (1.0, 0.76)],
-        top=[(0, 0.60), (0.03, 0.66), (0.08, 0.695), (0.16, 0.71), (0.30, 0.725), (0.50, 0.73),
-             (0.74, 0.735), (0.90, 0.73), (0.965, 0.715), (1.0, 0.66)],
-        cabin=dict(ws=0.345, rf=0.485, rr=0.745, rg=0.925, base_w=0.88, roof_w=0.84),
+        headlight="swept", taillight="pods",
+        wheel_designs=["twin-five", "ten-spoke", "five-spoke"],
+        swell_f=0.030, swell_r=0.034, swell_sigma=0.085, crown=0.014, sill=0.82,
+        hw=[(0, 0.80), (0.02, 0.88), (0.05, 0.945), (0.10, 0.965), (0.30, 0.970), (0.50, 0.950),
+            (0.65, 0.960), (0.85, 0.975), (0.95, 0.955), (0.985, 0.900), (1.0, 0.84)],
+        top=[(0, 0.545), (0.02, 0.590), (0.06, 0.625), (0.14, 0.655), (0.30, 0.682), (0.42, 0.698),
+             (0.62, 0.712), (0.80, 0.725), (0.93, 0.712), (0.98, 0.680), (1.0, 0.640)],
+        cabin=dict(ws=0.315, rf=0.470, rr=0.735, rg=0.925, base_w=0.935, roof_w=0.73),
     ),
     "sports": dict(
-        front_overhang=0.88, shoulder=0.56, rim_ratio=0.68, fin=0.03, fin_type="shark",
+        front_overhang=0.87, shoulder=0.63, rim_ratio=0.76, fin=0.030, fin_type="shark",
         doors=2, spoiler="lip", vent="none", grille="oval", exhaust="dual",
-        headlight="swept", taillight="bar", wheel_designs=["twin-five", "ten-spoke", "five-spoke"],
-        hw=[(0, 0.62), (0.03, 0.84), (0.09, 0.95), (0.20, 1.0), (0.55, 0.99), (0.76, 1.0),
-            (0.93, 0.96), (1.0, 0.76)],
-        top=[(0, 0.58), (0.03, 0.64), (0.09, 0.675), (0.18, 0.695), (0.36, 0.72), (0.50, 0.725),
-             (0.64, 0.73), (0.82, 0.735), (0.95, 0.72), (1.0, 0.65)],
-        cabin=dict(ws=0.365, rf=0.495, rr=0.665, rg=0.870, base_w=0.86, roof_w=0.82),
+        headlight="swept", taillight="bar",
+        wheel_designs=["twin-five", "y-spoke", "ten-spoke", "five-spoke"],
+        swell_f=0.026, swell_r=0.040, swell_sigma=0.085, crown=0.018, sill=0.82,
+        hw=[(0, 0.82), (0.02, 0.90), (0.05, 0.955), (0.10, 0.975), (0.30, 0.975), (0.50, 0.955),
+            (0.65, 0.965), (0.85, 0.980), (0.95, 0.955), (0.985, 0.900), (1.0, 0.83)],
+        top=[(0, 0.545), (0.02, 0.592), (0.06, 0.628), (0.14, 0.658), (0.24, 0.684), (0.36, 0.698),
+             (0.48, 0.705), (0.64, 0.710), (0.80, 0.715), (0.92, 0.696), (0.98, 0.662), (1.0, 0.612)],
+        cabin=dict(ws=0.345, rf=0.485, rr=0.660, rg=0.868, base_w=0.930, roof_w=0.72),
     ),
     "tuner": dict(
-        front_overhang=0.88, shoulder=0.57, rim_ratio=0.69, fin=0.035, fin_type="shark",
+        front_overhang=0.88, shoulder=0.62, rim_ratio=0.77, fin=0.034, fin_type="shark",
         doors=2, spoiler="wing", vent="side_scoop", grille="intercooler", exhaust="dual",
-        headlight="angular", taillight="bar", wheel_designs=["mesh", "five-spoke", "ten-spoke"],
-        hw=[(0, 0.66), (0.03, 0.86), (0.08, 0.96), (0.20, 1.0), (0.55, 0.985), (0.80, 1.0),
-            (0.95, 0.96), (1.0, 0.80)],
-        top=[(0, 0.60), (0.03, 0.66), (0.08, 0.69), (0.18, 0.705), (0.32, 0.725), (0.50, 0.73),
-             (0.68, 0.73), (0.86, 0.735), (0.96, 0.72), (1.0, 0.66)],
-        cabin=dict(ws=0.340, rf=0.465, rr=0.690, rg=0.885, base_w=0.87, roof_w=0.82),
+        headlight="angular", taillight="bar",
+        wheel_designs=["twin-five", "mesh", "five-spoke", "y-spoke"],
+        swell_f=0.024, swell_r=0.030, swell_sigma=0.090, crown=0.018, sill=0.83,
+        hw=[(0, 0.84), (0.02, 0.91), (0.05, 0.960), (0.10, 0.978), (0.30, 0.978), (0.50, 0.962),
+            (0.65, 0.972), (0.85, 0.982), (0.95, 0.962), (0.985, 0.910), (1.0, 0.84)],
+        top=[(0, 0.540), (0.02, 0.588), (0.06, 0.624), (0.14, 0.654), (0.24, 0.680), (0.36, 0.694),
+             (0.48, 0.700), (0.64, 0.704), (0.80, 0.706), (0.92, 0.690), (0.98, 0.658), (1.0, 0.605)],
+        cabin=dict(ws=0.320, rf=0.460, rr=0.685, rg=0.885, base_w=0.930, roof_w=0.73),
     ),
     "muscle": dict(
-        front_overhang=0.94, shoulder=0.58, rim_ratio=0.66, fin=0.035, fin_type="shark",
+        front_overhang=0.94, shoulder=0.62, rim_ratio=0.74, fin=0.033, fin_type="shark",
         doors=2, spoiler="ducktail", vent="hood_scoop", grille="wide_slats", exhaust="quad",
-        headlight="dual_round", taillight="tri_bar", wheel_designs=["five-spoke", "twin-five"],
-        hw=[(0, 0.68), (0.03, 0.88), (0.08, 0.97), (0.20, 1.0), (0.50, 0.985), (0.80, 1.0),
-            (0.95, 0.96), (1.0, 0.80)],
-        top=[(0, 0.62), (0.025, 0.682), (0.07, 0.705), (0.15, 0.718), (0.32, 0.73), (0.45, 0.735),
-             (0.60, 0.732), (0.70, 0.732), (0.82, 0.738), (0.95, 0.73), (1.0, 0.70)],
-        cabin=dict(ws=0.415, rf=0.515, rr=0.695, rg=0.805, base_w=0.88, roof_w=0.84),
+        headlight="dual_round", taillight="tri_bar",
+        wheel_designs=["five-spoke", "twin-five", "ten-spoke"],
+        swell_f=0.020, swell_r=0.022, swell_sigma=0.090, crown=0.022, sill=0.83,
+        hw=[(0, 0.86), (0.02, 0.92), (0.05, 0.965), (0.10, 0.980), (0.30, 0.980), (0.50, 0.968),
+            (0.65, 0.975), (0.85, 0.985), (0.95, 0.965), (0.985, 0.920), (1.0, 0.86)],
+        top=[(0, 0.585), (0.02, 0.632), (0.06, 0.664), (0.14, 0.688), (0.26, 0.704), (0.42, 0.712),
+             (0.60, 0.716), (0.78, 0.720), (0.92, 0.708), (0.98, 0.684), (1.0, 0.645)],
+        cabin=dict(ws=0.400, rf=0.510, rr=0.690, rg=0.805, base_w=0.935, roof_w=0.75),
     ),
     "sedan": dict(
-        front_overhang=0.90, shoulder=0.59, rim_ratio=0.66, fin=0.035, fin_type="shark",
+        front_overhang=0.90, shoulder=0.61, rim_ratio=0.74, fin=0.034, fin_type="shark",
         doors=4, spoiler="lip", vent="none", grille="trapezoid", exhaust="dual",
-        headlight="swept", taillight="bar", wheel_designs=["ten-spoke", "twin-five", "five-spoke"],
-        hw=[(0, 0.64), (0.03, 0.84), (0.08, 0.95), (0.20, 1.0), (0.60, 1.0), (0.86, 1.0),
-            (0.96, 0.92), (1.0, 0.76)],
-        top=[(0, 0.60), (0.03, 0.66), (0.08, 0.695), (0.18, 0.71), (0.33, 0.725), (0.50, 0.73),
-             (0.68, 0.73), (0.82, 0.735), (0.95, 0.725), (1.0, 0.68)],
-        cabin=dict(ws=0.335, rf=0.455, rr=0.685, rg=0.850, base_w=0.88, roof_w=0.84),
+        headlight="swept", taillight="bar",
+        wheel_designs=["ten-spoke", "twin-five", "y-spoke"],
+        swell_f=0.028, swell_r=0.030, swell_sigma=0.088, crown=0.016, sill=0.82,
+        hw=[(0, 0.82), (0.02, 0.90), (0.05, 0.955), (0.10, 0.970), (0.30, 0.970), (0.50, 0.958),
+            (0.65, 0.968), (0.85, 0.978), (0.95, 0.960), (0.985, 0.910), (1.0, 0.85)],
+        top=[(0, 0.565), (0.02, 0.612), (0.06, 0.648), (0.14, 0.674), (0.28, 0.694), (0.42, 0.704),
+             (0.62, 0.710), (0.80, 0.716), (0.93, 0.704), (0.98, 0.678), (1.0, 0.638)],
+        cabin=dict(ws=0.320, rf=0.450, rr=0.680, rg=0.850, base_w=0.935, roof_w=0.73),
     ),
     "ev": dict(
-        front_overhang=0.86, shoulder=0.60, rim_ratio=0.70, fin=0.025, fin_type="shark",
+        front_overhang=0.86, shoulder=0.61, rim_ratio=0.79, fin=0.026, fin_type="shark",
         doors=4, spoiler="lip", vent="none", grille="closed", exhaust="none",
-        headlight="lightbar", taillight="lightbar", wheel_designs=["aero", "turbine", "ten-spoke"],
-        hw=[(0, 0.66), (0.04, 0.86), (0.10, 0.96), (0.22, 1.0), (0.70, 1.0), (0.92, 0.97),
-            (0.98, 0.86), (1.0, 0.72)],
-        top=[(0, 0.58), (0.03, 0.65), (0.08, 0.685), (0.17, 0.70), (0.28, 0.725), (0.50, 0.74),
-             (0.72, 0.745), (0.88, 0.745), (0.97, 0.735), (1.0, 0.69)],
-        cabin=dict(ws=0.300, rf=0.435, rr=0.735, rg=0.920, base_w=0.885, roof_w=0.82),
+        headlight="lightbar", taillight="lightbar",
+        wheel_designs=["aero", "turbine", "ten-spoke"],
+        swell_f=0.025, swell_r=0.025, swell_sigma=0.090, crown=0.014, sill=0.82,
+        hw=[(0, 0.82), (0.02, 0.90), (0.05, 0.955), (0.10, 0.975), (0.30, 0.975), (0.50, 0.965),
+            (0.65, 0.975), (0.85, 0.980), (0.95, 0.960), (0.985, 0.900), (1.0, 0.83)],
+        top=[(0, 0.550), (0.02, 0.596), (0.06, 0.632), (0.14, 0.660), (0.24, 0.688), (0.36, 0.704),
+             (0.48, 0.712), (0.64, 0.718), (0.80, 0.722), (0.92, 0.708), (0.98, 0.678), (1.0, 0.638)],
+        cabin=dict(ws=0.280, rf=0.425, rr=0.735, rg=0.925, base_w=0.940, roof_w=0.72),
     ),
     "gt": dict(
-        front_overhang=0.93, shoulder=0.57, rim_ratio=0.68, fin=0.03, fin_type="shark",
+        front_overhang=0.93, shoulder=0.62, rim_ratio=0.76, fin=0.030, fin_type="shark",
         doors=2, spoiler="ducktail", vent="side_gill", grille="slats", exhaust="dual",
-        headlight="teardrop", taillight="bar", wheel_designs=["twin-five", "ten-spoke", "five-spoke"],
-        hw=[(0, 0.64), (0.03, 0.84), (0.09, 0.95), (0.22, 1.0), (0.62, 1.0), (0.86, 1.0),
-            (0.96, 0.93), (1.0, 0.78)],
-        top=[(0, 0.60), (0.03, 0.66), (0.08, 0.69), (0.18, 0.705), (0.36, 0.72), (0.50, 0.73),
-             (0.66, 0.735), (0.84, 0.74), (0.95, 0.73), (1.0, 0.67)],
-        cabin=dict(ws=0.375, rf=0.495, rr=0.675, rg=0.860, base_w=0.87, roof_w=0.82),
+        headlight="teardrop", taillight="bar",
+        wheel_designs=["y-spoke", "twin-five", "ten-spoke"],
+        swell_f=0.024, swell_r=0.042, swell_sigma=0.088, crown=0.016, sill=0.82,
+        hw=[(0, 0.82), (0.02, 0.90), (0.05, 0.955), (0.10, 0.975), (0.30, 0.975), (0.50, 0.953),
+            (0.65, 0.966), (0.85, 0.980), (0.95, 0.958), (0.985, 0.900), (1.0, 0.82)],
+        top=[(0, 0.545), (0.02, 0.592), (0.06, 0.628), (0.14, 0.658), (0.26, 0.682), (0.40, 0.698),
+             (0.54, 0.706), (0.68, 0.708), (0.82, 0.714), (0.93, 0.698), (0.98, 0.668), (1.0, 0.616)],
+        cabin=dict(ws=0.360, rf=0.490, rr=0.670, rg=0.858, base_w=0.930, roof_w=0.72),
     ),
     "supercar": dict(
-        front_overhang=0.95, shoulder=0.54, rim_ratio=0.71, fin=0.02, fin_type="scoop",
+        front_overhang=0.92, shoulder=0.66, rim_ratio=0.79, fin=0.020, fin_type="scoop",
         doors=2, spoiler="lip", vent="side_intake", grille="splitter_mouth", exhaust="quad_center",
-        headlight="slash", taillight="slash", wheel_designs=["twin-five", "five-spoke", "turbine"],
-        hw=[(0, 0.62), (0.03, 0.84), (0.08, 0.95), (0.20, 1.0), (0.55, 0.985), (0.76, 1.0),
-            (0.93, 0.96), (1.0, 0.76)],
-        top=[(0, 0.55), (0.03, 0.63), (0.08, 0.675), (0.20, 0.705), (0.36, 0.705), (0.50, 0.72),
-             (0.63, 0.735), (0.78, 0.74), (0.92, 0.72), (1.0, 0.64)],
-        cabin=dict(ws=0.355, rf=0.475, rr=0.615, rg=0.790, base_w=0.86, roof_w=0.80),
+        headlight="slash", taillight="slash",
+        wheel_designs=["twin-five", "five-spoke", "turbine", "mesh"],
+        swell_f=0.024, swell_r=0.045, swell_sigma=0.085, crown=0.004, sill=0.80,
+        hw=[(0, 0.84), (0.02, 0.90), (0.05, 0.955), (0.10, 0.975), (0.30, 0.975), (0.50, 0.955),
+            (0.65, 0.965), (0.85, 0.980), (0.95, 0.955), (0.985, 0.900), (1.0, 0.84)],
+        top=[(0, 0.560), (0.02, 0.615), (0.06, 0.660), (0.14, 0.700), (0.22, 0.730), (0.34, 0.760),
+             (0.48, 0.778), (0.62, 0.785), (0.78, 0.790), (0.90, 0.760), (0.97, 0.710), (1.0, 0.650)],
+        cabin=dict(ws=0.340, rf=0.470, rr=0.610, rg=0.790, base_w=0.925, roof_w=0.72),
     ),
     "hypercar": dict(
-        front_overhang=1.00, shoulder=0.54, rim_ratio=0.72, fin=0.018, fin_type="scoop",
+        front_overhang=0.96, shoulder=0.66, rim_ratio=0.81, fin=0.018, fin_type="scoop",
         doors=2, spoiler="wing_active", vent="side_intake", grille="splitter_mouth", exhaust="quad_center",
-        headlight="slash", taillight="lightbar", wheel_designs=["turbine", "twin-five"],
-        hw=[(0, 0.62), (0.03, 0.84), (0.07, 0.94), (0.20, 1.0), (0.55, 0.985), (0.76, 1.0),
-            (0.93, 0.96), (1.0, 0.76)],
-        top=[(0, 0.54), (0.03, 0.62), (0.07, 0.67), (0.16, 0.725), (0.25, 0.755), (0.36, 0.745),
-             (0.50, 0.735), (0.62, 0.74), (0.78, 0.755), (0.92, 0.73), (1.0, 0.66)],
-        cabin=dict(ws=0.375, rf=0.495, rr=0.600, rg=0.765, base_w=0.85, roof_w=0.80),
+        headlight="slash", taillight="lightbar",
+        wheel_designs=["turbine", "twin-five", "mesh", "five-spoke"],
+        swell_f=0.022, swell_r=0.048, swell_sigma=0.085, crown=0.004, sill=0.80,
+        hw=[(0, 0.84), (0.02, 0.90), (0.05, 0.950), (0.10, 0.972), (0.30, 0.972), (0.50, 0.950),
+            (0.65, 0.962), (0.85, 0.980), (0.95, 0.955), (0.985, 0.900), (1.0, 0.84)],
+        top=[(0, 0.585), (0.02, 0.640), (0.06, 0.685), (0.14, 0.730), (0.22, 0.762), (0.34, 0.785),
+             (0.48, 0.795), (0.62, 0.798), (0.78, 0.798), (0.90, 0.768), (0.97, 0.718), (1.0, 0.660)],
+        cabin=dict(ws=0.355, rf=0.492, rr=0.598, rg=0.768, base_w=0.920, roof_w=0.70),
     ),
 }
 
@@ -232,6 +279,10 @@ def _stable_int(text):
 
 TRIM_KEYWORDS_HIGH = ("gtp", "stradale", "apex", "speed", "storm", "merlino")
 TRIM_KEYWORDS_MID = ("cup", "clubsport", "-rs", "-gt", "touring")
+
+STYLE_WEIGHT = {"hatch": 0, "sedan": 0, "ev": 1, "sports": 1, "tuner": 1, "muscle": 1,
+                 "gt": 2, "supercar": 3, "hypercar": 4}
+CLASS_WEIGHT = {"D": 0, "C": 0, "B": 1, "A": 1, "S": 2, "S+": 2}
 
 
 def derive_spec(car):
@@ -253,6 +304,7 @@ def derive_spec(car):
 
     seed = _stable_int(cid)
     style = car["bodyStyle"]
+    cls = car.get("vehicleClass", "C")
 
     fo = st["front_overhang"]
     if style == "hatch" and trim >= 1:
@@ -261,15 +313,21 @@ def derive_spec(car):
     ro = L - wb - fo
     yrear = wb / 2.0 + ro
 
-    # widest element: body haunches or the tyres (whichever is wider) - keeps bounds honest
+    # widest element: the sculpted haunches or the tyres (whichever is wider) - keeps bounds honest
     tyre_outer = max(tf / 2.0 + tw / 2.0, tr / 2.0 + tw / 2.0)
     hw = max(W / 2.0, tyre_outer)
 
     arch_gap = 0.030
     if style in ("supercar", "hypercar"):
+        arch_gap = 0.022
+    elif style in ("muscle", "gt"):
+        arch_gap = 0.030
+    elif style in ("hatch", "sports", "tuner"):
         arch_gap = 0.026
-    if style in ("muscle", "gt", "sedan", "ev"):
-        arch_gap = 0.032
+    else:
+        arch_gap = 0.028
+
+    detail = int(clamp(STYLE_WEIGHT[style] + CLASS_WEIGHT.get(cls, 0) + trim, 0, 8))
 
     spec = dict(
         id=cid, manufacturer=car["manufacturer"], model=car["model"],
@@ -278,14 +336,20 @@ def derive_spec(car):
         trackFront=tf, trackRear=tr, wheelRadius=r, wheelWidth=tw, groundClearance=gc,
         half_width=hw, yFront=yfront, yRear=yrear, frontOverhang=fo, rearOverhang=ro,
         arch_gap=arch_gap, arch_r=r + arch_gap,
-        rim_ratio=st["rim_ratio"] + (0.012 if trim >= 2 else 0.0),
+        rim_ratio=clamp(st["rim_ratio"] + (0.006 if trim >= 1 else 0.0) + (0.006 if trim >= 2 else 0.0),
+                         0.68, 0.83),
         doors=st["doors"], fin=st["fin"], fin_type=st["fin_type"],
         spoiler=st["spoiler"], vent=st["vent"], grille=st["grille"],
         exhaust=st["exhaust"], headlight=st["headlight"], taillight=st["taillight"],
         stripes=False, lip_accent=(trim >= 1),
         paint=car["paint"], accent=car["accent"], caliper=car["caliper"], rim=car["rim"],
-        vehicleClass=car.get("vehicleClass", ""),
+        vehicleClass=cls,
         drivetrain=car.get("drivetrain", ""),
+        detail=detail,
+        body_stations=164 + 7 * detail,
+        wheel_segs=46 + 2 * (detail // 2),
+        arch_segs=24 + detail,
+        brake_segs=38 + 2 * (detail // 2),
     )
 
     designs = list(st["wheel_designs"])
@@ -294,27 +358,31 @@ def derive_spec(car):
     # ---- trim-level and style-specific visual variation --------------------
     if style == "hatch":
         if trim >= 1:
-            spec["stripes"] = True
             spec["spoiler"] = "roof_lip_accent"
             spec["vent"] = "side_stripe"
             spec["exhaust"] = "dual"
+            spec["stripes"] = True
     elif style == "sports":
         if trim >= 1:
             spec["spoiler"] = "wing"
             spec["vent"] = "side_intake_small"
-            spec["stripes"] = trim >= 2
+        if trim >= 2:
+            spec["spoiler"] = "wing_low"
+            spec["vent"] = "side_gill"
+            spec["stripes"] = True
     elif style == "tuner":
-        spec["spoiler"] = "wing_big" if trim >= 1 or "raijin" in cid else "wing"
+        spec["spoiler"] = "wing_big" if (trim >= 1 or "raijin" in cid) else "wing"
         spec["stripes"] = True
     elif style == "muscle":
-        spec["stripes"] = True
         if trim >= 1:
             spec["spoiler"] = "ducktail_accent"
             spec["vent"] = "hood_scoop_big"
+            spec["stripes"] = True
     elif style == "sedan":
         if trim >= 1:
             spec["spoiler"] = "lip_accent"
             spec["vent"] = "side_gill"
+            spec["stripes"] = True
     elif style == "ev":
         if trim >= 1:
             spec["spoiler"] = "lip_accent"
@@ -322,16 +390,35 @@ def derive_spec(car):
     elif style == "gt":
         if trim >= 1:
             spec["spoiler"] = "ducktail_accent"
+        spec["stripes"] = (trim >= 2)
     elif style == "supercar":
         if trim >= 1:
             spec["spoiler"] = "wing_low"
+            spec["vent"] = "side_intake"
             spec["stripes"] = True
     elif style == "hypercar":
         spec["spoiler"] = "wing_active"
         spec["stripes"] = (trim >= 2)
 
-    # wheel spoke count from style + seed
-    wd = spec["wheel_design"]
+    # ---- deterministic per-car feature selection ---------------------------
+    v = spec["seed"]
+    if spec["bodyStyle"] in ("muscle", "tuner"):
+        spec["stripes"] = True
+    spec["brake_style"] = "drilled" if ((v >> 3) & 1) else "slotted"
+    spec["caliper_front"] = 28.0 if ((v >> 5) & 1) else 142.0
+    spec["caliper_rear"] = 38.0 if ((v >> 7) & 1) else 152.0
+    spec["accent_level"] = 1 + (1 if trim >= 1 else 0) + (1 if cls in ("A", "S", "S+") else 0)
+
+    # mild per-car cabin tweak so two cars sharing a bodyStyle still differ
+    cab = dict(st["cabin"])
+    jitter = ((seed >> 4) % 5 - 2) * 0.006
+    cab["rr"] = round(clamp(cab["rr"] + jitter, 0.55, 0.80), 4)
+    cab["rg"] = round(clamp(cab["rg"] + jitter * 0.5, 0.74, 0.95), 4)
+    if "touring" in cid:
+        cab["rr"] = 0.73
+        cab["rg"] = 0.93
+    spec["cabin"] = cab
+
     spec["spokes"] = {
         "five-spoke": 5,
         "ten-spoke": 10,
@@ -340,17 +427,7 @@ def derive_spec(car):
         "aero": 5,
         "turbine": 12,
         "y-spoke": 10,
-    }.get(wd, 5)
-
-    # mild per-car cabin tweak so two cars sharing a bodyStyle still differ
-    cab = dict(st["cabin"])
-    jitter = ((seed >> 4) % 5 - 2) * 0.006
-    cab["rr"] = round(clamp(cab["rr"] + jitter, 0.55, 0.78), 4)
-    cab["rg"] = round(clamp(cab["rg"] + jitter * 0.5, 0.74, 0.95), 4)
-    if "touring" in cid:
-        cab["rr"] = 0.73
-        cab["rg"] = 0.93
-    spec["cabin"] = cab
+    }.get(spec["wheel_design"], 5)
     return spec
 
 
@@ -405,6 +482,32 @@ class MeshData:
             self.face(tuple(idx[-1]), cap_end)
         return idx
 
+    def revolve_x(self, profile, segs, mat, center=(0.0, 0.0, 0.0), phase=0.0,
+                   closed_profile=False, mat_fn=None):
+        """Revolve a (rho, x) profile around the X axis through `centre`.
+
+        Returns the [segs][len(profile)] vertex index grid.
+        """
+        cx, cy, cz = center
+        rings = []
+        for i in range(segs):
+            a = math.tau * i / segs + phase
+            ca, sa = math.cos(a), math.sin(a)
+            rings.append([(cx + x, cy + rho * ca, cz + rho * sa) for (rho, x) in profile])
+        idx = [[self.vv(p) for p in ring] for ring in rings]
+        np_ = len(profile)
+        nk = np_ if closed_profile else np_ - 1
+        for i in range(segs):
+            a = idx[i]
+            b = idx[(i + 1) % segs]
+            for k in range(nk):
+                k2 = (k + 1) % np_
+                m = mat_fn(i, k) if mat_fn is not None else mat
+                if m is None:
+                    continue
+                self.face((a[k], a[k2], b[k2], b[k]), m)
+        return idx
+
     def prism(self, pts, axis, a0, a1, mat, cap_mat=None):
         """Extrude a 2D polygon along ``axis`` ('x' | 'y' | 'z') from a0 to a1."""
         cap_mat = mat if cap_mat is None else cap_mat
@@ -447,7 +550,7 @@ class MeshData:
             self.face([ids[i] for i in f], mat)
         return ids
 
-    def cylinder(self, p0, p1, r0, r1, segs, mat, cap0=None, cap1=None):
+    def cylinder(self, p0, p1, r0, r1, segs, mat, cap0=None, cap1=None, phase=0.0):
         p0 = tuple(float(c) for c in p0)
         p1 = tuple(float(c) for c in p1)
         ax = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
@@ -458,7 +561,7 @@ class MeshData:
         for p, rr in ((p0, r0), (p1, r1)):
             ring = []
             for i in range(segs):
-                a = math.tau * i / segs
+                a = math.tau * i / segs + phase
                 ca, sa = math.cos(a), math.sin(a)
                 ring.append((p[0] + (u[0] * ca + v[0] * sa) * rr,
                              p[1] + (u[1] * ca + v[1] * sa) * rr,
@@ -542,8 +645,21 @@ class BodyShape:
         self.ya_r = self.wb / 2.0
         self.R = spec["arch_r"]
         self.cab = spec["cabin"]
-        self.shoulder = self.st["shoulder"]
+        self.shoulder_frac = self.st["shoulder"]
+        self.sill = self.st["sill"]
+        self.crown = self.st["crown"]
+        self.swell_f = self.st["swell_f"]
+        self.swell_r = self.st["swell_r"]
+        self.swell_sigma = self.st["swell_sigma"]
         self.roof = self.H - spec["fin"]
+        self.s_af = self.s(self.ya_f)
+        self.s_ar = self.s(self.ya_r)
+
+        # normalise the half-width curve so its maximum is exactly 1.0: the widest
+        # point of the body is then exactly +-half_width (never beyond it).
+        sample = [self._hw_ratio(i / 400.0) for i in range(401)]
+        mx = max(sample) or 1.0
+        self._hw_scale = 1.0 / mx
 
     # -- longitudinal mapping
     def y(self, s):
@@ -552,18 +668,24 @@ class BodyShape:
     def s(self, y):
         return (y - self.yf) / self.L
 
+    def _hw_ratio(self, s):
+        s = clamp(s, 0.0, 1.0)
+        base = catmull(self.st["hw"], s)
+        swell = self.swell_f * gauss(s, self.s_af, self.swell_sigma) + self.swell_r * gauss(s, self.s_ar, self.swell_sigma)
+        return clamp(base + swell, 0.30, 1.10)
+
     def hw_at(self, s):
-        # Catmull-Rom can overshoot by a fraction of a percent; clamp to the nominal max width
-        return self.hw * clamp(catmull(self.st["hw"], clamp(s, 0.0, 1.0)), 0.30, 1.0)
+        # Catmull-Rom can overshoot by a fraction of a percent; clamped and normalised
+        return self.hw * clamp(self._hw_ratio(s) * self._hw_scale, 0.30, 1.0)
 
     def top_at(self, s):
-        return self.H * catmull(self.st["top"], clamp(s, 0.0, 1.0))
+        return self.H * clamp(catmull(self.st["top"], clamp(s, 0.0, 1.0)), 0.30, 0.99)
 
     # -- bottom edge: approach/departure lift + circular wheel-arch cut-outs
     def bottom_base(self, s):
-        front = 0.085 * (1.0 - smoothstep(clamp(s / 0.055, 0.0, 1.0)))
-        rear = 0.105 * (1.0 - smoothstep(clamp((1.0 - s) / 0.050, 0.0, 1.0)))
-        return self.gc + front + rear
+        front = 0.040 * (1.0 - smoothstep(clamp(s / 0.055, 0.0, 1.0)))
+        rear = 0.075 * (1.0 - smoothstep(clamp((1.0 - s) / 0.055, 0.0, 1.0)))
+        return self.gc + 0.014 + front + rear
 
     def arch_rise(self, y):
         z = -1e9
@@ -573,32 +695,85 @@ class BodyShape:
                 z = max(z, self.r + math.sqrt(max(0.0, self.R * self.R - dy * dy)))
         return z
 
+    def arch_mask(self, s):
+        """1 inside a wheel-arch opening, 0 on the lower sill (smooth over ~3 cm)."""
+        y = self.y(s)
+        bb = self.bottom_base(s)
+        best = 0.0
+        for ay in (self.ya_f, self.ya_r):
+            dy = abs(y - ay)
+            if dy >= self.R:
+                continue
+            rise = self.r + math.sqrt(max(0.0, self.R * self.R - dy * dy))
+            if rise <= bb + 0.004:
+                continue
+            dy_eff = math.sqrt(max(0.0, self.R * self.R - max(0.0, self.r - bb) ** 2))
+            best = max(best, smoothstep(clamp((dy_eff - dy) / 0.030, 0.0, 1.0)))
+        return best
+
     def bottom_at(self, s):
         return max(self.bottom_base(s), self.arch_rise(self.y(s)))
 
-    def shoulder_at(self, s):
-        zb = self.bottom_at(s)
-        zt = self.top_at(s)
-        return zb + self.shoulder * (zt - zb)
+    def w_edge(self, s):
+        hw = self.hw_at(s)
+        return lerp(self.sill * hw, 0.972 * hw, self.arch_mask(s))
 
-    # -- cross-section (right half, 11 points, bottom centre -> top centre)
+    def crown_at(self, s):
+        # fade the hood crown into the greenhouse so the cabin base stays flat
+        ws, rf, rr, rg = self.cabin_params()
+        if ws <= s <= rg:
+            return 0.0
+        if s < ws:
+            return self.crown * smoothstep(clamp((ws - s) / 0.06, 0.0, 1.0))
+        return self.crown * smoothstep(clamp((s - rg) / 0.06, 0.0, 1.0))
+
+    def shoulder_at(self, s):
+        """Shoulder/character-line height: smooth absolute curve that never drops
+        below the arch cut, so the flank does not wave around the wheel arches."""
+        zb = self.bottom_base(s)
+        zt = self.top_at(s)
+        zs = zb + self.shoulder_frac * (zt - zb)
+        zmin = self.bottom_at(s) + 0.014
+        return clamp(zs, zmin, max(zmin, zt - 0.012))
+
+    def scallop_at(self, s):
+        """Concave door scallop between the wheels (0 outside the door band)."""
+        if s <= 0.30 or s >= 0.70:
+            return 0.0
+        return math.sin(math.pi * (s - 0.30) / 0.40)
+
+    # -- cross-section (right half, 18 points, bottom centre -> top centre)
     def half_ring(self, s):
         hw = self.hw_at(s)
         zb = self.bottom_at(s)
-        zt = max(self.top_at(s), zb + 0.06)
-        zs = zb + self.shoulder * (zt - zb)
+        zt = max(self.top_at(s), zb + 0.030)
+        zs = self.shoulder_at(s)
+        we = self.w_edge(s)
+        cr = self.crown_at(s)
+        lo = max(zs - zb, 0.004)
+        hi = max(zt - zs, 0.004)
+        sc = self.scallop_at(s) * self.hw * 0.026
+        # tucked rocker -> concave lower door -> crisp shoulder crease -> tumblehome ->
+        # raised fender top / deck edge -> crowned hood / deck
         return [
             (0.0, zb),
-            (0.52 * hw, zb),
-            (0.90 * hw, zb + 0.015),
-            (0.97 * hw, zb + 0.32 * (zs - zb)),
+            (0.32 * we, zb),
+            (0.66 * we, zb + 0.004),
+            (0.90 * we, zb + 0.012),
+            (we, zb + 0.32 * lo),
+            (lerp(we, hw, 0.22) - sc * 0.55, zb + 0.58 * lo),
+            (lerp(we, hw, 0.72) - sc, zb + 0.80 * lo),
+            (hw - 0.020, zs - 0.024),
             (hw, zs),
-            (0.995 * hw, zs + 0.30 * (zt - zs)),
-            (0.975 * hw, zs + 0.62 * (zt - zs)),
-            (0.93 * hw, zs + 0.88 * (zt - zs)),
-            (0.82 * hw, zt - 0.004),
-            (0.42 * hw, zt + 0.008 * (zt - zb)),
-            (0.0, zt + 0.012 * (zt - zb)),
+            (hw - 0.011, zs + 0.06 * hi),
+            (hw * 0.982, zs + 0.26 * hi),
+            (hw * 0.960, zs + 0.48 * hi),
+            (hw * 0.944, zs + 0.70 * hi),
+            (hw * 0.930, zt - 0.004),
+            (hw * 0.830, zt + cr * 0.18),
+            (hw * 0.620, zt + cr * 0.58),
+            (hw * 0.330, zt + cr * 0.90),
+            (0.0, zt + cr),
         ]
 
     def ring(self, s):
@@ -606,8 +781,8 @@ class BodyShape:
         return h + [(-x, z) for (x, z) in reversed(h[1:-1])]
 
     def side_x(self, s, z):
-        """Half-width of the body side at height z (interpolates ring points 1..8)."""
-        pts = self.half_ring(s)[1:9]
+        """Half-width of the body side at height z (interpolates the outer ring points)."""
+        pts = self.half_ring(s)[0:14]
         if z <= pts[0][1]:
             return pts[0][0]
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -619,21 +794,21 @@ class BodyShape:
     def side_x_at_y(self, y, z):
         s = clamp(self.s(y), 0.0, 1.0)
         zb = self.bottom_at(s)
-        zt = max(self.top_at(s), zb + 0.06)
-        return self.side_x(s, clamp(z, zb + 0.025, zt - 0.012))
+        zt = max(self.top_at(s), zb + 0.03)
+        return self.side_x(s, clamp(z, zb + 0.012, zt - 0.006))
 
     def top_z(self, s, x):
         """Height of the upper deck surface at lateral position x."""
         hw = self.hw_at(s)
-        f = abs(x) / max(hw, 1e-6)
-        zt = self.top_at(s)
-        zb = self.bottom_at(s)
-        if f <= 0.82:
-            return zt + 0.012 * (zt - zb) * (1.0 - (f / 0.82) ** 2)
-        if f <= 0.93:
-            t = (f - 0.82) / 0.11
-            return lerp(zt - 0.004, zt - 0.12 * (zt - zb), t)
-        return zt - 0.12 * (zt - zb)
+        pts = self.half_ring(s)[13:18]
+        ax = abs(x)
+        if ax >= pts[0][0]:
+            return pts[0][1]
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            if x1 <= ax <= x0:
+                t = (ax - x1) / (x0 - x1) if x0 > x1 else 0.0
+                return lerp(z1, z0, t)
+        return pts[-1][1]
 
     # -- cabin / greenhouse ------------------------------------------------
     def cabin_params(self):
@@ -665,30 +840,36 @@ class BodyShape:
         return lerp(w1, w0, u)
 
     def cabin_base_z(self, s):
-        return self.top_at(s) - 0.025
+        return self.top_at(s) - 0.010
 
     def cabin_crown(self, s):
-        return 0.022 + 0.035 * max(self.cabin_top(s) - self.cabin_base_z(s), 0.05)
+        return 0.014 + 0.030 * max(self.cabin_top(s) - self.cabin_base_z(s), 0.05)
 
     def cabin_half_ring(self, s):
+        """8-point half greenhouse section, beltline outer -> roof centre."""
         w0 = self.cab["base_w"] * self.hw_at(s)
         w1 = self.cab["roof_w"] * w0
         zt = self.cabin_top(s)
         zb = self.cabin_base_z(s)
-        h = max(zt - zb, 0.05)
+        h = max(zt - zb, 0.04)
         crown = self.cabin_crown(s)
         return [
             (w0, zb),
-            (w0, zb + 0.40 * h),
-            (w0 * 0.955, zb + 0.74 * h),
-            (w1 * 1.045, zt - 0.045 * h),
-            (w1 * 0.86, zt - crown * 0.74),
-            (w1 * 0.50, zt - crown * 0.25),
+            (w0 * 0.996, zb + 0.22 * h),
+            (w0 * 0.978, zb + 0.46 * h),
+            (w0 * 0.936, zb + 0.70 * h),
+            (w1 * 1.055, zb + 0.885 * h),
+            (w1 * 0.930, zt - crown * 0.32),
+            (w1 * 0.640, zt - crown * 0.09),
             (0.0, zt),
         ]
 
+    def cabin_ring(self, s):
+        h = self.cabin_half_ring(s)
+        return h + [(-x, z) for (x, z) in reversed(h[1:-1])]
+
     def cabin_side_x(self, s, z):
-        pts = self.cabin_half_ring(s)[0:4]
+        pts = self.cabin_half_ring(s)[0:5]
         if z <= pts[0][1]:
             return pts[0][0]
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -696,6 +877,23 @@ class BodyShape:
                 t = (z - z0) / (z1 - z0) if z1 > z0 else 0.0
                 return lerp(x0, x1, t)
         return pts[-1][0]
+
+    def cabin_surface_z(self, s, xfrac):
+        """Height of the greenhouse top between the roof centre and the beltline edge.
+
+        xfrac in [-1, 1] scales against the local cabin base half-width.
+        """
+        h = self.cabin_half_ring(s)
+        w0 = h[0][0]
+        ax = abs(xfrac) * w0
+        top = h[4:8]
+        if ax >= top[0][0]:
+            return top[0][1]
+        for (x0, z0), (x1, z1) in zip(top, top[1:]):
+            if x1 <= ax <= x0:
+                t = (ax - x1) / (x0 - x1) if x0 > x1 else 0.0
+                return lerp(z1, z0, t)
+        return top[-1][1]
 
 
 def wheel_layout(spec):
@@ -721,419 +919,603 @@ def wheel_origin_gltf(name, spec):
     return (x, z, -y)
 
 
-# =========================================================================== body
-def _body_shell(md, sh):
-    n = 72
-    s0, s1 = 0.0025, 0.9975
+# =========================================================================== body helpers
+def _arch_dy(sh, ay):
+    bb = sh.bottom_base(sh.s(ay))
+    return math.sqrt(max(0.0, sh.R * sh.R - max(0.0, sh.r - bb) ** 2))
+
+
+def _body_stations(sh, spec):
+    n = spec["body_stations"]
+    s0, s1 = BODY_S0, BODY_S1
+    ss = [lerp(s0, s1, i / n) for i in range(n + 1)]
+    for k in range(1, 6):
+        ss.append(lerp(s0, s0 + 0.035, k / 6.0))
+        ss.append(lerp(s1 - 0.035, s1, k / 6.0))
+    for ay in (sh.ya_f, sh.ya_r):
+        dy = _arch_dy(sh, ay)
+        for sgn in (-1.0, 1.0):
+            for d in (-0.014, -0.006, 0.006, 0.014):
+                s = sh.s(ay + sgn * (dy + d))
+                if s0 < s < s1:
+                    ss.append(s)
+    return sorted(set(round(x, 7) for x in ss))
+
+
+def _poly_halfwidth(pts, z):
+    xs = []
+    n = len(pts)
+    for i in range(n):
+        x0, z0 = pts[i]
+        x1, z1 = pts[(i + 1) % n]
+        if (z0 <= z <= z1) or (z1 <= z <= z0):
+            if abs(z1 - z0) < 1e-9:
+                xs.extend([x0, x1])
+            else:
+                t = (z - z0) / (z1 - z0)
+                xs.append(x0 + (x1 - x0) * t)
+    if not xs:
+        return 0.0
+    return max(abs(x) for x in xs)
+
+
+def _surface_band(md, sh, side, s0, s1, z_lo, z_hi, mat, proud=0.006, inset=0.006, n=10, cap_mat=None):
+    """Raised band hugging the body side between z_lo and z_hi (callables or floats)."""
+    zlo = z_lo if callable(z_lo) else (lambda s: z_lo)
+    zhi = z_hi if callable(z_hi) else (lambda s: z_hi)
+    cap_mat = mat if cap_mat is None else cap_mat
     rings = []
     for i in range(n + 1):
         s = lerp(s0, s1, i / n)
         y = sh.y(s)
+        z0 = zlo(s)
+        z1 = zhi(s)
+        x0 = sh.side_x(s, z0)
+        x1 = sh.side_x(s, z1)
+        xo0 = min(x0 + proud, sh.hw - 0.0008)
+        xo1 = min(x1 + proud, sh.hw - 0.0008)
+        rings.append([
+            (side * max(x0 - inset, 0.0), y, z0),
+            (side * xo0, y, z0),
+            (side * xo1, y, z1),
+            (side * max(x1 - inset, 0.0), y, z1),
+        ])
+    md.loft(rings, mat, closed=True, cap_start=cap_mat, cap_end=cap_mat)
+
+
+def _top_ribbon(md, sh, xa, xb, s0, s1, mat, proud=0.0035, inset=0.008, n=16, nx=2):
+    """Raised ribbon on the upper deck surface between lateral positions xa..xb.
+
+    Sampled as a grid in (s, x) so it hugs the crowned hood/deck instead of
+    chording under it (which caused z-fighting on the hood at distance).
+    """
+    rows_top = []
+    rows_bot = []
+    for i in range(n + 1):
+        s = lerp(s0, s1, i / n)
+        y = sh.y(s)
+        xA = xa(s) if callable(xa) else xa
+        xB = xb(s) if callable(xb) else xb
+        top_row = []
+        bot_row = []
+        for k in range(nx + 1):
+            x = lerp(xA, xB, k / float(nx))
+            z = sh.top_z(s, x)
+            top_row.append((x, y, z + proud))
+            bot_row.append((x, y, z - inset))
+        rows_top.append(top_row)
+        rows_bot.append(bot_row)
+    it = [[md.vv(p) for p in row] for row in rows_top]
+    ib = [[md.vv(p) for p in row] for row in rows_bot]
+    for i in range(n):
+        for k in range(nx):
+            md.face((it[i][k], it[i][k + 1], it[i + 1][k + 1], it[i + 1][k]), mat)
+            md.face((ib[i][k], ib[i + 1][k], ib[i + 1][k + 1], ib[i][k + 1]), mat)
+    for i in range(n):
+        md.face((it[i][0], ib[i][0], ib[i + 1][0], it[i + 1][0]), mat)
+        md.face((it[i][nx], it[i + 1][nx], ib[i + 1][nx], ib[i][nx]), mat)
+    for k in range(nx):
+        md.face((it[0][k], it[0][k + 1], ib[0][k + 1], ib[0][k]), mat)
+        md.face((it[n][k], ib[n][k], ib[n][k + 1], it[n][k + 1]), mat)
+
+
+def _surface_point_y(sh, s, xfrac):
+    """World point on the body side at station s and lateral fraction xfrac (0..1)."""
+    hw = sh.hw_at(s)
+    return hw * xfrac
+
+
+def _mesh_bars(md, x0, x1, z0, z1, nx, nz, y0, y1, thick, mat, y0_v=None):
+    """Rectangular bar grid (grille mesh) inside [x0,x1] x [z0,z1]."""
+    for k in range(nz):
+        zz = lerp(z0, z1, (k + 0.5) / nz)
+        md.prism([(x0, zz - thick / 2), (x1, zz - thick / 2), (x1, zz + thick / 2), (x0, zz + thick / 2)],
+                  "y", y0, y1, mat)
+    for k in range(nx):
+        xx = lerp(x0, x1, (k + 0.5) / nx)
+        md.prism([(xx - thick / 2, z0), (xx + thick / 2, z0), (xx + thick / 2, z1), (xx - thick / 2, z1)],
+                  "y", y0 - (0.002 if y0_v is None else 0.0), y1, mat)
+
+
+def _slat_bars(md, pts, count, y0, y1, thick, mat):
+    """Horizontal slats spanning a symmetric 2D opening polygon."""
+    zmin = min(p[1] for p in pts)
+    zmax = max(p[1] for p in pts)
+    for k in range(count):
+        t = (k + 1) / (count + 1)
+        zz = lerp(zmin, zmax, t)
+        hw = _poly_halfwidth(pts, zz) * 0.94
+        if hw <= 0.004:
+            continue
+        md.prism([(-hw, zz - thick / 2), (hw, zz - thick / 2), (hw, zz + thick / 2), (-hw, zz + thick / 2)],
+                  "y", y0, y1, mat)
+
+
+# =========================================================================== body shell
+def _body_shell(md, sh, spec):
+    stations = _body_stations(sh, spec)
+    rings = []
+    arch_flags = []
+    for s in stations:
+        y = sh.y(s)
         rings.append([(x, y, z) for (x, z) in sh.ring(s)])
+        arch_flags.append(sh.arch_mask(s) > 0.02)
 
     def mat_fn(i, j):
-        return "Trim" if j in (0, 19) else "Paint"
+        hj = j if j <= 17 else 34 - j
+        if hj <= 3 and arch_flags[i]:
+            return "Trim"
+        return "Paint"
 
     md.loft(rings, "Paint", mat_fn=mat_fn, closed=True, cap_start="Paint", cap_end="Paint")
 
 
-def _body_greenhouse(md, sh):
+def _body_greenhouse(md, sh, spec):
     ws, rf, rr, rg = sh.cabin_params()
-    ns = 26
+    n = 40 + spec["detail"] * 2
+    stations = [lerp(ws, rg, i / n) for i in range(n + 1)]
     rings = []
-    for i in range(ns + 1):
-        s = lerp(ws, rg, i / ns)
-        half = sh.cabin_half_ring(s)
-        ring2 = half + [(-x, z) for (x, z) in reversed(half[1:-1])]
+    for s in stations:
         y = sh.y(s)
-        rings.append([(x, y, z) for (x, z) in ring2])
-    md.loft(rings, "Paint", closed=True, cap_start="Paint", cap_end="Paint")
+        rings.append([(x, y, z) for (x, z) in sh.cabin_ring(s)])
+    sb = ws + 0.56 * (rg - ws) if spec["doors"] >= 4 else None
+    mid_engine = spec["bodyStyle"] in ("supercar", "hypercar")
+
+    def mat_fn(i, j):
+        s = 0.5 * (stations[i] + stations[i + 1])
+        hj = j if j <= 7 else 14 - j
+        if hj == 0:
+            return "Trim"
+        if s < rf:
+            return "Trim" if hj >= 2 else "Paint"
+        if s <= rr:
+            if hj >= 5:
+                return "Paint"
+            if hj == 4:
+                return "Trim"
+            if sb is not None and abs(s - sb) < 0.016:
+                return "Paint"
+            return "Trim"
+        if hj >= 4:
+            return "Trim"
+        if hj == 3 and mid_engine:
+            return "Trim"
+        return "Paint"
+
+    md.loft(rings, "Paint", mat_fn=mat_fn, closed=True, cap_start="Paint", cap_end="Paint")
 
 
 def _arch_lips(md, sh, spec, mat):
     R = sh.R
+    n = spec["arch_segs"]
     for ay in (sh.ya_f, sh.ya_r):
-        z_sill = sh.bottom_base(sh.s(ay))
-        # the arch circle (centre at wheel axle, radius R) meets the sill at
-        # sin(a) = (z_sill - r) / R; the lip covers the arc over the top.
-        a0 = math.asin(clamp((z_sill - sh.r) / R, -0.95, 0.95))
-        a1 = math.pi - a0
-        n = 18
-        rings = []
-        for i in range(n + 1):
-            a = lerp(a0, a1, i / n)
-            ca, sa = math.cos(a), math.sin(a)
-            rings.append((ay, a, ca, sa))
+        bb = sh.bottom_base(sh.s(ay))
+        a_in = math.asin(clamp((bb - sh.r) / R, -0.95, 0.95))
+        a0, a1 = a_in, math.pi - a_in
         for side in (-1, 1):
-            rr = []
-            for (ay, a, ca, sa) in rings:
-                y_in = ay + R * ca
-                z_in = sh.r + R * sa
-                y_out = ay + (R + 0.05) * ca
-                z_out = sh.r + (R + 0.05) * sa
-                x_in = min(sh.side_x_at_y(y_in, max(z_in, sh.gc + 0.02)) + 0.007, sh.hw - 0.0005)
-                x_out = min(sh.side_x_at_y(y_out, max(z_out, sh.gc + 0.02)) + 0.007, sh.hw - 0.0005)
-                x_in0 = x_in - 0.008
-                x_out0 = x_out - 0.008
-                rr.append([
-                    (side * x_in0, y_in, z_in),
-                    (side * x_in, y_in, z_in),
-                    (side * x_out, y_out, z_out),
-                    (side * x_out0, y_out, z_out),
-                ])
-            md.loft(rr, mat, closed=True, cap_start=mat, cap_end=mat)
-
-
-def _side_decal(md, sh, side, s0, s1, zfrac0, zfrac1, mat, proud=0.005, n=8, inset=0.0):
-    """Thin raised patch hugging the body side between s0..s1 and z-fractions of the body."""
-    rings = []
-    for i in range(n + 1):
-        s = lerp(s0, s1, i / n)
-        zb = sh.bottom_at(s)
-        zt = max(sh.top_at(s), zb + 0.06)
-        y = sh.y(s)
-        z0 = clamp(zb + zfrac0 * (zt - zb), zb + 0.015, zt - 0.012)
-        z1 = clamp(zb + zfrac1 * (zt - zb), zb + 0.02, zt - 0.008)
-        x0 = min(sh.side_x(s, z0), sh.hw - proud - 0.0005)
-        x1 = min(sh.side_x(s, z1), sh.hw - proud - 0.0005)
-        rings.append([
-            (side * (x0 - 0.004), y, z0),
-            (side * (x0 + proud), y, z0),
-            (side * (x1 + proud), y, z1),
-            (side * (x1 - 0.004), y, z1),
-        ])
-    md.loft(rings, mat, closed=True, cap_start=mat, cap_end=mat)
-
-
-def _side_band(md, sh, side, s0, s1, dz0, dz1, mat, proud=0.008, n=8):
-    """Raised band hugging the body side, z given as offsets above the local body bottom."""
-    rings = []
-    for i in range(n + 1):
-        s = lerp(s0, s1, i / n)
-        zb = sh.bottom_at(s)
-        zt = max(sh.top_at(s), zb + 0.06)
-        y = sh.y(s)
-        z0 = clamp(zb + dz0, zb + 0.008, zt - 0.02)
-        z1 = clamp(zb + dz1, z0 + 0.012, zt - 0.012)
-        x0 = min(sh.side_x(s, z0), sh.hw - proud - 0.0005)
-        x1 = min(sh.side_x(s, z1), sh.hw - proud - 0.0005)
-        rings.append([
-            (side * (x0 - 0.004), y, z0),
-            (side * (x0 + proud), y, z0),
-            (side * (x1 + proud), y, z1),
-            (side * (x1 - 0.004), y, z1),
-        ])
-    md.loft(rings, mat, closed=True, cap_start=mat, cap_end=mat)
-
-
-def _side_skirt(md, sh, spec):
-    sf1 = sh.s(sh.ya_f + sh.R) + 0.010
-    sr0 = sh.s(sh.ya_r - sh.R) - 0.010
-    if sr0 - sf1 < 0.08:
-        return
-    mat = "PaintAccent" if (spec["bodyStyle"] in ("hatch",) and spec["trim"] >= 1) else "Trim"
-    for side in (-1, 1):
-        _side_band(md, sh, side, sf1, sr0, 0.008, 0.060, mat, proud=0.008, n=10)
-
-
-def _door_lines(md, sh, spec):
-    ws, rf, rr, rg = sh.cabin_params()
-    rear_arch_start = sh.s(sh.ya_r - sh.R)
-    if spec["doors"] >= 4:
-        sb = ws + 0.56 * (rg - ws)
-        stations = [ws - 0.025, sb, min(rg + 0.025, rear_arch_start - 0.02)]
-        handles = [(ws + sb) / 2.0, sb + 0.28 * (rg - sb)]
-    else:
-        stations = [ws - 0.025, min(rg + 0.045, rear_arch_start - 0.012)]
-        handles = [ws + 0.56 * (rg - ws)]
-
-    for side in (-1, 1):
-        for s_line in stations:
             rings = []
-            for ds in (-0.0016, 0.0016):
-                s = clamp(s_line + ds, 0.02, 0.98)
-                zb = sh.bottom_at(s)
-                zt = max(sh.top_at(s), zb + 0.06)
-                z0 = zb + 0.06 * (zt - zb)
-                z1 = zt - 0.07 * (zt - zb)
-                y = sh.y(s)
-                x0 = min(sh.side_x(s, z0), sh.hw - 0.004)
-                x1 = min(sh.side_x(s, z1), sh.hw - 0.004)
-                rings.append([
-                    (side * (x0 - 0.004), y, z0),
-                    (side * (x0 + 0.003), y, z0),
-                    (side * (x1 + 0.003), y, z1),
-                    (side * (x1 - 0.004), y, z1),
-                ])
-            md.loft(rings, "Trim", closed=True, cap_start="Trim", cap_end="Trim")
-        # door handles
-        hmat = "Chrome" if spec["bodyStyle"] in ("gt", "sedan") else (
-            "Trim" if spec["bodyStyle"] in ("tuner", "supercar", "hypercar") else "Paint")
-        for s_h in handles:
-            s = clamp(s_h, 0.05, 0.95)
-            z = sh.top_at(s) - 0.115
-            x = min(sh.side_x(s, clamp(z, sh.bottom_at(s) + 0.06, sh.top_at(s) - 0.03)), sh.hw - 0.022)
-            md.box((side * (x + 0.008), sh.y(s), z), (0.024, 0.135, 0.028), hmat)
-
-
-def _mirrors(md, sh, spec):
-    ws = sh.cabin_params()[0]
-    s = ws + 0.030
-    y = sh.y(s)
-    zbelt = sh.top_at(s)
-    x_body = sh.side_x(s, zbelt - 0.035)
-    cx = sh.hw - 0.050
-    cap_mat = "Paint"
-    for side in (-1, 1):
-        # stalk
-        x0 = min(x_body - 0.01, cx - 0.025)
-        x1 = cx
-        md.box((side * (x0 + x1) / 2.0, y, zbelt + 0.042), (abs(x1 - x0), 0.048, 0.026), "Trim")
-        # housing (elliptical loft along X)
-        rings = []
-        for i in range(6):
-            u = lerp(-1.0, 1.0, i / 5.0)
-            k = math.sqrt(max(0.06, 1.0 - u * u * 0.90))
-            x = side * (cx + u * 0.050)
-            ring = []
-            for j in range(10):
-                a = math.tau * j / 10
-                ring.append((x, y + math.cos(a) * 0.068 * k, zbelt + 0.050 + math.sin(a) * 0.040 * k))
-            rings.append(ring)
-        md.loft(rings, cap_mat, closed=True, cap_start=cap_mat, cap_end=cap_mat)
-        # mirror glass on the rear-facing side
-        md.box((side * cx, y + 0.066, zbelt + 0.050), (0.066, 0.006, 0.044), "Chrome")
-
-
-def _stripes(md, sh, spec):
-    if not spec["stripes"]:
-        return
-    ws = sh.cabin_params()[0]
-    mat = "PaintAccent"
-    for side in (-1, 1):
-        for (f0, f1) in ((0.055, 0.115),):
-            rings = []
-            n = 12
             for i in range(n + 1):
-                s = lerp(0.022, ws - 0.006, i / n)
-                hw = sh.hw_at(s)
-                y = sh.y(s)
-                xa, xb = side * f0 * hw, side * f1 * hw
-                za = sh.top_z(s, xa)
-                zb = sh.top_z(s, xb)
+                a = lerp(a0, a1, i / n)
+                ca, sa = math.cos(a), math.sin(a)
+                r_in = R + 0.002
+                r_out = R + 0.034
+                y_in, z_in = ay + r_in * ca, sh.r + r_in * sa
+                y_out, z_out = ay + r_out * ca, sh.r + r_out * sa
+                x_in = sh.side_x_at_y(y_in, z_in)
+                x_out = sh.side_x_at_y(y_out, z_out)
+                k = math.sin(math.pi * i / n)
+                xf_in = min(x_in + 0.006 + 0.009 * k, sh.hw - 0.0008)
+                xf_out = min(x_out + 0.003 + 0.006 * k, sh.hw - 0.0008)
                 rings.append([
-                    (xa, y, za - 0.004), (xa, y, za + 0.0045),
-                    (xb, y, zb + 0.0045), (xb, y, zb - 0.004),
+                    (side * max(x_in - 0.016, 0.0), y_in, z_in),
+                    (side * xf_in, y_in, z_in),
+                    (side * xf_out, y_out, z_out),
+                    (side * max(x_out - 0.016, 0.0), y_out, z_out),
                 ])
             md.loft(rings, mat, closed=True, cap_start=mat, cap_end=mat)
 
 
+def _side_skirt(md, sh, spec):
+    sf = sh.s(sh.ya_f) + (_arch_dy(sh, sh.ya_f) + 0.030) / sh.L
+    sr = sh.s(sh.ya_r) - (_arch_dy(sh, sh.ya_r) + 0.030) / sh.L
+    if sr - sf < 0.06:
+        return
+    style = spec["bodyStyle"]
+    accent = spec["lip_accent"] or style in ("tuner", "ev", "supercar", "hypercar")
+    zb = sh.gc + 0.020
+    for side in (-1, 1):
+        _surface_band(md, sh, side, sf, sr, lambda s: zb, lambda s: zb + 0.052,
+                       "Trim", proud=0.013, n=12)
+        if accent:
+            _surface_band(md, sh, side, sf + 0.01, sr - 0.01, lambda s: zb + 0.052, lambda s: zb + 0.070,
+                           "PaintAccent", proud=0.017, n=12)
+
+
+def _door_lines(md, sh, spec):
+    ws, rf, rr, rg = sh.cabin_params()
+    rear_arch_start = sh.s(sh.ya_r - _arch_dy(sh, sh.ya_r))
+    if spec["doors"] >= 4:
+        sb = ws + 0.56 * (rg - ws)
+        stations = [ws - 0.026, sb, min(rg + 0.028, rear_arch_start - 0.03)]
+        handles = [(ws + sb) / 2.0, sb + 0.30 * (rg - sb)]
+    else:
+        stations = [ws - 0.030, min(rg + 0.050, rear_arch_start - 0.03)]
+        handles = [ws + 0.58 * (rg - ws)]
+
+    for side in (-1, 1):
+        for s_line in stations:
+            s_line = clamp(s_line, 0.06, 0.95)
+            _surface_band(md, sh, side, s_line - 0.0016, s_line + 0.0016,
+                           lambda s: sh.bottom_base(s) + 0.075,
+                           lambda s: sh.top_at(s) - 0.050,
+                           "Trim", proud=0.005, inset=0.008, n=3)
+        hmat = "Chrome" if spec["bodyStyle"] in ("gt", "sedan", "ev") else (
+            "Trim" if spec["bodyStyle"] in ("tuner", "supercar", "hypercar", "muscle") else "Paint")
+        for s_h in handles:
+            s = clamp(s_h, 0.06, 0.94)
+            z = sh.top_at(s) - 0.115
+            x = min(sh.side_x(s, clamp(z, sh.bottom_at(s) + 0.06, sh.top_at(s) - 0.03)), sh.hw - 0.018)
+            md.box((side * (x + 0.005), sh.y(s), z), (0.018, 0.150, 0.026), hmat)
+
+
+def _mirrors(md, sh, spec):
+    ws = sh.cabin_params()[0]
+    s = ws + 0.026
+    y = sh.y(s)
+    zbelt = sh.top_at(s)
+    w0 = sh.cab["base_w"] * sh.hw_at(s)
+    cap_mat = "PaintAccent" if (spec["accent_level"] >= 4 and spec["trim"] >= 2) else "Paint"
+    for side in (-1, 1):
+        # stalk (black) rising from the beltline
+        x_stalk0 = w0 * 0.90
+        x_stalk1 = min(w0 + 0.030, sh.hw - 0.050)
+        md.box((side * (x_stalk0 + x_stalk1) / 2.0, y + 0.004, zbelt + 0.016),
+               (abs(x_stalk1 - x_stalk0) + 0.018, 0.046, 0.018), "Trim")
+        # aerodynamic housing (lofted along X)
+        cx = min(w0 + 0.052, sh.hw - 0.040)
+        rings = []
+        n = 7
+        for i in range(n):
+            u = lerp(-1.0, 1.0, i / (n - 1))
+            k = math.sqrt(max(0.05, 1.0 - u * u * 0.92))
+            x = side * (cx + u * 0.038)
+            ring = []
+            for j in range(10):
+                a = math.tau * j / 10
+                ring.append((x, y + 0.012 + math.cos(a) * 0.058 * k, zbelt + 0.034 + math.sin(a) * 0.028 * k))
+            rings.append(ring)
+        md.loft(rings, cap_mat, closed=True, cap_start=cap_mat, cap_end=cap_mat)
+        # mirror glass on the rear-facing side
+        md.box((side * cx, y + 0.066, zbelt + 0.034), (0.058, 0.006, 0.036), "Chrome")
+
+
 def _vents(md, sh, spec):
     kind = spec["vent"]
+    ws, rf, rr, rg = sh.cabin_params()
     if kind in ("none", "hood_scoop", "hood_scoop_big"):
         return
     for side in (-1, 1):
         if kind == "side_stripe":
-            _side_decal(md, sh, side, 0.34, 0.90, 0.50, 0.60, "PaintAccent", proud=0.006, n=12)
-        elif kind == "side_intake":
-            _side_decal(md, sh, side, 0.565, 0.675, 0.42, 0.66, "Trim", proud=0.007, n=6)
-            _side_decal(md, sh, side, 0.575, 0.665, 0.425, 0.455, "PaintAccent", proud=0.010, n=5)
-        elif kind == "side_intake_small":
-            _side_decal(md, sh, side, 0.60, 0.675, 0.42, 0.58, "Trim", proud=0.006, n=4)
+            _surface_band(md, sh, side, 0.36, 0.88,
+                           lambda s: sh.bottom_base(s) + 0.075, lambda s: sh.bottom_base(s) + 0.090,
+                           "PaintAccent", proud=0.009, n=12)
+        elif kind in ("side_intake", "side_intake_small"):
+            big = kind == "side_intake"
+            s0, s1 = (0.486, 0.642) if big else (0.568, 0.672)
+            s_mid = (s0 + s1) / 2.0
+            zs0 = sh.shoulder_at(s_mid)
+            zlo = zs0 - (0.118 if big else 0.085)
+            zhi = zs0 + (0.128 if big else 0.090)
+            slant = 0.048 if big else 0.036
+
+            def z_lo(s, _zlo=zlo, _zhi=zhi, _s0=s0, _sl=slant):
+                t = smoothstep(clamp((s - _s0) / _sl, 0.0, 1.0))
+                return lerp(_zhi - 0.020, _zlo, t)
+
+            _surface_band(md, sh, side, s0, s1, z_lo, lambda s: zhi, "Trim", proud=0.010, n=10)
+            # louvre slats inside the intake
+            n_sl = 4 if big else 3
+            for k in range(n_sl):
+                t = (k + 1) / (n_sl + 1.0)
+                zz = lerp(zlo, zhi, t)
+                _surface_band(md, sh, side, s0 + slant * 0.85, s1 - 0.006, zz - 0.006, zz + 0.006,
+                               "Trim", proud=0.016, n=8)
+            # accent blade at the leading edge of the intake
+            _surface_band(md, sh, side, s0 - 0.008, s0 + 0.003, zlo, zhi, "PaintAccent", proud=0.018, n=2)
         elif kind == "side_scoop":
-            _side_decal(md, sh, side, 0.44, 0.525, 0.40, 0.62, "Trim", proud=0.007, n=4)
-            _side_decal(md, sh, side, 0.455, 0.51, 0.47, 0.56, "PaintAccent", proud=0.010, n=3)
-        elif kind == "side_gill":
+            _surface_band(md, sh, side, 0.425, 0.520,
+                           lambda s: sh.bottom_base(s) + 0.36, lambda s: sh.bottom_base(s) + 0.64,
+                           "Trim", proud=0.010, n=8)
             for k in range(3):
-                s0 = 0.34 + k * 0.022
-                _side_decal(md, sh, side, s0, s0 + 0.010, 0.50, 0.63, "Trim" if k % 2 == 0 else "Chrome",
-                             proud=0.006, n=2)
+                t = (k + 1) / 4.0
+                z0 = sh.bottom_base(0.47) + lerp(0.36, 0.64, t)
+                _surface_band(md, sh, side, 0.432, 0.513, z0 - 0.007, z0 + 0.007, "Trim", proud=0.017, n=6)
+            _surface_band(md, sh, side, 0.419, 0.431,
+                           lambda s: sh.bottom_base(s) + 0.36, lambda s: sh.bottom_base(s) + 0.64,
+                           "PaintAccent", proud=0.019, n=2)
+        elif kind == "side_gill":
+            for k in range(4):
+                s0 = 0.335 + k * 0.026
+                _surface_band(md, sh, side, s0, s0 + 0.012,
+                               lambda s: sh.bottom_base(s) + 0.42, lambda s: sh.bottom_base(s) + 0.62,
+                               "Trim" if k % 2 == 0 else "Chrome", proud=0.011, n=2)
+
+
+def _stripes(md, sh, spec):
+    """Small, surface-conforming PaintAccent details (thin hood pinstripes + fender hash marks).
+
+    Deliberately NOT full-length racing stripes: the runtime livery option owns those.
+    """
+    if not spec["stripes"]:
+        return
+    ws = sh.cabin_params()[0]
+    for sx in (-1, 1):
+        _top_ribbon(md, sh, lambda s: sx * 0.30 * sh.hw_at(s) - 0.007,
+                     lambda s: sx * 0.30 * sh.hw_at(s) + 0.007,
+                     0.085, ws - 0.020, "PaintAccent", proud=0.006, inset=0.008, n=18)
+    if spec["bodyStyle"] in ("muscle", "tuner"):
+        s0 = sh.s(sh.ya_f) + (_arch_dy(sh, sh.ya_f) + 0.055) / sh.L
+        for sx in (-1, 1):
+            for k in range(3):
+                _surface_band(md, sh, sx, s0 + k * 0.014, s0 + k * 0.014 + 0.006,
+                               lambda s: sh.bottom_base(s) + 0.36,
+                               lambda s: sh.bottom_base(s) + 0.46,
+                               "PaintAccent", proud=0.007, n=2)
 
 
 def _hood_details(md, sh, spec):
-    kind = spec["vent"]
-    if kind not in ("hood_scoop", "hood_scoop_big"):
-        return
     ws = sh.cabin_params()[0]
-    s0 = 0.13
-    s1 = 0.25 if kind == "hood_scoop" else 0.275
-    w = 0.13 if kind == "hood_scoop" else 0.155
-    rings = []
-    n = 6
-    for i in range(n + 1):
-        s = lerp(s0, s1, i / n)
-        y = sh.y(s)
+    kind = spec["vent"]
+    style = spec["bodyStyle"]
+    # hood shut lines (all cars): two longitudinal gaps + the leading edge
+    for sx in (-1, 1):
+        _top_ribbon(md, sh, lambda s: sx * 0.80 * sh.hw_at(s) - 0.005,
+                     lambda s: sx * 0.80 * sh.hw_at(s) + 0.005,
+                     sh.s(sh.yf + 0.10 * sh.L), ws - 0.012, "Trim", proud=0.006, inset=0.010, n=20)
+    _top_ribbon(md, sh, lambda s: -0.80 * sh.hw_at(s),
+                 lambda s: 0.80 * sh.hw_at(s),
+                 sh.s(sh.yf + 0.10 * sh.L) - 0.0011,
+                 sh.s(sh.yf + 0.10 * sh.L) + 0.0011, "Trim", proud=0.006, inset=0.010, n=2, nx=8)
+
+    if kind in ("hood_scoop", "hood_scoop_big"):
+        s0 = 0.125
+        s1 = 0.245 if kind == "hood_scoop" else 0.275
+        w = 0.125 if kind == "hood_scoop" else 0.150
+        rings = []
+        n = 8
+        for i in range(n + 1):
+            s = lerp(s0, s1, i / n)
+            y = sh.y(s)
+            zt = sh.top_z(s, 0.0)
+            z0 = zt - 0.012
+            rises = 0.040 if kind == "hood_scoop" else 0.054
+            z1 = zt + rises * (0.45 + 0.55 * math.sin(math.pi * i / n))
+            rings.append([(-w, y, z0), (-w * 0.72, y, z1), (w * 0.72, y, z1), (w, y, z0)])
+        md.loft(rings, "Paint", closed=True, cap_start="Paint", cap_end="Paint")
+        # dark intake mouth facing forward
+        s = s0
+        y = sh.y(s) - 0.004
         zt = sh.top_z(s, 0.0)
-        z0 = zt - 0.010
-        rises = 0.052 if kind == "hood_scoop" else 0.066
-        z1 = zt + rises * (0.55 + 0.45 * math.sin(math.pi * i / n))
-        rings.append([(-w, y, z0), (-w * 0.80, y, z1), (w * 0.80, y, z1), (w, y, z0)])
-    md.loft(rings, "Trim", closed=True, cap_start="Trim", cap_end="Trim")
-    # intake mouth facing forward
-    s = s0
-    y = sh.y(s) - 0.012
-    zt = sh.top_z(s, 0.0)
-    md.box((0.0, y, zt + 0.026), (w * 1.45, 0.03, 0.036), "Trim")
+        md.box((0.0, y, zt + 0.018), (w * 1.30, 0.024, 0.030), "Trim")
+        # twin accent pinstripes along the scoop flanks
+        for sx in (-1, 1):
+            _top_ribbon(md, sh, lambda s: sx * (w * 1.06), lambda s: sx * (w * 1.06 + 0.012),
+                         s0 + 0.012, s1 - 0.012, "PaintAccent", proud=0.007, inset=0.004, n=10, nx=2)
+
+    if style in ("supercar", "hypercar"):
+        # twin hood extraction vents ahead of the cowl
+        for sx in (-1, 1):
+            for k in range(4):
+                s0 = 0.185 + k * 0.022
+                _top_ribbon(md, sh, lambda s: sx * 0.36 * sh.hw_at(s), lambda s: sx * 0.72 * sh.hw_at(s),
+                             s0, s0 + 0.011, "Trim", proud=0.006, inset=0.008, n=3, nx=4)
+
+
+def _engine_cover(md, sh, spec):
+    """Rear deck louvres / engine cover details for mid-engine cars."""
+    style = spec["bodyStyle"]
+    rr, rg = sh.cabin_params()[2], sh.cabin_params()[3]
+    if style in ("supercar", "hypercar"):
+        s0 = rg + 0.020
+        s1 = 0.935
+        n_slats = 6
+        for k in range(n_slats):
+            s = lerp(s0, s1, k / (n_slats - 1))
+            _top_ribbon(md, sh, lambda ss: -0.44 * sh.hw_at(ss), lambda ss: 0.44 * sh.hw_at(ss),
+                         s - 0.005, s + 0.005, "Trim", proud=0.006, inset=0.010, n=2, nx=6)
+        # accent spine along the engine cover
+        _top_ribbon(md, sh, lambda ss: -0.014, lambda ss: 0.014, s0 - 0.02, s1 + 0.02,
+                     "PaintAccent", proud=0.006, inset=0.004, n=10)
+    elif style in ("muscle", "gt", "sports"):
+        # subtle rear deck shut line
+        s = 0.925
+        _top_ribbon(md, sh, lambda ss: -0.66 * sh.hw_at(ss), lambda ss: 0.66 * sh.hw_at(ss),
+                     s - 0.0011, s + 0.0011, "Trim", proud=0.006, inset=0.010, n=4, nx=6)
+    elif style in ("hatch", "ev", "sedan"):
+        # rear glass base / spoiler joint line
+        s = min(0.955, sh.cabin_params()[3] + 0.028)
+        _top_ribbon(md, sh, lambda ss: -0.70 * sh.hw_at(ss), lambda ss: 0.70 * sh.hw_at(ss),
+                     s - 0.0011, s + 0.0011, "Trim", proud=0.006, inset=0.010, n=4, nx=6)
 
 
 def _roof_fin(md, sh, spec):
     ws, rf, rr, rg = sh.cabin_params()
     roof = sh.roof
     if spec["fin_type"] == "shark":
-        s0 = rr - 0.075
-        s1 = min(rr + 0.035, rg - 0.02)
+        s0 = rr - 0.070
+        s1 = min(rr + 0.040, rg - 0.02)
         y0, y1 = sh.y(s0), sh.y(s1)
-        z0 = roof - 0.014
-        z1 = sh.cabin_top(s1) - 0.010
-        pts = [(y0, z0), (y1, z1), (y1, z1 + 0.012), (y0 + 0.045, sh.H - 0.002), (y0 + 0.012, sh.H - 0.002)]
-        md.prism(pts, "x", -0.016, 0.016, "Paint")
+        z0 = sh.cabin_top(s0) - 0.012
+        z1 = sh.cabin_top(s1) - 0.008
+        pts = [(y0, z0), (y1, z1), (y1, z1 + 0.010), (y0 + 0.052, sh.H), (y0 + 0.018, sh.H)]
+        md.prism(pts, "x", -0.017, 0.017, "Paint")
     else:
-        s0 = rr - 0.045
-        s1 = min(rr + 0.030, rg - 0.02)
+        s0 = rr - 0.035
+        s1 = min(rr + 0.050, rg - 0.02)
         y0, y1 = sh.y(s0), sh.y(s1)
-        z0 = roof - 0.014
-        pts = [(y0, z0), (y1, z0), (y1, sh.H - 0.004), (y0 + 0.055, sh.H - 0.004)]
-        md.prism(pts, "x", -0.072, 0.072, "Trim")
-        md.box((0.0, y0 + 0.004, roof + 0.004), (0.10, 0.02, 0.026), "Trim")
+        z0 = roof - 0.012
+        pts = [(y0, z0), (y1, z0), (y1, sh.H - 0.012), (y0 + 0.060, sh.H)]
+        md.prism(pts, "x", -0.075, 0.075, "Trim")
+        md.box((0.0, y0 + 0.010, min(roof + 0.006, sh.H - 0.016)), (0.11, 0.024, 0.030), "Trim")
 
 
 def _spoiler(md, sh, spec):
     kind = spec["spoiler"]
     ws, rf, rr, rg = sh.cabin_params()
     roof = sh.roof
+    H = sh.H
+
     if kind in ("roof_lip", "roof_lip_accent"):
         mat = "PaintAccent" if kind.endswith("accent") else "Paint"
-        y0, y1 = sh.y(rr + 0.004), sh.y(rr + 0.052)
-        y2 = sh.y(min(rr + 0.075, rg - 0.01))
-        z2 = sh.cabin_top(min(rr + 0.075, rg - 0.01))
-        pts = [(y0, roof - 0.016), (y1, roof - 0.012), (y2, z2 + 0.006), (y2 - 0.01, z2 + 0.016), (y0 + 0.022, roof + 0.016)]
-        md.prism(pts, "x", -0.84 * sh.hw_at(rr), 0.84 * sh.hw_at(rr), mat)
+        s_end = min(rr + 0.055, rg - 0.014)
+        y0, y1 = sh.y(rr + 0.004), sh.y(s_end)
+        z0, z1 = sh.cabin_top(rr + 0.004), sh.cabin_top(s_end)
+        pts = [(y0, z0 - 0.016), (y0 + 0.010, z0 + 0.012), (y1 - 0.010, z1 + 0.020),
+               (y1, z1 + 0.012), (y1, z1 - 0.008), (y0 + 0.030, z0 - 0.014)]
+        md.prism(pts, "x", -0.85 * sh.hw_at(rr), 0.85 * sh.hw_at(rr), mat)
+        md.prism([(y1 - 0.014, z1 + 0.006), (y1, z1 + 0.006), (y1, z1 + 0.012),
+                   (y1 - 0.014, z1 + 0.016)], "x", -0.85 * sh.hw_at(rr), 0.85 * sh.hw_at(rr),
+                  "PaintAccent" if not kind.endswith("accent") else "Trim")
         return
+
     if kind in ("lip", "lip_accent"):
         mat = "PaintAccent" if kind.endswith("accent") else "Paint"
-        y0, y1 = sh.y(0.952), sh.y(1.0)
-        z0, z1 = sh.top_at(0.952), sh.top_at(1.0)
-        pts = [(y0, z0 - 0.006), (y1, z1 - 0.006), (y1 - 0.003, z1 + 0.014), (y0 + 0.03, z0 + 0.008)]
-        md.prism(pts, "x", -0.84 * sh.hw_at(0.96), 0.84 * sh.hw_at(0.96), mat)
+        y0, y1 = sh.y(0.950), sh.y(1.0)
+        z0, z1 = sh.top_at(0.950), sh.top_at(1.0)
+        pts = [(y0, z0 - 0.008), (y1, z1 - 0.008), (y1 - 0.004, z1 + 0.016), (y0 + 0.032, z0 + 0.010)]
+        md.prism(pts, "x", -0.86 * sh.hw_at(0.96), 0.86 * sh.hw_at(0.96), mat)
         return
+
     if kind in ("ducktail", "ducktail_accent"):
-        mat = "PaintAccent" if kind.endswith("accent") else "Paint"
-        y0, y1 = sh.y(0.918), sh.y(1.0)
-        z0, z1 = sh.top_at(0.918), sh.top_at(1.0)
-        pts = [(y0, z0 - 0.008), (y1, z1 - 0.004), (y1 - 0.004, z1 + 0.058), (y0 + 0.035, z0 + 0.024)]
-        md.prism(pts, "x", -0.86 * sh.hw_at(0.95), 0.86 * sh.hw_at(0.95), mat)
+        y0, y1 = sh.y(0.905), sh.y(1.0)
+        z0, z1 = sh.top_at(0.905), sh.top_at(1.0)
+        pts = [(y0, z0 - 0.010), (y1, z1 - 0.006), (y1 - 0.006, z1 + 0.062), (y0 + 0.040, z0 + 0.026)]
+        md.prism(pts, "x", -0.88 * sh.hw_at(0.95), 0.88 * sh.hw_at(0.95), "Paint")
+        if kind.endswith("accent"):
+            # accent only on the top trailing lip of the ducktail
+            md.prism([(y0 + 0.060, z0 + 0.020), (y1 - 0.006, z1 + 0.058),
+                       (y1 - 0.006, z1 + 0.066), (y0 + 0.060, z0 + 0.030)],
+                      "x", -0.88 * sh.hw_at(0.95), 0.88 * sh.hw_at(0.95), "PaintAccent")
         return
 
-    # wings --------------------------------------------------------------
+    # ---- proper airfoil wings --------------------------------------------
     if kind == "wing":
-        y_lead = sh.y(rr + 0.10)
-        z_w = sh.top_at(rr) + 0.090
-        chord, thick, span_f, mat, ep_mat = 0.20, 0.028, 0.86, "Paint", "PaintAccent"
+        s_mid = rr + 0.150
+        z_w = min(roof - 0.070, sh.top_at(clamp(s_mid, 0.0, 1.0)) + 0.165)
+        chord, thick, span_f, mat, ep_mat = 0.215, 0.038, 0.87, "Paint", "PaintAccent"
+        aoa = math.radians(9.0)
+        n_sec = 11
     elif kind == "wing_big":
-        y_lead = sh.y(rr + 0.06)
-        z_w = sh.H - 0.092
-        chord, thick, span_f, mat, ep_mat = 0.26, 0.032, 0.90, "Paint", "PaintAccent"
+        s_mid = rr + 0.120
+        z_w = min(roof - 0.040, sh.top_at(clamp(s_mid, 0.0, 1.0)) + 0.195)
+        chord, thick, span_f, mat, ep_mat = 0.285, 0.046, 0.90, "Paint", "PaintAccent"
+        aoa = math.radians(10.0)
+        n_sec = 13
     elif kind == "wing_low":
-        y_lead = sh.y(rr + 0.13)
-        z_w = sh.top_at(rr + 0.20) + 0.072
-        chord, thick, span_f, mat, ep_mat = 0.20, 0.026, 0.88, "Trim", "PaintAccent"
+        s_mid = rr + 0.205
+        z_w = min(roof - 0.085, sh.top_at(clamp(s_mid, 0.0, 1.0)) + 0.105)
+        chord, thick, span_f, mat, ep_mat = 0.235, 0.036, 0.89, "Trim", "PaintAccent"
+        aoa = math.radians(8.0)
+        n_sec = 11
     else:  # wing_active
-        y_lead = sh.y(rr + 0.21)
-        z_w = sh.top_at(rr + 0.27) + 0.078
-        chord, thick, span_f, mat, ep_mat = 0.24, 0.026, 0.90, "Trim", "PaintAccent"
-    y_trail = y_lead + chord
-    z_lead = z_w
-    z_trail = z_w + 0.036
-    span = span_f * sh.hw_at(0.8)
-    pts = [(y_lead, z_lead - thick / 2), (y_trail, z_trail - thick / 2),
-           (y_trail, z_trail + thick / 2), (y_lead, z_lead + thick / 2)]
-    md.prism(pts, "x", -span, span, mat)
+        s_mid = rr + 0.220
+        z_w = min(roof - 0.065, sh.top_at(clamp(s_mid, 0.0, 1.0)) + 0.115)
+        chord, thick, span_f, mat, ep_mat = 0.270, 0.038, 0.90, "Trim", "PaintAccent"
+        aoa = math.radians(11.0)
+        n_sec = 13
+
+    y_le = sh.y(s_mid) - chord * 0.45
+    span = span_f * sh.hw_at(clamp(s_mid, 0.0, 1.0))
+    z_cap = H - 0.005
+
+    # cambered inverted airfoil section: thick rounded LE, suction side underneath
+    def section(u):
+        x = 0.5 * (1.0 - math.cos(math.pi * u))
+        yt = 5.0 * (thick / chord) * chord * (
+            0.2969 * math.sqrt(max(x, 0.0)) - 0.1260 * x - 0.3516 * x * x
+            + 0.2843 * x ** 3 - 0.1015 * x ** 4)
+        yc = -0.085 * chord * 4.0 * x * (1.0 - x)
+        return x * chord, yc, yt
+
+    prof = []
+    n_p = 12
+    for i in range(n_p + 1):
+        c, yc, yt = section(i / float(n_p))
+        prof.append((c, yc + yt))
+    for i in range(n_p - 1, -1, -1):
+        c, yc, yt = section(i / float(n_p))
+        prof.append((c, yc - yt))
+
+    wing_rings = []
+    for k in range(n_sec):
+        fx = lerp(-1.0, 1.0, k / float(n_sec - 1))
+        x = fx * span
+        taper = 1.0 - 0.12 * (fx * fx)
+        dihedral = 0.014 * (fx * fx)
+        ring = []
+        for (c, v) in prof:
+            cc = c * taper - (1.0 - taper) * chord * 0.5
+            yy = y_le + cc * math.cos(aoa) - v * math.sin(aoa)
+            zz = z_w + dihedral + cc * math.sin(aoa) + v * math.cos(aoa)
+            ring.append((x, yy, min(zz, z_cap)))
+        wing_rings.append(ring)
+    md.loft(wing_rings, mat, closed=True, cap_start=mat, cap_end=mat)
+    # accent trailing-edge wicker strip
+    md.box((0.0, y_le + chord * math.cos(aoa) - 0.004,
+            min(z_w + chord * math.sin(aoa) + 0.004, z_cap - 0.006)),
+           (2.0 * span * 0.96, 0.020, 0.010), ep_mat, rx=aoa)
+
+    # endplates (swept, thicker at the trailing edge)
+    z_te = z_w + chord * math.sin(aoa)
     for sx in (-1, 1):
-        ep = [(y_lead - 0.018, z_lead - 0.050), (y_trail + 0.012, z_trail - 0.022),
-              (y_trail + 0.012, z_trail + 0.048), (y_lead - 0.018, z_lead + 0.036)]
-        md.prism(ep, "x", sx * span, sx * (span + 0.018), ep_mat)
-    y_s = (y_lead + y_trail) / 2.0
-    z_base = sh.top_at(sh.s(y_s)) - 0.02
-    if z_w - 0.02 > z_base + 0.02:
-        for sx in (-0.58, 0.58):
-            md.box((sx * span, y_s, (z_base + z_w - 0.01) / 2.0), (0.036, 0.12, z_w - 0.01 - z_base), "Trim")
+        x0 = sx * span
+        ep = [(y_le - 0.030, z_w - 0.058), (y_le + chord * 0.40, z_w - 0.040),
+              (y_le + chord + 0.036, z_te + 0.030), (y_le + chord + 0.030, z_te + 0.086),
+              (y_le + chord * 0.30, z_w + 0.074), (y_le - 0.030, z_w + 0.030)]
+        ep = [(y, min(z, z_cap)) for (y, z) in ep]
+        md.prism(ep, "x", x0, x0 + sx * 0.016, ep_mat)
+        ep2 = [(y_le + chord * 0.55, min(z_w + 0.020, z_cap)),
+               (y_le + chord + 0.030, min(z_te + 0.062, z_cap)),
+               (y_le + chord + 0.026, min(z_te + 0.082, z_cap)),
+               (y_le + chord * 0.55, min(z_w + 0.040, z_cap))]
+        md.prism(ep2, "x", x0 + sx * 0.006, x0 + sx * 0.017, "Trim")
 
-
-def _front_details(md, sh, spec):
-    s0 = 0.0025
-    hw0 = sh.hw_at(s0)
-    zb0 = sh.bottom_at(s0)
-    zt0 = sh.top_at(s0)
-    yb = sh.y(s0)
-    y0 = sh.y(0.0)
-    h = zt0 - zb0
-    mat_bar = "PaintAccent" if spec["lip_accent"] else "Chrome"
-    g = spec["grille"]
-
-    # splitter
-    sp_mat = "PaintAccent" if spec["lip_accent"] else "Trim"
-    pts = [(-0.82 * sh.hw, sh.gc + 0.004), (-0.86 * sh.hw, sh.gc + 0.030),
-           (0.86 * sh.hw, sh.gc + 0.030), (0.82 * sh.hw, sh.gc + 0.004)]
-    md.prism([(x, z) for (x, z) in pts], "y", y0, y0 + 0.30, sp_mat)
-    # splitter end plates
+    # pedestal / swan-neck mounts
     for sx in (-1, 1):
-        md.box((sx * 0.845 * sh.hw, y0 + 0.15, sh.gc + 0.035), (0.024, 0.26, 0.06), sp_mat)
-
-    # grille / intakes
-    if g == "closed":
-        md.prism([(-0.58 * hw0, zb0 + 0.07 * h), (0.58 * hw0, zb0 + 0.07 * h),
-                   (0.58 * hw0, zb0 + 0.17 * h), (-0.58 * hw0, zb0 + 0.17 * h)], "y", y0 + 0.002, yb + 0.02, "Trim")
-        md.prism([(-0.76 * hw0, zb0 + 0.004), (0.76 * hw0, zb0 + 0.004),
-                   (0.76 * hw0, zb0 + 0.055 * h), (-0.76 * hw0, zb0 + 0.055 * h)], "y", y0 + 0.004, yb + 0.02, "Trim")
-    elif g == "wide_slats":
-        gw = 0.56 * hw0
-        z_lo = zb0 + 0.22 * h
-        gh = 0.32 * h
-        md.prism([(-gw, z_lo), (gw, z_lo), (gw, z_lo + gh), (-gw, z_lo + gh)], "y", y0 + 0.002, yb + 0.02, "Trim")
-        for k in (0.3, 0.6, 0.9):
-            zz = z_lo + k * gh
-            md.prism([(-gw * 0.93, zz - 0.011), (gw * 0.93, zz - 0.011),
-                       (gw * 0.93, zz + 0.011), (-gw * 0.93, zz + 0.011)], "y", y0, y0 + 0.015, mat_bar)
-    elif g == "splitter_mouth":
-        gw = 0.60 * hw0
-        z_lo = zb0 + 0.16 * h
-        z_hi = zb0 + 0.42 * h
-        md.prism([(-gw, z_lo), (gw, z_lo), (gw * 0.86, z_hi), (-gw * 0.86, z_hi)], "y", y0 + 0.002, yb + 0.03, "Trim")
-        for sx in (-1, 1):
-            md.prism([(sx * 0.68 * hw0, z_lo + 0.06 * h), (sx * 0.88 * hw0, z_lo + 0.06 * h),
-                       (sx * 0.86 * hw0, z_lo + 0.23 * h), (sx * 0.70 * hw0, z_lo + 0.23 * h)],
-                      "y", y0 + 0.004, yb + 0.03, "Trim")
-        md.prism([(-gw * 0.88, z_hi - 0.018), (gw * 0.88, z_hi - 0.018),
-                   (gw * 0.88, z_hi), (-gw * 0.88, z_hi)], "y", y0, y0 + 0.02, "PaintAccent")
-    else:
-        gw = 0.52 * hw0
-        gh = 0.30 * h
-        if g == "intercooler":
-            gw = 0.58 * hw0
-            gh = 0.36 * h
-        z_lo = zb0 + 0.22 * h
-        z_hi = z_lo + gh
-        if g == "oval":
-            pts = _ellipse_poly(0.0, (z_lo + z_hi) / 2.0, gw, gh / 2.0, 14)
-        elif g == "trapezoid":
-            pts = [(-gw, z_lo), (gw, z_lo), (gw * 0.86, z_hi), (-gw * 0.86, z_hi)]
-        else:
-            pts = [(-gw, z_lo), (gw, z_lo), (gw, z_hi), (-gw, z_hi)]
-        md.prism(pts, "y", y0 + 0.002, yb + 0.02, "Trim")
-        nb = 2 if g == "oval" else 3
-        for k in range(1, nb + 1):
-            zz = z_lo + gh * k / (nb + 1)
-            ww = gw * (0.90 if g != "trapezoid" else 0.90 - 0.07 * k / nb)
-            md.prism([(-ww, zz - 0.010), (ww, zz - 0.010), (ww, zz + 0.010), (-ww, zz + 0.010)],
-                      "y", y0, y0 + 0.015, mat_bar)
-        # lower side intakes
-        for sx in (-1, 1):
-            md.prism([(sx * 0.42 * hw0, zb0 + 0.035 * h), (sx * 0.76 * hw0, zb0 + 0.035 * h),
-                       (sx * 0.74 * hw0, zb0 + 0.115 * h), (sx * 0.44 * hw0, zb0 + 0.115 * h)],
-                      "y", y0 + 0.004, yb + 0.02, "Trim")
+        x = sx * span * 0.47
+        s_att = sh.s(clamp(y_le + chord * 0.45, sh.yf, sh.yr))
+        z_deck = sh.top_z(clamp(s_att, 0.0, 1.0), abs(x)) - 0.015
+        y_at = y_le + chord * 0.44
+        y_lo0, y_lo1 = y_at - 0.078, y_at + 0.050
+        y_hi0, y_hi1 = y_le + chord * 0.20, y_le + chord * 0.62
+        z_hi = z_w + 0.002
+        if z_hi > z_deck + 0.02:
+            poly = [(y_lo0, z_deck), (y_lo1, z_deck), (y_hi1, z_hi), (y_hi0, z_hi)]
+            md.prism(poly, "x", x - 0.015, x + 0.015, "Trim")
+            md.box((x, (y_lo0 + y_lo1) / 2.0, z_deck + 0.010), (0.050, 0.12, 0.020), "Trim")
 
 
-def _exhaust_tip(md, x, z, y0, y1, r_out, r_in, segs=12):
+def _exhaust_tip(md, x, z, y0, y1, r_out, r_in, segs=16):
     md.cylinder((x, y0, z), (x, y1, z), r_out, r_out, segs, "Chrome", cap0="Chrome", cap1=None)
     # inner dark bore + annulus ring
     md.cylinder((x, y0, z), (x, y1 - 0.002, z), r_in, r_in, segs, "Trim", cap0="Trim", cap1="Trim")
@@ -1144,51 +1526,265 @@ def _exhaust_tip(md, x, z, y0, y1, r_out, r_in, segs=12):
     for i in range(segs):
         j = (i + 1) % segs
         md.face((idx0[i], idx1[i], idx1[j], idx0[j]), "Chrome")
+    # inner ring accent
+    md.torus((x, y1 - 0.010, z), (0.0, 1.0, 0.0), r_in * 0.90, 0.0055, "Chrome",
+              seg_major=segs, seg_minor=5)
+
+
+def _front_details(md, sh, spec):
+    s0 = BODY_S0
+    hw0 = sh.hw_at(s0)
+    zb0 = sh.bottom_at(s0)
+    zt0 = sh.top_at(s0)
+    h = zt0 - zb0
+    y_cap = sh.y(s0)
+    y_front = sh.yf
+    y_mask = y_cap - 0.001      # dark light mask, 1 mm proud of the nose cap
+    y_detail = y_cap - 0.006    # grilles / intakes / air curtains, 5 mm in front of the mask
+    y_bars = y_cap - 0.016      # mesh bars / slats, 10 mm in front of the grille backing
+    y_back = y_cap + 0.022
+    detail = spec["detail"]
+
+    def nx(z):
+        return sh.side_x(s0, clamp(z, zb0 + 0.006, zt0 - 0.008))
+
+    def pf(t):
+        return zb0 + t * h
+
+    def opening(pts, mat="Trim"):
+        md.prism(pts, "y", y_detail, y_back, mat)
+
+    def bars(pts, count, thick, mat):
+        _slat_bars(md, pts, count, y_bars, y_detail + 0.010, thick, mat)
+
+    accent = spec["lip_accent"]
+    g = spec["grille"]
+    lip_mat = "PaintAccent" if accent else "Trim"
+
+    # ---- front splitter (wedge attached under the bumper, protruding lip) --
+    y_split0 = y_front
+    y_split1 = sh.ya_f - sh.R - 0.06
+    n = 8
+    rings = []
+    for i in range(n + 1):
+        t = i / n
+        yy = lerp(y_split0 + 0.020, y_split1, t)
+        half = lerp(0.890, 0.852, t) * sh.hw
+        zt_ = lerp(sh.gc + 0.032, zb0 + 0.012, min(1.0, t * 2.2))
+        zb_ = sh.gc + 0.007 + 0.012 * t
+        rings.append([(-half, yy, zb_), (half, yy, zb_), (half, yy, zt_), (-half, yy, zt_)])
+    md.loft(rings, "Trim", closed=True, cap_start="Trim", cap_end="Trim")
+    # accent leading lip
+    md.prism([(-0.905 * sh.hw, sh.gc + 0.006), (0.905 * sh.hw, sh.gc + 0.006),
+               (0.905 * sh.hw, sh.gc + 0.021), (-0.905 * sh.hw, sh.gc + 0.021)],
+              "y", y_split0, y_split0 + 0.030, lip_mat)
+    # end fences
+    for sx in (-1, 1):
+        md.box((sx * 0.884 * sh.hw, y_split0 + 0.062, sh.gc + 0.050), (0.013, 0.095, 0.082), lip_mat)
+
+    # canards on the bumper corners (sporty trims / coupes)
+    if spec["lip_accent"] or spec["bodyStyle"] in ("supercar", "hypercar", "tuner", "sports", "gt"):
+        for sx in (-1, 1):
+            md.prism([(y_cap + 0.012, sh.gc + 0.090), (y_cap + 0.100, sh.gc + 0.074),
+                       (y_cap + 0.100, sh.gc + 0.088), (y_cap + 0.012, sh.gc + 0.108)],
+                      "x", sx * 0.875 * sh.hw, sx * 0.900 * sh.hw, "Trim")
+
+    # ---- dark mask band behind the headlights ------------------------------
+    hl_kind = spec["headlight"]
+    zm_lo = pf(0.575 if hl_kind == "lightbar" else 0.700)
+    zm_hi = pf(0.900)
+    md.prism([(-0.945 * nx(zm_lo), zm_lo), (0.945 * nx(zm_lo), zm_lo),
+               (0.932 * nx(zm_hi), zm_hi), (-0.932 * nx(zm_hi), zm_hi)],
+              "y", y_mask, y_back, "Trim")
+
+    # ---- lower bumper intake (common dark base with mesh) -----------------
+    lo_x = {"closed": 0.72, "splitter_mouth": 0.88, "wide_slats": 0.88,
+            "intercooler": 0.88, "oval": 0.86, "slats": 0.88}.get(g, 0.86)
+    lo_z0, lo_z1 = pf(0.070), pf(0.325 if g != "closed" else 0.250)
+    zm = 0.5 * (lo_z0 + lo_z1)
+    lower_pts = [(-lo_x * nx(lo_z0), lo_z0), (lo_x * nx(lo_z0), lo_z0),
+                  (lo_x * 0.965 * nx(lo_z1), lo_z1), (-lo_x * 0.965 * nx(lo_z1), lo_z1)]
+    opening(lower_pts)
+    _mesh_bars(md, -lo_x * 0.92 * nx(zm), lo_x * 0.92 * nx(zm), lo_z0 + 0.008, lo_z1 - 0.008,
+                9 + detail // 3, 2, y_bars, y_detail + 0.010, 0.007, "Trim")
+    # accent / chrome lip along the top of the lower intake
+    md.prism([(-lo_x * 0.965 * nx(lo_z1), lo_z1 - 0.004), (lo_x * 0.965 * nx(lo_z1), lo_z1 - 0.004),
+               (lo_x * 0.965 * nx(lo_z1), lo_z1 + 0.010), (-lo_x * 0.965 * nx(lo_z1), lo_z1 + 0.010)],
+              "y", y_detail - 0.004, y_detail + 0.008, "PaintAccent" if accent else "Trim")
+
+    # ---- air-curtain slots at the bumper corners ---------------------------
+    for sx in (-1, 1):
+        cur = [(sx * 0.905 * nx(pf(0.11)), pf(0.11)), (sx * 0.965 * nx(pf(0.11)), pf(0.11)),
+               (sx * 0.955 * nx(pf(0.50)), pf(0.50)), (sx * 0.895 * nx(pf(0.50)), pf(0.50))]
+        opening(cur)
+
+    # ---- style-specific upper fascia --------------------------------------
+    if g == "closed":
+        # EV: closed nose, vertical air curtains either side of the light bar
+        for sx in (-1, 1):
+            cur = [(sx * 0.72 * nx(pf(0.30)), pf(0.30)), (sx * 0.87 * nx(pf(0.30)), pf(0.30)),
+                   (sx * 0.85 * nx(pf(0.56)), pf(0.56)), (sx * 0.70 * nx(pf(0.56)), pf(0.56))]
+            opening(cur)
+            bars(cur, 3, 0.008, "Trim")
+        md.prism([(-0.56 * nx(pf(0.42)), pf(0.415)), (0.56 * nx(pf(0.42)), pf(0.415)),
+                   (0.54 * nx(pf(0.445)), pf(0.445)), (-0.54 * nx(pf(0.445)), pf(0.445))],
+                  "y", y_detail - 0.003, y_detail + 0.008, "PaintAccent" if accent else "Chrome")
+
+    elif g == "wide_slats":
+        gw = 0.62 * nx(pf(0.55))
+        zlo, zhi = pf(0.415), pf(0.690)
+        pts = [(-gw, zlo), (gw, zlo), (gw * 0.92, zhi), (-gw * 0.92, zhi)]
+        opening(pts)
+        bars(pts, 3, 0.012, "Chrome")
+        for sx in (-1, 1):
+            pts2 = [(sx * 0.68 * nx(pf(0.50)), pf(0.50)), (sx * 0.88 * nx(pf(0.50)), pf(0.50)),
+                    (sx * 0.86 * nx(pf(0.62)), pf(0.62)), (sx * 0.68 * nx(pf(0.62)), pf(0.62))]
+            opening(pts2)
+
+    elif g == "intercooler":
+        zlo, zhi = pf(0.215), pf(0.600)
+        gw = 0.485 * nx(pf(0.41))
+        pts = [(-gw, zlo), (gw, zlo), (gw * 0.90, zhi), (-gw * 0.90, zhi)]
+        opening(pts)
+        _mesh_bars(md, -gw * 0.88, gw * 0.88, zlo + 0.012, zhi - 0.012, 8, 4,
+                    y_bars, y_detail + 0.010, 0.008, "Chrome")
+        for sx in (-1, 1):
+            pts2 = [(sx * 0.58 * nx(pf(0.18)), pf(0.16)), (sx * 0.89 * nx(pf(0.18)), pf(0.16)),
+                    (sx * 0.87 * nx(pf(0.42)), pf(0.42)), (sx * 0.58 * nx(pf(0.42)), pf(0.42))]
+            opening(pts2)
+            bars(pts2, 2, 0.010, "Trim")
+
+    elif g == "oval":
+        cz = pf(0.560)
+        rz = 0.128 * h
+        rx = 0.45 * nx(cz)
+        pts = _ellipse_poly(0.0, cz, rx, rz, 18)
+        opening(pts)
+        bars(pts, 2, 0.011, "Chrome")
+        for sx in (-1, 1):
+            pts2 = [(sx * 0.57 * nx(pf(0.36)), pf(0.35)), (sx * 0.87 * nx(pf(0.36)), pf(0.35)),
+                    (sx * 0.86 * nx(pf(0.50)), pf(0.50)), (sx * 0.57 * nx(pf(0.50)), pf(0.50))]
+            opening(pts2)
+            bars(pts2, 2, 0.009, "Trim")
+
+    elif g == "slats":
+        zlo, zhi = pf(0.425), pf(0.690)
+        gw = 0.52 * nx(pf(0.56))
+        pts = [(-gw, zlo), (gw, zlo), (gw * 0.90, zhi), (-gw * 0.90, zhi)]
+        opening(pts)
+        bars(pts, 3, 0.011, "Chrome")
+        for sx in (-1, 1):
+            pts2 = [(sx * 0.58 * nx(pf(0.34)), pf(0.33)), (sx * 0.88 * nx(pf(0.34)), pf(0.33)),
+                    (sx * 0.87 * nx(pf(0.48)), pf(0.48)), (sx * 0.58 * nx(pf(0.48)), pf(0.48))]
+            opening(pts2)
+            _mesh_bars(md, min(sx * 0.60 * nx(pf(0.40)), sx * 0.86 * nx(pf(0.40))),
+                       max(sx * 0.60 * nx(pf(0.40)), sx * 0.86 * nx(pf(0.40))),
+                       pf(0.345), pf(0.465), 3, 2, y_bars, y_detail + 0.008, 0.007, "Trim")
+
+    elif g == "splitter_mouth":
+        zlo, zhi = pf(0.360), pf(0.600)
+        gw = 0.445 * nx(pf(0.48))
+        pts = [(-gw, zlo), (gw, zlo), (gw * 0.90, zhi), (-gw * 0.90, zhi)]
+        opening(pts)
+        bars(pts, 2, 0.011, "Trim")
+        _mesh_bars(md, -gw * 0.84, gw * 0.84, zlo + 0.014, zhi - 0.014, 5, 2,
+                    y_bars, y_detail + 0.008, 0.0065, "Trim")
+        for sx in (-1, 1):
+            pts2 = [(sx * 0.585 * nx(pf(0.22)), pf(0.14)), (sx * 0.90 * nx(pf(0.22)), pf(0.14)),
+                    (sx * 0.885 * nx(pf(0.46)), pf(0.46)), (sx * 0.585 * nx(pf(0.46)), pf(0.46))]
+            opening(pts2)
+            bars(pts2, 3, 0.010, "Trim")
+            # accent blade on the outer edge of the side intake
+            _surface_band(md, sh, sx, s0 + 0.004, s0 + 0.016,
+                           lambda s: pf(0.14), lambda s: pf(0.46),
+                           "PaintAccent" if accent else "Trim", proud=0.008, n=2)
+
+    else:  # trapezoid (hatch / sedan)
+        zlo, zhi = pf(0.455), pf(0.700)
+        gw = 0.50 * nx(pf(0.58))
+        pts = [(-gw, zlo), (gw, zlo), (gw * 0.80, zhi), (-gw * 0.80, zhi)]
+        opening(pts)
+        bars(pts, 2, 0.011, "Chrome")
+        for sx in (-1, 1):
+            pts2 = [(sx * 0.57 * nx(pf(0.34)), pf(0.33)), (sx * 0.87 * nx(pf(0.34)), pf(0.33)),
+                    (sx * 0.86 * nx(pf(0.46)), pf(0.46)), (sx * 0.57 * nx(pf(0.46)), pf(0.46))]
+            opening(pts2)
+            bars(pts2, 2, 0.009, "Trim")
+        # slim accent line under the grille
+        md.prism([(-gw * 0.86, pf(0.432)), (gw * 0.86, pf(0.432)),
+                   (gw * 0.86, pf(0.448)), (-gw * 0.86, pf(0.448))],
+                  "y", y_detail - 0.003, y_detail + 0.008, "PaintAccent" if accent else "Trim")
 
 
 def _rear_details(md, sh, spec):
-    s1 = 0.9975
+    s1 = BODY_S1
     hw1 = sh.hw_at(s1)
     zb1 = sh.bottom_at(s1)
     zt1 = sh.top_at(s1)
-    yb = sh.y(s1)
-    yr = sh.y(1.0)
     h = zt1 - zb1
+    y_cap = sh.y(s1)
+    yr = sh.yr
+    y_lens = y_cap + 0.004
+    y_back = y_cap - 0.016
+    accent = spec["lip_accent"]
 
-    # dark lower valance
-    md.box((0.0, yr - 0.022, zb1 + 0.040), (1.84 * hw1, 0.044, 0.10), "Trim")
-    # diffuser fins
-    n_fins = 5 if spec["bodyStyle"] not in ("ev", "supercar", "hypercar") else 6
+    def nx(z):
+        return sh.side_x(s1, clamp(z, zb1 + 0.01, zt1 - 0.01))
+
+    def pr(t):
+        return zb1 + t * h
+
+    # ---- dark diffuser valance -------------------------------------------
+    md.box((0.0, y_cap + 0.003, zb1 + 0.048), (1.86 * hw1, 0.036, 0.150), "Trim")
+    # diffuser fins (angled strakes sweeping up toward the rear)
+    n_fins = 7 if spec["bodyStyle"] not in ("ev", "supercar", "hypercar") else 7
     for k in range(n_fins):
-        fx = (k / (n_fins - 1) - 0.5) * 1.24 * hw1
-        md.box((fx, yr - 0.12, zb1 + 0.005), (0.020, 0.22, 0.105), "Trim")
+        fx = (k / (n_fins - 1) - 0.5) * 1.46 * hw1
+        y0 = y_cap - 0.130
+        y1 = yr - 0.004
+        rings = []
+        for (yy, zlo, zhi) in ((y0, sh.gc + 0.030, zb1 + 0.030),
+                                ((y0 + y1) / 2.0, sh.gc + 0.034, zb1 + 0.022),
+                                (y1, sh.gc + 0.052, zb1 + 0.012)):
+            rings.append([(fx - 0.008, yy, zlo), (fx + 0.008, yy, zlo),
+                           (fx + 0.008, yy, zhi), (fx - 0.008, yy, zhi)])
+        md.loft(rings, "Trim", closed=True, cap_start="Trim", cap_end="Trim")
 
-    # exhausts
+    # ---- exhausts ---------------------------------------------------------
     ex = spec["exhaust"]
-    z_ex = zb1 + 0.028
-    y_e0 = yr - 0.16
+    z_ex = max(sh.gc + 0.135, zb1 + 0.028)
+    y_e0 = y_cap - 0.06
+    y_e1 = yr
     tips = []
     if ex == "single":
-        tips = [(-0.34 * hw1, 0.042)]
+        tips = [(-0.34 * hw1, 0.050)]
     elif ex == "dual":
-        tips = [(-0.36 * hw1, 0.043), (0.36 * hw1, 0.043)]
+        tips = [(-0.40 * hw1, 0.050), (0.40 * hw1, 0.050)]
     elif ex == "quad":
-        tips = [(-0.30 * hw1, 0.040), (-0.17 * hw1, 0.040), (0.17 * hw1, 0.040), (0.30 * hw1, 0.040)]
+        tips = [(-0.38 * hw1, 0.042), (-0.22 * hw1, 0.042), (0.22 * hw1, 0.042), (0.38 * hw1, 0.042)]
     elif ex == "quad_center":
-        tips = [(-0.085 * hw1, 0.046), (0.085 * hw1, 0.046)]
-    for (tx, tr) in tips:
-        _exhaust_tip(md, tx, z_ex, y_e0, yr, tr, tr * 0.78)
+        tips = [(-0.105 * hw1, 0.054), (0.105 * hw1, 0.054)]
+    for (tx, tr_) in tips:
+        _exhaust_tip(md, tx, z_ex, y_e0, y_e1, tr_, tr_ * 0.76)
 
-    # rear accent stripe on valance for high-trim cars
-    if spec["lip_accent"] and spec["bodyStyle"] not in ("ev",):
-        md.box((0.0, yr - 0.008, zb1 + 0.092), (1.30 * hw1, 0.008, 0.012), "PaintAccent")
+    # ---- accent strip above the diffuser ---------------------------------
+    if accent and spec["bodyStyle"] != "ev":
+        md.box((0.0, y_cap + 0.014, zb1 + 0.108), (1.24 * hw1, 0.008, 0.011), "PaintAccent")
+
+    # ---- mesh insert in the diffuser centre ------------------------------
+    if spec["bodyStyle"] in ("supercar", "hypercar", "tuner", "gt"):
+        xm = 0.30 * hw1
+        for k in range(3):
+            zz = lerp(zb1 - 0.010, zb1 + 0.020, k / 2.0)
+            md.box((0.0, yr - 0.030, zz), (2.0 * xm, 0.020, 0.006), "Trim")
 
 
+# =========================================================================== body assembly
 def build_body(spec):
     sh = BodyShape(spec)
     md = MeshData("Body", smooth=True)
-    _body_shell(md, sh)
-    _body_greenhouse(md, sh)
+    _body_shell(md, sh, spec)
+    _body_greenhouse(md, sh, spec)
 
     style = spec["bodyStyle"]
     if style in ("tuner", "muscle", "ev"):
@@ -1199,11 +1795,12 @@ def build_body(spec):
         arch_mat = "Paint"
     _arch_lips(md, sh, spec, arch_mat)
     _mirrors(md, sh, spec)
-    _stripes(md, sh, spec)
     _vents(md, sh, spec)
+    _stripes(md, sh, spec)
     _side_skirt(md, sh, spec)
     _door_lines(md, sh, spec)
     _hood_details(md, sh, spec)
+    _engine_cover(md, sh, spec)
     _roof_fin(md, sh, spec)
     _spoiler(md, sh, spec)
     _front_details(md, sh, spec)
@@ -1212,63 +1809,76 @@ def build_body(spec):
 
 
 # =========================================================================== glass
+def _glass_sheet(md, grid, offset, thickness, mat="Glass"):
+    """Closed thin glass pane over a surface grid (rows x cols of surface points)."""
+    rows = len(grid)
+    cols = len(grid[0])
+    d = _norm(offset)
+    top = [[md.v(p[0] + offset[0] + d[0] * thickness,
+                  p[1] + offset[1] + d[1] * thickness,
+                  p[2] + offset[2] + d[2] * thickness) for p in row] for row in grid]
+    bot = [[md.v(p[0] + offset[0], p[1] + offset[1], p[2] + offset[2]) for p in row] for row in grid]
+    for i in range(rows - 1):
+        for j in range(cols - 1):
+            md.face((top[i][j], top[i][j + 1], top[i + 1][j + 1], top[i + 1][j]), mat)
+            md.face((bot[i][j], bot[i + 1][j], bot[i + 1][j + 1], bot[i][j + 1]), mat)
+    for j in range(cols - 1):
+        md.face((top[0][j], bot[0][j], bot[0][j + 1], top[0][j + 1]), mat)
+        md.face((top[rows - 1][j], top[rows - 1][j + 1], bot[rows - 1][j + 1], bot[rows - 1][j]), mat)
+    for i in range(rows - 1):
+        md.face((top[i][0], top[i + 1][0], bot[i + 1][0], bot[i][0]), mat)
+        md.face((top[i][cols - 1], bot[i][cols - 1], bot[i + 1][cols - 1], top[i + 1][cols - 1]), mat)
+
+
+def window_ranges(sh, spec):
+    ws, rf, rr, rg = sh.cabin_params()
+    if spec["doors"] >= 4:
+        sb = ws + 0.56 * (rg - ws)
+        return [(ws + 0.030, sb - 0.014), (sb + 0.014, rg - 0.032)]
+    if spec["bodyStyle"] in ("supercar", "hypercar"):
+        return [(ws + 0.032, rg - 0.042)]
+    sb = ws + 0.70 * (rg - ws)
+    return [(ws + 0.030, sb - 0.012), (sb + 0.012, rg - 0.045)]
+
+
 def build_glass(spec):
     sh = BodyShape(spec)
     md = MeshData("Glass", smooth=True)
     ws, rf, rr, rg = sh.cabin_params()
 
     # windscreen
-    n = 8
-    fcols = [-0.86, -0.60, -0.30, 0.0, 0.30, 0.60, 0.86]
-    rings = []
-    for i in range(n + 1):
-        s = lerp(ws + 0.018, rf - 0.008, i / n)
-        w = sh.cabin_w(s)
-        zt = sh.cabin_top(s)
-        cr = sh.cabin_crown(s)
-        rings.append([(f * w, sh.y(s) - 0.004, zt - cr * f * f + 0.008) for f in fcols])
-    md.loft(rings, "Glass", closed=False)
+    rows = 12
+    cols = [-0.84, -0.63, -0.42, -0.21, 0.0, 0.21, 0.42, 0.63, 0.84]
+    grid = []
+    for i in range(rows + 1):
+        s = lerp(ws + 0.016, rf - 0.006, i / rows)
+        y = sh.y(s)
+        grid.append([(f * sh.cab["base_w"] * sh.hw_at(s), y, sh.cabin_surface_z(s, f)) for f in cols])
+    _glass_sheet(md, grid, (0.0, 0.0, 0.006), 0.006)
 
     # rear glass
-    rings = []
-    fcols2 = [-0.80, -0.52, -0.26, 0.0, 0.26, 0.52, 0.80]
-    for i in range(n + 1):
-        s = lerp(rr + 0.012, rg - 0.020, i / n)
-        w = sh.cabin_w(s)
-        zt = sh.cabin_top(s)
-        cr = sh.cabin_crown(s)
-        rings.append([(f * w, sh.y(s) + 0.004, zt - cr * f * f + 0.008) for f in fcols2])
-    md.loft(rings, "Glass", closed=False)
+    cols2 = [-0.78, -0.52, -0.26, 0.0, 0.26, 0.52, 0.78]
+    grid = []
+    for i in range(rows + 1):
+        s = lerp(rr + 0.008, rg - 0.020, i / rows)
+        y = sh.y(s)
+        grid.append([(f * sh.cab["base_w"] * sh.hw_at(s), y, sh.cabin_surface_z(s, f)) for f in cols2])
+    _glass_sheet(md, grid, (0.0, 0.0, 0.006), 0.006)
 
     # side glass
-    if spec["doors"] >= 4:
-        sb = ws + 0.56 * (rg - ws)
-        ranges = [(ws + 0.030, sb - 0.012), (sb + 0.012, rg - 0.035)]
-    elif spec["bodyStyle"] in ("supercar", "hypercar"):
-        ranges = [(ws + 0.030, rg - 0.040)]
-    else:
-        sb = ws + 0.70 * (rg - ws)
-        ranges = [(ws + 0.030, sb - 0.012), (sb + 0.012, rg - 0.045)]
-
-    vs = [0.10, 0.36, 0.62, 0.84]
-    for (a0, a1) in ranges:
+    vs = [0.10, 0.28, 0.46, 0.64, 0.80]
+    for (a0, a1) in window_ranges(sh, spec):
         if a1 - a0 < 0.02:
             continue
         for side in (-1, 1):
-            rings = []
-            for i in range(9):
-                s = lerp(a0, a1, i / 8.0)
+            grid = []
+            for i in range(11):
+                s = lerp(a0, a1, i / 10.0)
                 zb = sh.cabin_base_z(s)
                 zt = sh.cabin_top(s)
-                ring = []
-                for v in vs:
-                    z = zb + v * (zt - zb)
-                    x = sh.cabin_side_x(s, z) + 0.008
-                    ring.append((side * x, sh.y(s), z))
-                if side > 0:
-                    ring = list(reversed(ring))
-                rings.append(ring)
-            md.loft(rings, "Glass", closed=False)
+                y = sh.y(s)
+                grid.append([(sh.cabin_side_x(s, zb + v * (zt - zb)), y, zb + v * (zt - zb)) for v in vs])
+            _glass_sheet(md, grid, (side * 0.006, 0.0, 0.0), 0.006)
     return md
 
 
@@ -1278,39 +1888,55 @@ def build_interior(spec):
     md = MeshData("Interior", smooth=False)
     ws, rf, rr, rg = sh.cabin_params()
     yb = sh.y(ws)
-    # dashboard/seat reference height taken near the cowl so nothing pokes through the
-    # rising windscreen / roof line
     s_ref = ws + 0.12 * (rg - ws)
     z_bl = sh.top_at(s_ref)
     scale = sh.hw / 0.90
     x_drv = 0.36 * scale
 
-    # dashboard
-    md.box((0.0, yb + 0.17, z_bl - 0.088), (1.32 * sh.hw, 0.26, 0.15), "Interior")
-    md.box((x_drv, yb + 0.13, z_bl - 0.026), (0.36, 0.15, 0.048), "Interior")
-    # centre display (faces the cabin)
-    md.box((0.0, yb + 0.115, z_bl - 0.048), (0.28, 0.020, 0.10), "Screen", rx=math.radians(10))
-    # steering wheel
-    sw_c = (x_drv, yb + 0.37, z_bl - 0.035)
-    md.torus(sw_c, (0.0, 0.93, 0.37), 0.165, 0.018, "Interior", seg_major=18, seg_minor=6)
-    md.cylinder((x_drv, yb + 0.35, z_bl - 0.042), (x_drv, yb + 0.40, z_bl - 0.02), 0.058, 0.048, 12, "Trim",
-                 cap0="Trim", cap1="Chrome")
-    md.box(sw_c, (0.30, 0.028, 0.028), "Chrome", rx=math.radians(22))
+    # dashboard: main slab, brow, instrument binnacle, centre stack, screen, vents
+    md.box((0.0, yb + 0.19, z_bl - 0.090), (1.34 * sh.hw, 0.26, 0.150), "Interior")
+    md.box((0.0, yb + 0.13, z_bl - 0.014), (1.30 * sh.hw, 0.16, 0.022), "Trim")
+    md.box((x_drv, yb + 0.14, z_bl - 0.020), (0.38, 0.15, 0.052), "Interior")
+    md.box((x_drv, yb + 0.10, z_bl - 0.040), (0.30, 0.030, 0.070), "Trim")
+    md.box((0.0, yb + 0.105, z_bl - 0.055), (0.30, 0.022, 0.115), "Screen", rx=math.radians(10))
+    md.box((0.0, yb + 0.15, z_bl - 0.165), (0.16, 0.050, 0.110), "Trim")
+    for sx in (-0.56, -0.44, 0.44, 0.56):
+        md.box((sx * sh.hw, yb + 0.10, z_bl - 0.070), (0.090, 0.030, 0.036), "Trim")
+    md.box((0.0, yb + 0.34, z_bl - 0.100), (1.24 * sh.hw, 0.022, 0.012), "Trim")
 
-    # front seats
+    # steering wheel: rim, three spokes, hub, column, paddles
+    sw_c = (x_drv, yb + 0.37, z_bl - 0.035)
+    md.torus(sw_c, (0.0, 0.93, 0.37), 0.165, 0.017, "Interior", seg_major=22, seg_minor=6)
+    md.cylinder((x_drv, yb + 0.35, z_bl - 0.042), (x_drv, yb + 0.40, z_bl - 0.020), 0.058, 0.048, 14,
+                 "Trim", cap0="Trim", cap1="Chrome")
+    md.box(sw_c, (0.30, 0.024, 0.024), "Chrome", rx=math.radians(22))
+    md.box(sw_c, (0.024, 0.024, 0.150), "Chrome", rx=math.radians(22))
+    md.box((x_drv, yb + 0.405, z_bl - 0.022), (0.34, 0.045, 0.022), "Trim", rx=math.radians(22))
+    for sx in (-0.12, 0.12):
+        md.box((x_drv + sx, yb + 0.43, z_bl - 0.020), (0.016, 0.070, 0.060), "Chrome",
+               rx=math.radians(12))
+
+    # front seats: cushion, bolsters, reclined backrest, accent insert, headrest
     y_seat = sh.y(ws + 0.42 * (rg - ws))
     back_h = clamp((sh.roof - z_bl) * 0.95, 0.32, 0.52)
     back_top = z_bl - 0.26 + back_h
     for sx in (-1, 1):
         x = sx * x_drv
-        md.box((x, y_seat + 0.24, z_bl - 0.30), (0.46, 0.50, 0.12), "Interior")
-        md.box((x, y_seat - 0.005, (z_bl - 0.26 + back_top) / 2.0), (0.44, 0.11, back_h), "Interior",
+        md.box((x, y_seat + 0.24, z_bl - 0.30), (0.46, 0.50, 0.115), "Interior")
+        for bx in (-0.225, 0.225):
+            md.box((x + bx, y_seat + 0.22, z_bl - 0.255), (0.050, 0.46, 0.080), "Interior")
+        md.box((x, y_seat - 0.005, (z_bl - 0.26 + back_top) / 2.0), (0.44, 0.105, back_h), "Interior",
                rx=math.radians(-12))
-        md.box((x, y_seat - 0.085, (z_bl - 0.26 + back_top) / 2.0 + 0.02), (0.24, 0.02, back_h * 0.52),
+        md.box((x, y_seat - 0.085, (z_bl - 0.26 + back_top) / 2.0 + 0.02), (0.22, 0.020, back_h * 0.55),
                "PaintAccent", rx=math.radians(-12))
-        md.box((x, y_seat - 0.075, back_top + 0.072), (0.24, 0.09, 0.14), "Interior", rx=math.radians(-8))
+        for bx in (-0.215, 0.215):
+            md.box((x + bx, y_seat - 0.012, (z_bl - 0.24 + back_top) / 2.0), (0.045, 0.090, back_h * 0.88),
+                   "Interior", rx=math.radians(-12))
+        md.box((x, y_seat - 0.075, back_top + 0.070), (0.25, 0.090, 0.14), "Interior", rx=math.radians(-8))
+        for hx in (-0.07, 0.07):
+            md.box((x + hx, y_seat - 0.060, back_top + 0.020), (0.016, 0.018, 0.055), "Chrome")
 
-    # rear bench
+    # rear bench + headrests
     y_r = sh.y(ws + 0.84 * (rg - ws))
     bench_w = (0.92 if spec["doors"] >= 4 else 0.80) * scale
     md.box((0.0, y_r + 0.18, z_bl - 0.295), (bench_w, 0.44, 0.11), "Interior")
@@ -1319,56 +1945,164 @@ def build_interior(spec):
     h_bench = clamp(z_cap - (z_bl - 0.30), 0.12, 0.42)
     md.box((0.0, y_r + 0.42, (z_bl - 0.30) + h_bench / 2.0), (bench_w, 0.10, h_bench), "Interior",
            rx=math.radians(-10))
+    if spec["doors"] >= 4:
+        s_h = clamp(sh.s(y_r + 0.44), ws, rg)
+        z_lim = min(sh.cabin_top(s_h), sh.top_at(s_h)) - 0.060
+        z_head = min(z_bl - 0.30 + h_bench + 0.055, z_lim - 0.055)
+        if z_head > z_bl - 0.30 + h_bench * 0.5:
+            for sx in (-1, 1):
+                md.box((sx * 0.30 * scale, y_r + 0.44, z_head),
+                       (0.21, 0.08, 0.11), "Interior", rx=math.radians(-8))
 
-    # centre console + armrest + shifter
+    # door cards with accent strip
+    for sx in (-1, 1):
+        s_card = ws + 0.5 * (rg - ws)
+        x_card = sh.cabin_side_x(s_card, z_bl - 0.14) - 0.035
+        md.box((sx * x_card, sh.y(s_card), z_bl - 0.16), (0.035, 0.72 * (rg - ws) * sh.L, 0.34),
+               "Interior")
+        md.box((sx * (x_card - 0.012), sh.y(s_card), z_bl - 0.10), (0.016, 0.62 * (rg - ws) * sh.L,
+               0.035), "PaintAccent")
+
+    # centre console, armrest, shifter, cupholders
     y_c0 = yb + 0.30
     y_c1 = y_seat + 0.06
     md.box((0.0, (y_c0 + y_c1) / 2.0, z_bl - 0.25), (0.20, max(0.2, y_c1 - y_c0), 0.16), "Trim")
     md.box((0.0, y_seat + 0.12, z_bl - 0.145), (0.22, 0.40, 0.07), "Interior")
     md.box((0.0, yb + 0.52, z_bl - 0.135), (0.045, 0.12, 0.05), "Chrome")
+    for cy in (yb + 0.62, yb + 0.72):
+        md.cylinder((0.0, cy, z_bl - 0.170), (0.0, cy, z_bl - 0.160), 0.036, 0.036, 12, "Trim",
+                     cap0="Trim", cap1="Trim")
+
+    # pedals
+    for px in (x_drv - 0.07, x_drv + 0.04):
+        md.box((px, yb + 0.30, z_bl - 0.36), (0.055, 0.030, 0.085), "Chrome", rx=math.radians(24))
     return md
 
 
 # =========================================================================== brakes
+def _brake_rotor(md, xc, ay, cz, r_d, side, n_a, style):
+    """Ventilated brake rotor with a hat, drilled holes or slots, and a hub nut."""
+    r_in = r_d * 0.60
+    x_out = xc + side * 0.012
+    x_in = xc - side * 0.012
+    rads = [r_in, lerp(r_in, r_d, 0.34), lerp(r_in, r_d, 0.68), r_d]
+    nr = len(rads) - 1
+    outer = []
+    for i in range(n_a):
+        a = math.tau * i / n_a
+        ca, sa = math.cos(a), math.sin(a)
+        outer.append([md.v(x_out, ay + rho * ca, cz + rho * sa) for rho in rads])
+    inner = []
+    for i in range(n_a):
+        a = math.tau * i / n_a
+        ca, sa = math.cos(a), math.sin(a)
+        inner.append([md.v(x_in, ay + rho * ca, cz + rho * sa) for rho in (r_in, lerp(r_in, r_d, 0.5), r_d)])
+
+    holes = set()
+    if style == "drilled":
+        for i in range(0, n_a, 3):
+            holes.add((i, 1))
+            holes.add((i + 1, 2))
+    else:
+        for i in range(0, n_a, 5):
+            holes.add((i, 1))
+            holes.add((i, 2))
+
+    for i in range(n_a):
+        j = (i + 1) % n_a
+        for k in range(nr):
+            if (i, k) in holes:
+                corners = (outer[i][k], outer[j][k], outer[j][k + 1], outer[i][k + 1])
+                pts = [md.verts[c] for c in corners]
+                bot = [md.v(x_out - side * 0.007, p[1], p[2]) for p in pts]
+                md.face((corners[0], corners[1], bot[1], bot[0]), "Trim")
+                md.face((corners[1], corners[2], bot[2], bot[1]), "Trim")
+                md.face((corners[2], corners[3], bot[3], bot[2]), "Trim")
+                md.face((corners[3], corners[0], bot[0], bot[3]), "Trim")
+                md.face((bot[0], bot[1], bot[2], bot[3]), "Trim")
+            else:
+                md.face((outer[i][k], outer[j][k], outer[j][k + 1], outer[i][k + 1]), "BrakeDisc")
+        # rim wall + inner face
+        md.face((outer[i][-1], outer[j][-1], inner[j][2], inner[i][2]), "BrakeDisc")
+        md.face((inner[i][0], inner[j][0], inner[j][1], inner[i][1]), "BrakeDisc")
+        md.face((inner[i][1], inner[j][1], inner[j][2], inner[i][2]), "BrakeDisc")
+        md.face((outer[j][0], outer[i][0], inner[i][0], inner[j][0]), "BrakeDisc")
+
+    # hat (bell) and hub nut
+    md.cylinder((xc - side * 0.010, ay, cz), (xc - side * 0.062, ay, cz), r_in * 0.90, r_in * 0.64,
+                 20, "Trim", cap0="Trim", cap1="Trim")
+    md.cylinder((xc - side * 0.062, ay, cz), (xc - side * 0.072, ay, cz), r_in * 0.34, r_in * 0.30,
+                 16, "Chrome", cap0="Chrome", cap1="Chrome")
+    for k in range(5):
+        a = math.tau * k / 5 + 0.3
+        md.cylinder((xc - side * 0.060, ay + r_in * 0.62 * math.cos(a), cz + r_in * 0.62 * math.sin(a)),
+                     (xc - side * 0.072, ay + r_in * 0.62 * math.cos(a), cz + r_in * 0.62 * math.sin(a)),
+                     0.011, 0.010, 8, "Chrome", cap0="Chrome", cap1="Chrome")
+
+
 def build_brake_discs(spec):
     md = MeshData("BrakeDiscs", smooth=True)
     r = spec["wheelRadius"]
     rim_r = r * spec["rim_ratio"]
-    r_d = rim_r * 0.84
+    r_d = rim_r * 0.80
     tw = spec["wheelWidth"]
+    n_a = spec["brake_segs"]
     for (name, side, ay, track, front) in wheel_layout(spec):
-        xc = side * (track / 2.0 - tw * 0.20)
-        md.cylinder((xc - 0.014, ay, r), (xc + 0.014, ay, r), r_d, r_d, 24, "BrakeDisc",
-                     cap0="BrakeDisc", cap1="BrakeDisc")
-        md.cylinder((xc - side * 0.03, ay, r), (xc + side * 0.05, ay, r), r_d * 0.42, r_d * 0.36, 16, "Trim",
-                     cap0="Trim", cap1="Trim")
+        xc = side * (track / 2.0 - tw * 0.18)
+        _brake_rotor(md, xc, ay, r, r_d, side, n_a, spec["brake_style"])
     return md
+
+
+def _caliper(md, xc, ay, cz, r_d, side, a_mid_deg):
+    x0 = xc + side * 0.004 - 0.040
+    x1 = xc + side * 0.004 + 0.042
+    r0 = r_d * 0.63
+    r1 = r_d * 1.10
+    a0 = math.radians(a_mid_deg - 34.0)
+    a1 = math.radians(a_mid_deg + 34.0)
+    n = 10
+    ch = min(0.011, (r1 - r0) * 0.2)
+    rings = []
+    for i in range(n + 1):
+        a = lerp(a0, a1, i / n)
+        ca, sa = math.cos(a), math.sin(a)
+        prof = [
+            (x0, r0 + ch), (x0 + 0.009, r0), (x1 - 0.009, r0), (x1, r0 + ch),
+            (x1, r1 - ch), (x1 - 0.009, r1), (x0 + 0.009, r1), (x0, r1 - ch),
+        ]
+        rings.append([(px, ay + pr * ca, cz + pr * sa) for (px, pr) in prof])
+    md.loft(rings, "Caliper", closed=True, cap_start="Caliper", cap_end="Caliper")
+    # piston bosses / bridge bolts on the outer face
+    for k in (-1, 0, 1):
+        a = math.radians(a_mid_deg + k * 21.0)
+        ca, sa = math.cos(a), math.sin(a)
+        pr = (r0 + r1) * 0.5
+        px = x1 - 0.004
+        md.cylinder((px, ay + pr * ca, cz + pr * sa), (px + side * 0.012, ay + pr * ca, cz + pr * sa),
+                     0.024 if k == 0 else 0.019, 0.019 if k == 0 else 0.015, 10, "Caliper",
+                     cap0="Caliper", cap1="Caliper")
+        md.cylinder((px + side * 0.010, ay + pr * ca, cz + pr * sa),
+                     (px + side * 0.016, ay + pr * ca, cz + pr * sa), 0.008, 0.007, 6, "Chrome",
+                     cap0="Chrome", cap1="Chrome")
+    # accent bridge stripe across the outer face
+    for k in (-1, 1):
+        a = math.radians(a_mid_deg + k * 12.0)
+        ca, sa = math.cos(a), math.sin(a)
+        pr = r1 - 0.012
+        md.box((x1 + side * 0.002, ay + pr * ca, cz + pr * sa), (0.006, 0.030, 0.018), "Chrome",
+               rx=-a + math.pi / 2)
 
 
 def build_calipers(spec):
     md = MeshData("Calipers", smooth=True)
     r = spec["wheelRadius"]
     rim_r = r * spec["rim_ratio"]
-    r_d = rim_r * 0.84
+    r_d = rim_r * 0.80
     tw = spec["wheelWidth"]
     for (name, side, ay, track, front) in wheel_layout(spec):
-        xc = side * (track / 2.0 - tw * 0.20) + side * 0.024
-        width = 0.060
-        r0, r1 = r_d * 0.60, r_d * 1.03
-        a0 = math.radians(52.0)
-        a1 = math.radians(118.0)
-        segs = 7
-        rings = []
-        for i in range(segs + 1):
-            a = lerp(a0, a1, i / segs)
-            cy, cz = math.cos(a), math.sin(a)
-            rings.append([
-                (xc - width / 2.0, ay + r0 * cy, r + r0 * cz),
-                (xc + width / 2.0, ay + r0 * cy, r + r0 * cz),
-                (xc + width / 2.0, ay + r1 * cy, r + r1 * cz),
-                (xc - width / 2.0, ay + r1 * cy, r + r1 * cz),
-            ])
-        md.loft(rings, "Caliper", closed=True, cap_start="Caliper", cap_end="Caliper")
+        xc = side * (track / 2.0 - tw * 0.18)
+        a_mid = spec["caliper_front"] if front else spec["caliper_rear"]
+        _caliper(md, xc, ay, r, r_d, side, a_mid)
     return md
 
 
@@ -1376,97 +2110,195 @@ def build_calipers(spec):
 def build_headlights(spec):
     sh = BodyShape(spec)
     md = MeshData("Headlights", smooth=True)
-    s0 = 0.0025
+    s0 = BODY_S0
     hw0 = sh.hw_at(s0)
     zb0 = sh.bottom_at(s0)
     zt0 = sh.top_at(s0)
-    y0 = sh.y(0.0)
-    yb = sh.y(s0)
     h = zt0 - zb0
+    y_cap = sh.y(s0)
+    y0 = y_cap - 0.009
+    y1 = y_cap + 0.008
     kind = spec["headlight"]
 
+    def nx(z):
+        return sh.side_x(s0, clamp(z, zb0 + 0.008, zt0 - 0.010))
+
+    def pt(fx, z):
+        return (fx * nx(z), z)
+
     if kind == "lightbar":
-        x0, x1 = -0.80 * hw0, 0.80 * hw0
-        z0, z1 = zt0 - 0.20 * h, zt0 - 0.115 * h
-        md.prism([(x0 - 0.012, z0 - 0.012), (x1 + 0.012, z0 - 0.012), (x1 + 0.012, z1 + 0.012),
-                   (x0 - 0.012, z1 + 0.012)], "y", y0 + 0.012, yb + 0.045, "Trim")
-        md.prism([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], "y", y0, y0 + 0.034, "Headlight")
+        # full-width light blade with hooked ends
+        x0, x1 = -0.82 * nx(zb0 + 0.74 * h), 0.82 * nx(zb0 + 0.74 * h)
+        z0, z1 = zb0 + 0.705 * h, zb0 + 0.775 * h
+        md.prism([(x0 - 0.014, z0 - 0.014), (x1 + 0.014, z0 - 0.014),
+                   (x1 + 0.014, z1 + 0.014), (x0 - 0.014, z1 + 0.014)], "y", y0 + 0.004, y1, "Trim")
+        md.prism([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], "y", y0, y0 + 0.012, "Headlight")
+        for sx in (-1, 1):
+            md.prism([pt(sx * 0.77, zb0 + 0.610 * h), pt(sx * 0.84, zb0 + 0.610 * h),
+                       pt(sx * 0.84, zb0 + 0.720 * h), pt(sx * 0.77, zb0 + 0.720 * h)],
+                      "y", y0, y0 + 0.012, "Headlight")
+            md.prism([pt(sx * 0.62, zb0 + 0.640 * h), pt(sx * 0.74, zb0 + 0.640 * h),
+                       pt(sx * 0.74, zb0 + 0.672 * h), pt(sx * 0.62, zb0 + 0.672 * h)],
+                      "y", y0, y0 + 0.010, "Headlight")
+        md.prism([(-0.84 * nx(zb0 + 0.60 * h), zb0 + 0.590 * h), (0.84 * nx(zb0 + 0.60 * h), zb0 + 0.590 * h),
+                   (0.84 * nx(zb0 + 0.60 * h), zb0 + 0.603 * h), (-0.84 * nx(zb0 + 0.60 * h), zb0 + 0.603 * h)],
+                  "y", y0 + 0.002, y0 + 0.010, "Chrome")
         return md
 
     for sx in (-1, 1):
-        if kind == "swept":
-            pts = [(sx * 0.42 * hw0, zt0 - 0.24 * h), (sx * 0.86 * hw0, zt0 - 0.135 * h),
-                   (sx * 0.86 * hw0, zt0 - 0.065 * h), (sx * 0.42 * hw0, zt0 - 0.145 * h)]
-        elif kind == "angular":
-            pts = [(sx * 0.44 * hw0, zt0 - 0.20 * h), (sx * 0.88 * hw0, zt0 - 0.155 * h),
-                   (sx * 0.88 * hw0, zt0 - 0.085 * h), (sx * 0.44 * hw0, zt0 - 0.125 * h)]
-        elif kind == "slash":
-            pts = [(sx * 0.38 * hw0, zt0 - 0.31 * h), (sx * 0.86 * hw0, zt0 - 0.18 * h),
-                   (sx * 0.86 * hw0, zt0 - 0.09 * h), (sx * 0.38 * hw0, zt0 - 0.215 * h)]
-        elif kind == "teardrop":
-            pts = _ellipse_poly(sx * 0.64 * hw0, zt0 - 0.17 * h, 0.22 * hw0, 0.055 * h, 12)
-        elif kind == "dual_round":
-            for fx in (0.44, 0.73):
-                cx = sx * fx * hw0
-                cz = zt0 - 0.17 * h
-                md.cylinder((cx, y0 + 0.004, cz), (cx, y0 + 0.036, cz), 0.074, 0.074, 14, "Chrome",
+        if kind == "dual_round":
+            for fx in (0.44, 0.74):
+                cx = sx * fx * nx(zb0 + 0.77 * h)
+                cz = zb0 + 0.77 * h
+                md.cylinder((cx, y0 + 0.004, cz), (cx, y1, cz), 0.074, 0.074, 18, "Trim",
+                             cap0="Trim", cap1="Trim")
+                md.cylinder((cx, y0 + 0.001, cz), (cx, y0 + 0.010, cz), 0.064, 0.064, 18, "Chrome",
                              cap0="Chrome", cap1="Chrome")
-                md.cylinder((cx, y0, cz), (cx, y0 + 0.030, cz), 0.060, 0.060, 14, "Headlight",
+                md.cylinder((cx, y0 - 0.002, cz), (cx, y0 + 0.008, cz), 0.054, 0.054, 18, "Headlight",
                              cap0="Headlight", cap1="Headlight")
+                md.torus((cx, y0 - 0.004, cz), (0.0, 1.0, 0.0), 0.038, 0.0035, "Chrome",
+                          seg_major=16, seg_minor=5)
+            # slim DRL strip under the twin projectors
+            md.prism([pt(sx * 0.36, zb0 + 0.672 * h), pt(sx * 0.84, zb0 + 0.672 * h),
+                       pt(sx * 0.84, zb0 + 0.690 * h), pt(sx * 0.36, zb0 + 0.690 * h)],
+                      "y", y0, y0 + 0.010, "Headlight")
             continue
+
+        if kind == "swept":
+            pts = [pt(sx * 0.40, zb0 + 0.705 * h), pt(sx * 0.86, zb0 + 0.790 * h),
+                   pt(sx * 0.86, zb0 + 0.855 * h), pt(sx * 0.40, zb0 + 0.765 * h)]
+            drl = [pt(sx * 0.44, zb0 + 0.685 * h), pt(sx * 0.84, zb0 + 0.765 * h),
+                   pt(sx * 0.84, zb0 + 0.780 * h), pt(sx * 0.44, zb0 + 0.700 * h)]
+        elif kind == "angular":
+            pts = [pt(sx * 0.42, zb0 + 0.725 * h), pt(sx * 0.88, zb0 + 0.770 * h),
+                   pt(sx * 0.88, zb0 + 0.835 * h), pt(sx * 0.42, zb0 + 0.795 * h)]
+            drl = [pt(sx * 0.44, zb0 + 0.705 * h), pt(sx * 0.86, zb0 + 0.748 * h),
+                   pt(sx * 0.86, zb0 + 0.760 * h), pt(sx * 0.44, zb0 + 0.718 * h)]
+        elif kind == "slash":
+            pts = [pt(sx * 0.34, zb0 + 0.665 * h), pt(sx * 0.86, zb0 + 0.800 * h),
+                   pt(sx * 0.86, zb0 + 0.850 * h), pt(sx * 0.34, zb0 + 0.712 * h)]
+            drl = [pt(sx * 0.38, zb0 + 0.640 * h), pt(sx * 0.84, zb0 + 0.775 * h),
+                   pt(sx * 0.84, zb0 + 0.790 * h), pt(sx * 0.38, zb0 + 0.655 * h)]
+        elif kind == "teardrop":
+            cx, cz = sx * 0.64 * nx(zb0 + 0.78 * h), zb0 + 0.78 * h
+            rx, rz = 0.22 * nx(zb0 + 0.78 * h), 0.060 * h
+            pts = _ellipse_poly(cx, cz, rx, rz, 16)
+            drl = _ellipse_poly(cx, cz - rz * 1.25, rx * 0.85, rz * 0.28, 12)
         else:
-            pts = [(sx * 0.42 * hw0, zt0 - 0.24 * h), (sx * 0.86 * hw0, zt0 - 0.135 * h),
-                   (sx * 0.86 * hw0, zt0 - 0.065 * h), (sx * 0.42 * hw0, zt0 - 0.145 * h)]
-        md.prism(_expand(pts, 1.10), "y", y0 + 0.012, yb + 0.045, "Trim")
-        md.prism(pts, "y", y0, y0 + 0.032, "Headlight")
+            pts = [pt(sx * 0.40, zb0 + 0.705 * h), pt(sx * 0.86, zb0 + 0.790 * h),
+                   pt(sx * 0.86, zb0 + 0.855 * h), pt(sx * 0.40, zb0 + 0.765 * h)]
+            drl = [pt(sx * 0.44, zb0 + 0.685 * h), pt(sx * 0.84, zb0 + 0.765 * h),
+                   pt(sx * 0.84, zb0 + 0.780 * h), pt(sx * 0.44, zb0 + 0.700 * h)]
+
+        # dark housing (slightly larger) + chrome inner lip + emissive blade + DRL
+        md.prism(_expand(pts, 1.14), "y", y0 + 0.004, y1, "Trim")
+        md.prism(_expand(pts, 1.04), "y", y0 + 0.001, y0 + 0.012, "Chrome")
+        md.prism(pts, "y", y0 - 0.002, y0 + 0.008, "Headlight")
+        md.prism(drl, "y", y0 - 0.001, y0 + 0.010, "Headlight")
+        # projector lens near the outer end
+        pcx = sx * 0.72 * nx(zb0 + 0.80 * h)
+        pcz = zb0 + 0.79 * h
+        md.cylinder((pcx, y0 - 0.005, pcz), (pcx, y0 + 0.006, pcz), 0.028, 0.024, 14, "Chrome",
+                     cap0="Chrome", cap1="Chrome")
+        md.cylinder((pcx, y0 - 0.007, pcz), (pcx, y0 + 0.003, pcz), 0.018, 0.018, 12, "Headlight",
+                     cap0="Headlight", cap1="Headlight")
+
+        # wraparound extension on the fender side
+        _surface_band(md, sh, sx, s0 + 0.006, s0 + 0.052,
+                       lambda s: zb0 + 0.73 * h, lambda s: zb0 + 0.84 * h,
+                       "Trim", proud=0.005, inset=0.010, n=4)
+        _surface_band(md, sh, sx, s0 + 0.010, s0 + 0.044,
+                       lambda s: zb0 + 0.765 * h, lambda s: zb0 + 0.805 * h,
+                       "Headlight", proud=0.007, inset=0.004, n=4)
     return md
 
 
 def build_taillights(spec):
     sh = BodyShape(spec)
     md = MeshData("Taillights", smooth=True)
-    s1 = 0.9975
+    s1 = BODY_S1
     hw1 = sh.hw_at(s1)
     zb1 = sh.bottom_at(s1)
     zt1 = sh.top_at(s1)
-    yr = sh.y(1.0)
-    yb = sh.y(s1)
     h = zt1 - zb1
-    z_lo = zt1 - 0.27 * h
-    z_hi = zt1 - 0.07 * h
+    y_cap = sh.y(s1)
+    y0 = y_cap + 0.003
+    y1 = y_cap + 0.015
     kind = spec["taillight"]
 
-    def lens(pts, mat="Taillight"):
-        md.prism(_expand(pts, 1.16), "y", yb - 0.025, yr - 0.010, "Trim")
-        md.prism(pts, "y", yb - 0.030, yr - 0.003, mat)
+    def nx(z):
+        return sh.side_x(s1, clamp(z, zb1 + 0.01, zt1 - 0.01))
+
+    z_c = zb1 + 0.715 * h
+    z_lo = z_c - 0.052
+    z_hi = z_c + 0.052
+    hb = nx(z_c) * 0.93
+
+    # dark rear light panel
+    md.prism([(-hb, z_lo - 0.006), (hb, z_lo - 0.006), (hb, z_hi + 0.006), (-hb, z_hi + 0.006)],
+              "y", y_cap + 0.001, y_cap + 0.010, "Trim")
+    # chrome bezel top + bottom
+    md.box((0.0, y_cap + 0.011, z_hi + 0.004), (2 * hb * 0.98, 0.006, 0.006), "Chrome")
+    md.box((0.0, y_cap + 0.011, z_lo - 0.004), (2 * hb * 0.98, 0.006, 0.006), "Chrome")
+
+    def lens(pts, mat="Taillight", proud=0.008):
+        md.prism(pts, "y", y_cap + 0.010, y_cap + 0.010 + proud, mat)
+
+    def dividers(x0, x1, z0, z1, n=6, y=0.0195):
+        for k in range(1, n):
+            xx = lerp(x0, x1, k / float(n))
+            md.box((xx, y_cap + y, (z0 + z1) / 2.0), (0.005, 0.004, abs(z1 - z0) * 0.98), "Trim")
 
     if kind == "lightbar":
-        lens([(-0.86 * hw1, z_lo + 0.045 * h), (0.86 * hw1, z_lo + 0.045 * h),
-              (0.86 * hw1, z_lo + 0.085 * h), (-0.86 * hw1, z_lo + 0.085 * h)])
+        lens([(-hb * 0.94, z_c - 0.010), (hb * 0.94, z_c - 0.010),
+              (hb * 0.94, z_c + 0.012), (-hb * 0.94, z_c + 0.012)])
+        dividers(-hb * 0.94, hb * 0.94, z_c - 0.010, z_c + 0.012, n=9)
         for sx in (-1, 1):
-            lens([(sx * 0.80 * hw1, z_lo), (sx * 0.86 * hw1, z_lo), (sx * 0.86 * hw1, z_lo + 0.11 * h),
-                  (sx * 0.80 * hw1, z_lo + 0.11 * h)])
+            lens([(sx * hb * 0.90, z_c - 0.040), (sx * hb * 0.97, z_c - 0.040),
+                  (sx * hb * 0.97, z_c + 0.012), (sx * hb * 0.90, z_c + 0.012)])
+        lens([(-hb * 0.50, z_c - 0.032), (hb * 0.50, z_c - 0.032),
+              (hb * 0.50, z_c - 0.020), (-hb * 0.50, z_c - 0.020)], mat="Taillight", proud=0.005)
     elif kind == "bar":
-        lens([(-0.84 * hw1, z_lo + 0.03 * h), (0.84 * hw1, z_lo + 0.03 * h),
-              (0.84 * hw1, z_lo + 0.10 * h), (-0.84 * hw1, z_lo + 0.10 * h)])
+        lens([(-hb * 0.90, z_c - 0.018), (hb * 0.90, z_c - 0.018),
+              (hb * 0.90, z_c + 0.020), (-hb * 0.90, z_c + 0.020)])
+        dividers(-hb * 0.90, hb * 0.90, z_c - 0.018, z_c + 0.020, n=8)
+        for sx in (-1, 1):
+            lens([(sx * hb * 0.84, z_c - 0.032), (sx * hb * 0.93, z_c - 0.032),
+                  (sx * hb * 0.93, z_c + 0.032), (sx * hb * 0.84, z_c + 0.032)], proud=0.005)
     elif kind == "pods":
         for sx in (-1, 1):
-            lens([(sx * 0.34 * hw1, z_lo), (sx * 0.88 * hw1, z_lo), (sx * 0.88 * hw1, z_lo + 0.14 * h),
-                  (sx * 0.34 * hw1, z_lo + 0.10 * h)])
-        lens([(-0.34 * hw1, z_lo + 0.035 * h), (0.34 * hw1, z_lo + 0.035 * h),
-              (0.34 * hw1, z_lo + 0.065 * h), (-0.34 * hw1, z_lo + 0.065 * h)])
+            lens([(sx * hb * 0.34, z_c - 0.030), (sx * hb * 0.94, z_c - 0.030),
+                  (sx * hb * 0.94, z_c + 0.030), (sx * hb * 0.34, z_c + 0.018)])
+            lens([(sx * hb * 0.40, z_c - 0.030), (sx * hb * 0.94, z_c - 0.030),
+                  (sx * hb * 0.94, z_c - 0.016), (sx * hb * 0.40, z_c - 0.016)],
+                 mat="Taillight", proud=0.012)
+            dividers(min(sx * hb * 0.34, sx * hb * 0.94), max(sx * hb * 0.34, sx * hb * 0.94),
+                      z_c - 0.030, z_c + 0.018, n=4)
+        lens([(-hb * 0.34, z_c - 0.006), (hb * 0.34, z_c - 0.006),
+              (hb * 0.34, z_c + 0.008), (-hb * 0.34, z_c + 0.008)], proud=0.005)
     elif kind == "tri_bar":
         for sx in (-1, 1):
-            for fx in (0.36, 0.55, 0.74):
-                x0 = sx * fx * hw1
-                lens([(x0 - 0.055, z_lo), (x0 + 0.055, z_lo), (x0 + 0.055, z_hi), (x0 - 0.055, z_hi)])
+            for fx in (0.38, 0.60, 0.82):
+                x0 = sx * fx * hb
+                x1 = sx * (fx + 0.115) * hb
+                lens([(min(x0, x1), z_c - 0.036), (max(x0, x1), z_c - 0.036),
+                      (max(x0, x1), z_c + 0.036), (min(x0, x1), z_c + 0.036)])
+        lens([(-hb * 0.30, z_c - 0.008), (hb * 0.30, z_c - 0.008),
+              (hb * 0.30, z_c + 0.008), (-hb * 0.30, z_c + 0.008)], proud=0.005)
     elif kind == "slash":
         for sx in (-1, 1):
-            lens([(sx * 0.32 * hw1, z_lo + 0.01 * h), (sx * 0.86 * hw1, z_lo + 0.055 * h),
-                  (sx * 0.86 * hw1, z_lo + 0.115 * h), (sx * 0.32 * hw1, z_lo + 0.065 * h)])
+            lens([(sx * hb * 0.30, z_c - 0.034), (sx * hb * 0.94, z_c - 0.006),
+                  (sx * hb * 0.94, z_c + 0.026), (sx * hb * 0.30, z_c + 0.000)])
+            lens([(sx * hb * 0.34, z_c - 0.040), (sx * hb * 0.92, z_c - 0.020),
+                  (sx * hb * 0.92, z_c - 0.010), (sx * hb * 0.34, z_c - 0.030)],
+                 mat="Taillight", proud=0.011)
     else:
-        lens([(-0.84 * hw1, z_lo + 0.03 * h), (0.84 * hw1, z_lo + 0.03 * h),
-              (0.84 * hw1, z_lo + 0.10 * h), (-0.84 * hw1, z_lo + 0.10 * h)])
+        lens([(-hb * 0.86, z_c - 0.016), (hb * 0.86, z_c - 0.016),
+              (hb * 0.86, z_c + 0.018), (-hb * 0.86, z_c + 0.018)])
+
+    # centre emblem
+    md.cylinder((0.0, y_cap + 0.012, z_c), (0.0, y_cap + 0.020, z_c), 0.026, 0.024, 12, "Chrome",
+                 cap0="Chrome", cap1="Chrome")
     return md
 
 
@@ -1475,29 +2307,104 @@ def build_plate(spec, name):
     sh = BodyShape(spec)
     md = MeshData(name, smooth=False)
     if name == "Plate_Front":
-        y0 = sh.y(0.0)
-        zc = sh.bottom_at(0.0025) + 0.060
-        md.box((0.0, y0 + 0.011, zc), (0.50, 0.016, 0.125), "Trim")
-        md.box((0.0, y0 + 0.005, zc), (0.46, 0.010, 0.095), "Plate")
+        s0 = BODY_S0
+        y = sh.y(s0) - 0.012
+        zc = sh.bottom_at(s0) + 0.070
+        md.box((0.0, y + 0.006, zc), (0.470, 0.016, 0.112), "Trim")
+        md.box((0.0, y, zc), (0.430, 0.010, 0.086), "Plate")
     else:
-        yr = sh.y(1.0)
-        zc = sh.bottom_at(0.9975) + 0.105
-        md.box((0.0, yr - 0.011, zc), (0.50, 0.016, 0.125), "Trim")
-        md.box((0.0, yr - 0.005, zc), (0.46, 0.010, 0.095), "Plate")
+        s1 = BODY_S1
+        y = sh.y(s1) + 0.014
+        zc = sh.bottom_at(s1) + 0.180
+        md.box((0.0, y - 0.006, zc), (0.470, 0.016, 0.112), "Trim")
+        md.box((0.0, y, zc), (0.430, 0.010, 0.086), "Plate")
     return md
 
 
 # =========================================================================== wheels
-def _spoke(md, theta, r0, r1, w0, w1, x_in, x_out, mat):
-    c, s = math.cos(theta), math.sin(theta)
-    tx, ty = -s, c
+def _tyre_profile(rim_r, r, half):
+    """Closed (rho, x) tyre cross-section: bead -> sidewall bulge + rim protector ->
+    rounded shoulder -> grooved tread -> shoulder -> sidewall -> bead -> barrel."""
+    sw = r - rim_r
+    pts = [
+        (rim_r * 1.012, -half * 0.80),
+        (rim_r * 1.062, -half * 0.925),   # rim protector rib
+        (rim_r * 1.046, -half * 0.975),
+        (rim_r + 0.26 * sw, -half * 0.998),
+        (rim_r + 0.60 * sw, -half * 1.000),
+        (r - 0.026, -half * 0.958),
+        (r - 0.010, -half * 0.886),
+        (r - 0.002, -half * 0.815),
+        (r, -half * 0.745),
+    ]
+    # tread band: circumferential grooves (radius dips) across the contact patch
+    tread = [
+        (-0.70, 0.0), (-0.62, 0.0), (-0.575, -0.0065), (-0.53, -0.0065), (-0.485, 0.0),
+        (-0.39, 0.0), (-0.345, -0.0075), (-0.30, -0.0075), (-0.255, 0.0),
+        (-0.16, 0.0), (-0.115, -0.0075), (-0.07, -0.0075), (-0.025, 0.0),
+        (0.025, 0.0), (0.07, -0.0075), (0.115, -0.0075), (0.16, 0.0),
+        (0.255, 0.0), (0.30, -0.0075), (0.345, -0.0075), (0.39, 0.0),
+        (0.485, 0.0), (0.53, -0.0065), (0.575, -0.0065), (0.62, 0.0), (0.70, 0.0),
+    ]
+    for (xf, dr) in tread:
+        pts.append((r + dr, half * xf))
+    pts += [
+        (r, half * 0.745),
+        (r - 0.002, half * 0.815),
+        (r - 0.010, half * 0.886),
+        (r - 0.026, half * 0.958),
+        (rim_r + 0.60 * sw, half * 1.000),
+        (rim_r + 0.26 * sw, half * 0.998),
+        (rim_r * 1.046, half * 0.975),
+        (rim_r * 1.062, half * 0.925),
+        (rim_r * 1.012, half * 0.80),
+        (rim_r * 0.985, half * 0.52),
+        (rim_r * 0.985, -half * 0.52),
+    ]
+    return pts
 
-    def pt(rad, tan, x):
-        return (x, rad * c + tan * tx, rad * s + tan * ty)
 
-    ring0 = [pt(r0, -w0 / 2, x_in), pt(r0, -w0 / 2, x_out), pt(r0, w0 / 2, x_out), pt(r0, w0 / 2, x_in)]
-    ring1 = [pt(r1, -w1 / 2, x_in), pt(r1, -w1 / 2, x_out), pt(r1, w1 / 2, x_out), pt(r1, w1 / 2, x_in)]
-    md.loft([ring0, ring1], mat, closed=True, cap_start=mat, cap_end=mat)
+def _spoke(md, side, theta0, theta1, r0, r1, w0, w1, x0, x1, t0, t1, mat, stations=6, face=0.42):
+    """Lofted, tapered, concave spoke blade (hub r0 -> rim r1)."""
+    rings = []
+    for i in range(stations + 1):
+        t = i / stations
+        th = lerp(theta0, theta1, t)
+        rad = lerp(r0, r1, t)
+        w = lerp(w0, w1, t)
+        xf = side * lerp(x0, x1, t)
+        xb = xf - side * lerp(t0, t1, t)
+        c, s = math.cos(th), math.sin(th)
+        tx, ty = -s, c
+        rings.append([
+            (xb, rad * c - (w / 2.0) * tx, rad * s - (w / 2.0) * ty),
+            (xb, rad * c + (w / 2.0) * tx, rad * s + (w / 2.0) * ty),
+            (xf, rad * c + (w * face / 2.0) * tx, rad * s + (w * face / 2.0) * ty),
+            (xf, rad * c - (w * face / 2.0) * tx, rad * s - (w * face / 2.0) * ty),
+        ])
+    md.loft(rings, mat, closed=True, cap_start=mat, cap_end=mat)
+
+
+def _wheel_hub(md, side, half, segs, rim_r):
+    nb = max(18, segs // 2)
+    x_back = side * half * 0.06
+    x_face = side * half * 0.42
+    md.cylinder((x_back, 0.0, 0.0), (x_face, 0.0, 0.0), 0.080, 0.074, nb, "Rim",
+                 cap0="Rim", cap1="Rim")
+    # recessed centre bore
+    md.cylinder((x_face, 0.0, 0.0), (x_face + side * half * 0.055, 0.0, 0.0), 0.050, 0.047,
+                 nb, "Trim", cap0="Trim", cap1="Trim")
+    # centre cap (Chrome) + accent ring
+    md.cylinder((x_face + side * half * 0.040, 0.0, 0.0), (x_face + side * half * 0.095, 0.0, 0.0),
+                 0.034, 0.030, nb, "Chrome", cap0="Chrome", cap1="Chrome")
+    md.torus((x_face + side * half * 0.070, 0.0, 0.0), (1.0, 0.0, 0.0), 0.041, 0.004, "Chrome",
+              seg_major=nb, seg_minor=5)
+    # lug nuts
+    for k in range(5):
+        a = math.tau * k / 5.0 + 0.31
+        ly, lz = 0.064 * math.cos(a), 0.064 * math.sin(a)
+        md.cylinder((x_face - side * half * 0.02, ly, lz), (x_face + side * half * 0.045, ly, lz),
+                     0.0105, 0.0095, 6, "Chrome", cap0="Chrome", cap1="Chrome")
 
 
 def build_wheel(spec, name, side, is_front):
@@ -1506,96 +2413,99 @@ def build_wheel(spec, name, side, is_front):
     tw = spec["wheelWidth"]
     rim_r = r * spec["rim_ratio"]
     half = tw / 2.0
-    segs = 24
+    segs = spec["wheel_segs"]
     design = spec["wheel_design"]
+    detail = spec["detail"]
 
-    # ---- tyre: revolved cross-section (rho, x)
-    prof = [
-        (rim_r * 1.02, -half * 0.86),
-        (rim_r * 1.10, -half * 0.99),
-        (rim_r + 0.50 * (r - rim_r), -half * 1.00),
-        (r - 0.022, -half * 0.92),
-        (r - 0.004, -half * 0.80),
-        (r, -half * 0.62),
-        (r - 0.006, -half * 0.50),
-        (r, -half * 0.38),
-        (r, half * 0.38),
-        (r - 0.006, half * 0.50),
-        (r, half * 0.62),
-        (r - 0.004, half * 0.80),
-        (r - 0.022, half * 0.92),
-        (rim_r + 0.50 * (r - rim_r), half * 1.00),
-        (rim_r * 1.10, half * 0.99),
-        (rim_r * 1.02, half * 0.86),
+    # ---- tyre ------------------------------------------------------------
+    # phase = -pi/2 guarantees a vertex exactly at the contact patch (min z = 0)
+    md.revolve_x(_tyre_profile(rim_r, r, half), segs, "Tyre", closed_profile=True,
+                  phase=-math.pi / 2.0)
+
+    # ---- rim lip + barrel ------------------------------------------------
+    x_out = side * half * 0.945
+    x_in = -side * half * 0.86
+    lip = [
+        (rim_r * 0.900, x_in),
+        (rim_r * 0.930, x_in + side * half * 0.050),
+        (rim_r * 0.922, x_out - side * half * 0.200),
+        (rim_r * 0.948, x_out - side * half * 0.090),
+        (rim_r * 0.985, x_out - side * half * 0.035),
+        (rim_r * 1.000, x_out - side * half * 0.008),
+        (rim_r * 0.982, x_out),
+        (rim_r * 0.948, x_out),
+        (rim_r * 0.930, x_out - side * half * 0.030),
+        (rim_r * 0.915, x_out - side * half * 0.160),
     ]
-    rings = []
-    for i in range(segs):
-        a = math.tau * i / segs
-        ca, sa = math.cos(a), math.sin(a)
-        rings.append([(x, rho * ca, rho * sa) for (rho, x) in prof])
-    # closed loop along the profile (profile already wraps bead->tread->bead on one side only,
-    # so close the bead ends across the barrel with a straight inner cylinder)
-    idx = [[md.vv(p) for p in ring] for ring in rings]
-    np_ = len(prof)
-    for i in range(segs):
-        a = idx[i]
-        b = idx[(i + 1) % segs]
-        for k in range(np_ - 1):
-            md.face((a[k], b[k], b[k + 1], a[k + 1]), "Tyre")
-        md.face((a[np_ - 1], b[np_ - 1], b[0], a[0]), "Tyre")
+    md.revolve_x(lip, segs, "Rim", closed_profile=True)
 
-    # ---- rim lip + barrel (outer face toward side)
-    xs = side * half
+    # ---- hub --------------------------------------------------------------
+    _wheel_hub(md, side, half, segs, rim_r)
 
-    def circle(x, rad, n=segs, phase=0.0):
-        return [(x, rad * math.cos(math.tau * i / n + phase), rad * math.sin(math.tau * i / n + phase)) for i in range(n)]
+    # ---- spokes -----------------------------------------------------------
+    r0 = 0.072
+    r1 = rim_r * 0.940
+    x_hub = 0.44 * half
+    x_rim = 0.845 * half
+    th0 = 0.060 * half
+    th1 = 0.034 * half
+    stations = 5 + detail // 2
 
-    # barrel inner surface + dark back
-    md.loft([circle(-xs * 0.78, rim_r * 0.95), circle(xs * 0.70, rim_r * 0.97)], "Rim", closed=True)
-    back = circle(-xs * 0.72, rim_r * 0.95)
-    md.face(list(reversed([md.vv(p) for p in back])), "Trim")
-    # outer lip
-    md.loft([circle(xs * 0.68, rim_r * 0.985), circle(xs * 0.84, rim_r * 1.0),
-              circle(xs * 0.92, rim_r * 0.92)], "Rim", closed=True)
-
-    x_out = xs * 0.86
-    x_in = xs * 0.48
-
-    # hub
-    md.cylinder((xs * 0.30, 0, 0), (xs * 0.90, 0, 0), 0.076, 0.066, 18, "Rim", cap0="Rim", cap1="Rim")
-    md.cylinder((xs * 0.88, 0, 0), (xs * 0.97, 0, 0), 0.040, 0.034, 14, "Chrome", cap0="Chrome", cap1="Chrome")
-
-    # spokes
     if design == "five-spoke":
         for k in range(5):
-            th = math.tau * k / 5 + 0.3
-            _spoke(md, th, 0.070, rim_r * 0.965, 0.090, 0.060, x_in, x_out, "Rim")
+            th = math.tau * k / 5 + 0.30
+            _spoke(md, side, th, th, r0, r1, 0.062, 0.108, x_hub, x_rim, th0, th1, "Rim", stations)
     elif design == "ten-spoke":
         for k in range(10):
             th = math.tau * k / 10 + 0.15
-            _spoke(md, th, 0.070, rim_r * 0.965, 0.048, 0.032, x_in, x_out, "Rim")
+            _spoke(md, side, th, th, r0, r1, 0.040, 0.050, x_hub, x_rim, th0, th1, "Rim", stations)
     elif design == "twin-five":
         for k in range(5):
-            th = math.tau * k / 5 + 0.3
-            for d in (-0.135, 0.135):
-                _spoke(md, th + d, 0.070, rim_r * 0.965, 0.040, 0.028, x_in, x_out, "Rim")
+            th = math.tau * k / 5 + 0.30
+            for d0, d1 in ((-0.085, -0.185), (0.085, 0.185)):
+                _spoke(md, side, th + d0, th + d1, r0, r1, 0.038, 0.050, x_hub, x_rim, th0, th1, "Rim", stations)
+    elif design == "y-spoke":
+        for k in range(5):
+            th = math.tau * k / 5 + 0.30
+            _spoke(md, side, th, th, r0, r1 * 0.52, 0.056, 0.044, x_hub, lerp(x_hub, x_rim, 0.52),
+                   th0, lerp(th0, th1, 0.52), "Rim", stations)
+            for d0, d1 in ((-0.10, -0.20), (0.10, 0.20)):
+                _spoke(md, side, th + d0, th + d1, r1 * 0.48, r1, 0.036, 0.044,
+                       lerp(x_hub, x_rim, 0.48), x_rim, lerp(th0, th1, 0.48), th1, "Rim", stations)
     elif design == "mesh":
         for k in range(14):
             th = math.tau * k / 14 + 0.11
-            _spoke(md, th, 0.068, rim_r * 0.965, 0.032, 0.022, x_in, x_out, "Rim")
+            _spoke(md, side, th, th + 0.10, r0, r1, 0.024, 0.030, x_hub, x_rim, th0, th1, "Rim", stations)
+            _spoke(md, side, th + math.tau / 28.0, th + math.tau / 28.0 - 0.10, r0, r1, 0.024, 0.030,
+                   x_hub, x_rim, th0, th1, "Rim", stations)
     elif design == "turbine":
         for k in range(12):
             th = math.tau * k / 12
-            _spoke(md, th, 0.068, rim_r * 0.50, 0.046, 0.036, x_in, x_out, "Rim")
-            _spoke(md, th + 0.09, rim_r * 0.50, rim_r * 0.965, 0.036, 0.026, x_in, x_out, "Rim")
-    else:  # aero dish
-        md.cylinder((xs * 0.62, 0, 0), (xs * 0.86, 0, 0), rim_r * 0.94, rim_r * 0.90, segs, "Rim",
-                     cap0="Rim", cap1="Rim")
+            _spoke(md, side, th, th + 0.44, r0, r1, 0.050, 0.040, x_hub, x_rim, th0, th1, "Rim", stations)
+        # accent ring just inside the lip
+        md.torus((side * half * 0.885, 0.0, 0.0), (1.0, 0.0, 0.0), rim_r * 0.905, 0.006, "Chrome",
+                  seg_major=segs, seg_minor=5)
+    else:  # aero: thick outer ring + five broad twisted aero blades + hub
+        ring = [
+            (rim_r * 0.860, side * half * 0.72),
+            (rim_r * 0.860, side * half * 0.80),
+            (rim_r * 0.945, side * half * 0.82),
+            (rim_r * 0.960, side * half * 0.78),
+            (rim_r * 0.960, side * half * 0.70),
+        ]
+        md.revolve_x(ring, segs, "Rim", closed_profile=True)
         for k in range(5):
-            th = math.tau * k / 5 + 0.3
-            cy, cz = math.cos(th), math.sin(th)
-            md.box((xs * 0.865, cy * rim_r * 0.58, cz * rim_r * 0.58), (0.014, 0.075, 0.19), "Trim", rx=-th + math.pi / 2)
-        md.torus((xs * 0.875, 0, 0), (1, 0, 0), rim_r * 0.62, 0.012, "Chrome", seg_major=20, seg_minor=5)
+            th = math.tau * k / 5 + 0.30
+            _spoke(md, side, th, th + 0.30, r0, rim_r * 0.885, 0.078, 0.165,
+                   half * 0.62, half * 0.80, half * 0.12, half * 0.05, "Rim", stations + 2, face=0.55)
+        md.torus((side * half * 0.815, 0.0, 0.0), (1.0, 0.0, 0.0), rim_r * 0.905, 0.005, "Chrome",
+                  seg_major=segs, seg_minor=5)
+
+    # ---- valve stem ------------------------------------------------------
+    vsa = 0.42
+    vy, vz = rim_r * 0.885 * math.cos(vsa), rim_r * 0.885 * math.sin(vsa)
+    md.cylinder((side * half * 0.72, vy, vz), (side * half * 0.84, vy, vz), 0.0075, 0.0055, 8, "Trim",
+                 cap0="Trim", cap1="Chrome")
     return md
 
 
@@ -1638,7 +2548,11 @@ def design_summary(spec):
     return {
         "bodyStyle": spec["bodyStyle"],
         "trim": ["base", "mid", "high"][spec["trim"]],
+        "detailLevel": spec["detail"],
+        "bodyStations": spec["body_stations"],
+        "wheelSegments": spec["wheel_segs"],
         "wheelDesign": spec["wheel_design"],
+        "brakeStyle": spec["brake_style"],
         "spoiler": spec["spoiler"],
         "vent": spec["vent"],
         "grille": spec["grille"],

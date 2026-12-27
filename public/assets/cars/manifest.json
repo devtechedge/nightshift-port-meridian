@@ -5,12 +5,12 @@
   "coordinateSystem": "glTF 2.0 right-handed, +Y up, +Z forward (car nose), +X driver's left; metres. Origin at ground level on the centreline midway between the axles. Wheel_* node origins are at the wheel centres (tyre contact at y=0). Blender source is Z-up with the nose toward -Y (export_yup=True maps Blender (x,y,z) -> glTF (x,z,-y)).",
   "units": "metres",
   "source": "data/cars.json",
-  "sourceSha256": "8028fb813eb6dfca9b284890183594ba6be3e3e5e5c2bf8413b0f3b91f8acaab",
+  "sourceSha256": "f9e3fe7b9f091799d485ef296a765f1d915fccc055fe7da08fe916098a667c0c",
   "count": 24,
-  "totalTriangles": 285046,
-  "totalLodTriangles": 64330,
-  "totalBytes": 8207244,
-  "totalLodBytes": 2261532,
+  "totalTriangles": 1364630,
+  "totalLodTriangles": 317664,
+  "totalBytes": 34910640,
+  "totalLodBytes": 8098420,
   "nodeContract": [
     "Body",
     "Glass",
@@ -61,17 +61,17 @@
       "file": "ardoise-rive.glb",
       "path": "public/assets/cars/ardoise-rive.glb",
       "url": "/assets/cars/ardoise-rive.glb",
-      "bytes": 326704,
-      "triangles": 11354,
-      "vertices": 10488,
-      "sha256": "1139bdc8cef78a151a1accdc157e4bd8c2eae16c3fde58086a1ba2e1bcaf5353",
+      "bytes": 1269604,
+      "triangles": 49846,
+      "vertices": 43297,
+      "sha256": "f52cb8120570a459d2fe7119d45827914fe06ee04879f0bb7c9d92fed6ba44cf",
       "lodFile": "ardoise-rive-lod.glb",
       "lodPath": "public/assets/cars/ardoise-rive-lod.glb",
       "lodUrl": "/assets/cars/ardoise-rive-lod.glb",
-      "lodBytes": 91016,
-      "lodTriangles": 2587,
-      "lodSha256": "32d5d91a66ff25cdab5c35bd6ce6b34e98d8f697e599d6d95da2b333d8feb092",
-      "lodRatio": 0.2278,
+      "lodBytes": 302992,
+      "lodTriangles": 11726,
+      "lodSha256": "73701bbab5b76e67717096b5fd4dfc6830dceceddf14cb3cd237978ab9b177d3",
+      "lodRatio": 0.2352,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -88,16 +88,16 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
+        "PaintAccent",
         "BrakeDisc",
         "Caliper",
         "Glass",
         "Headlight",
         "Interior",
         "Screen",
-        "PaintAccent",
         "Plate",
         "Taillight",
         "Tyre",
@@ -107,24 +107,24 @@
         "min": [
           -0.9,
           0.0,
-          -2.04
+          -2.05
         ],
         "max": [
           0.9,
-          1.418,
-          2.14
+          1.42,
+          2.13
         ]
       },
       "lodBounds": {
         "min": [
-          -0.90171,
-          -0.00017,
-          -2.04
+          -0.90027,
+          -0.00317,
+          -2.05
         ],
         "max": [
-          0.9013,
-          1.42004,
-          2.14
+          0.90027,
+          1.42241,
+          2.13
         ]
       },
       "wheelNodes": [
@@ -173,7 +173,11 @@
       "design": {
         "bodyStyle": "hatch",
         "trim": "base",
+        "detailLevel": 0,
+        "bodyStations": 164,
+        "wheelSegments": 46,
         "wheelDesign": "five-spoke",
+        "brakeStyle": "slotted",
         "spoiler": "roof_lip",
         "vent": "none",
         "grille": "trapezoid",
@@ -182,9 +186,9 @@
         "exhaust": "single",
         "doors": 4,
         "stripes": false,
-        "frontOverhang": 0.83,
-        "rearOverhang": 0.73,
-        "rimRatio": 0.64
+        "frontOverhang": 0.82,
+        "rearOverhang": 0.74,
+        "rimRatio": 0.73
       }
     },
     {
@@ -197,17 +201,17 @@
       "file": "fennec-r19.glb",
       "path": "public/assets/cars/fennec-r19.glb",
       "url": "/assets/cars/fennec-r19.glb",
-      "bytes": 319372,
-      "triangles": 11384,
-      "vertices": 10177,
-      "sha256": "6a980f9ead3dfdb29e0d8f05d4d7f598e20df8701b6d94d5c5429aff9298ed41",
+      "bytes": 1287900,
+      "triangles": 50640,
+      "vertices": 43886,
+      "sha256": "e67467db6fafc4637ce13823e8fb71c6d0cca0b3aea07c0225f37264d739b2f3",
       "lodFile": "fennec-r19-lod.glb",
       "lodPath": "public/assets/cars/fennec-r19-lod.glb",
       "lodUrl": "/assets/cars/fennec-r19-lod.glb",
-      "lodBytes": 91588,
-      "lodTriangles": 2600,
-      "lodSha256": "6ca6b5088629a24d7e3f9a9f0efe9b68d47fde9ad87447055d0d19c3d8a536d7",
-      "lodRatio": 0.2284,
+      "lodBytes": 303300,
+      "lodTriangles": 11897,
+      "lodSha256": "6a352159b53c06843098b991b787fe6ea8318eea6d660c31d34ed487fc168c97",
+      "lodRatio": 0.2349,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -224,8 +228,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "BrakeDisc",
         "Caliper",
@@ -243,24 +247,24 @@
         "min": [
           -0.91,
           0.0,
-          -2.165
+          -2.175
         ],
         "max": [
           0.91,
-          1.298,
-          2.155
+          1.3,
+          2.145
         ]
       },
       "lodBounds": {
         "min": [
-          -0.91231,
-          0.00292,
-          -2.165
+          -0.9097,
+          -0.00404,
+          -2.175
         ],
         "max": [
-          0.91501,
-          1.29952,
-          2.155
+          0.9097,
+          1.30193,
+          2.145
         ]
       },
       "wheelNodes": [
@@ -309,7 +313,11 @@
       "design": {
         "bodyStyle": "sports",
         "trim": "base",
+        "detailLevel": 1,
+        "bodyStations": 171,
+        "wheelSegments": 46,
         "wheelDesign": "five-spoke",
+        "brakeStyle": "slotted",
         "spoiler": "lip",
         "vent": "none",
         "grille": "oval",
@@ -318,9 +326,9 @@
         "exhaust": "dual",
         "doors": 2,
         "stripes": false,
-        "frontOverhang": 0.88,
-        "rearOverhang": 0.89,
-        "rimRatio": 0.68
+        "frontOverhang": 0.87,
+        "rearOverhang": 0.9,
+        "rimRatio": 0.76
       }
     },
     {
@@ -333,17 +341,17 @@
       "file": "okami-kaze.glb",
       "path": "public/assets/cars/okami-kaze.glb",
       "url": "/assets/cars/okami-kaze.glb",
-      "bytes": 360864,
-      "triangles": 12164,
-      "vertices": 11729,
-      "sha256": "2c54f65bbc08334bf5bbb60d53339056340feb02533e79811e6316f47858b028",
+      "bytes": 1476880,
+      "triangles": 56566,
+      "vertices": 50758,
+      "sha256": "fe772a6bfe5485b8103301d592b35492114ca565d53039531f0038981c5d1fc2",
       "lodFile": "okami-kaze-lod.glb",
       "lodPath": "public/assets/cars/okami-kaze-lod.glb",
       "lodUrl": "/assets/cars/okami-kaze-lod.glb",
-      "lodBytes": 96208,
-      "lodTriangles": 2712,
-      "lodSha256": "faf62c366a5fa03897ed620175c2df2cf4f63f4985f530ef6a6a412a19ed846b",
-      "lodRatio": 0.223,
+      "lodBytes": 338180,
+      "lodTriangles": 13097,
+      "lodSha256": "8a44866c6544c9ebef5ea1cc4041befd684155f6c7aaa21819715974872fc7c2",
+      "lodRatio": 0.2315,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -360,8 +368,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -383,19 +391,19 @@
         ],
         "max": [
           0.9,
-          1.318,
+          1.32,
           2.19
         ]
       },
       "lodBounds": {
         "min": [
-          -0.90498,
-          0.00258,
+          -0.8998,
+          -0.00362,
           -2.27
         ],
         "max": [
-          0.90236,
-          1.31965,
+          0.8998,
+          1.32206,
           2.19
         ]
       },
@@ -445,7 +453,11 @@
       "design": {
         "bodyStyle": "tuner",
         "trim": "base",
+        "detailLevel": 1,
+        "bodyStations": 171,
+        "wheelSegments": 46,
         "wheelDesign": "mesh",
+        "brakeStyle": "slotted",
         "spoiler": "wing",
         "vent": "side_scoop",
         "grille": "intercooler",
@@ -456,7 +468,7 @@
         "stripes": true,
         "frontOverhang": 0.88,
         "rearOverhang": 0.96,
-        "rimRatio": 0.69
+        "rimRatio": 0.77
       }
     },
     {
@@ -469,17 +481,17 @@
       "file": "solis-tempest.glb",
       "path": "public/assets/cars/solis-tempest.glb",
       "url": "/assets/cars/solis-tempest.glb",
-      "bytes": 353792,
-      "triangles": 12288,
-      "vertices": 11410,
-      "sha256": "4d3e72b39fd89541fca6310f400784c2a31e3c642a9672e115d2e4a6a71a7706",
+      "bytes": 1370528,
+      "triangles": 53356,
+      "vertices": 46622,
+      "sha256": "38890027bf992457db76e48c70dd2d518ee20cbdfd351e296bcb4e13a5ea116a",
       "lodFile": "solis-tempest-lod.glb",
       "lodPath": "public/assets/cars/solis-tempest-lod.glb",
       "lodUrl": "/assets/cars/solis-tempest-lod.glb",
-      "lodBytes": 100040,
-      "lodTriangles": 2894,
-      "lodSha256": "c51d079a0739fee99d1062c9d86ac13a8ef2d337bf0257337e67b7d55d0d6335",
-      "lodRatio": 0.2355,
+      "lodBytes": 323828,
+      "lodTriangles": 12778,
+      "lodSha256": "643903fe260c5c4dbaa2f8bb2807f60471c8bf0d8726008ff712a80d77e8aea7",
+      "lodRatio": 0.2395,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -496,8 +508,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -513,25 +525,25 @@
       ],
       "bounds": {
         "min": [
-          -0.96,
+          -0.95998,
           0.0,
           -2.51
         ],
         "max": [
-          0.96,
-          1.378,
+          0.95998,
+          1.38,
           2.35
         ]
       },
       "lodBounds": {
         "min": [
-          -0.96119,
-          0.00141,
+          -0.95992,
+          -0.00222,
           -2.51
         ],
         "max": [
-          0.96119,
-          1.38058,
+          0.95992,
+          1.38311,
           2.35
         ]
       },
@@ -581,7 +593,11 @@
       "design": {
         "bodyStyle": "muscle",
         "trim": "base",
+        "detailLevel": 1,
+        "bodyStations": 171,
+        "wheelSegments": 46,
         "wheelDesign": "five-spoke",
+        "brakeStyle": "drilled",
         "spoiler": "ducktail",
         "vent": "hood_scoop",
         "grille": "wide_slats",
@@ -592,7 +608,7 @@
         "stripes": true,
         "frontOverhang": 0.94,
         "rearOverhang": 1.1,
-        "rimRatio": 0.66
+        "rimRatio": 0.74
       }
     },
     {
@@ -605,17 +621,17 @@
       "file": "halden-k4.glb",
       "path": "public/assets/cars/halden-k4.glb",
       "url": "/assets/cars/halden-k4.glb",
-      "bytes": 338732,
-      "triangles": 11644,
-      "vertices": 10944,
-      "sha256": "9717e7bcb987d363130707e3f810eab0138dc237682e8de7e5dd814543962790",
+      "bytes": 1316072,
+      "triangles": 51312,
+      "vertices": 45006,
+      "sha256": "93994760c17522a02de4dd6ca3c364c602905a48f233a06e5491cf27e285650b",
       "lodFile": "halden-k4-lod.glb",
       "lodPath": "public/assets/cars/halden-k4-lod.glb",
       "lodUrl": "/assets/cars/halden-k4-lod.glb",
-      "lodBytes": 92024,
-      "lodTriangles": 2619,
-      "lodSha256": "909e8828d7bab594ead35f76ea0265a8215022495181a5eb793a6341217349d5",
-      "lodRatio": 0.2249,
+      "lodBytes": 308372,
+      "lodTriangles": 12073,
+      "lodSha256": "f63f2def6eb7402ac559823201775ff1cfa26ba47ad534ffc3c4e004310efc73",
+      "lodRatio": 0.2353,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -632,8 +648,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "BrakeDisc",
         "Caliper",
@@ -655,19 +671,19 @@
         ],
         "max": [
           0.93,
-          1.428,
+          1.43,
           2.3
         ]
       },
       "lodBounds": {
         "min": [
-          -0.93124,
-          0.00124,
+          -0.92997,
+          -0.00403,
           -2.42
         ],
         "max": [
-          0.93124,
-          1.42991,
+          0.92997,
+          1.43234,
           2.3
         ]
       },
@@ -717,7 +733,11 @@
       "design": {
         "bodyStyle": "sedan",
         "trim": "base",
+        "detailLevel": 0,
+        "bodyStations": 164,
+        "wheelSegments": 46,
         "wheelDesign": "ten-spoke",
+        "brakeStyle": "drilled",
         "spoiler": "lip",
         "vent": "none",
         "grille": "trapezoid",
@@ -728,7 +748,7 @@
         "stripes": false,
         "frontOverhang": 0.9,
         "rearOverhang": 1.02,
-        "rimRatio": 0.66
+        "rimRatio": 0.74
       }
     },
     {
@@ -741,17 +761,17 @@
       "file": "ardoise-rive-cup.glb",
       "path": "public/assets/cars/ardoise-rive-cup.glb",
       "url": "/assets/cars/ardoise-rive-cup.glb",
-      "bytes": 344052,
-      "triangles": 11868,
-      "vertices": 11052,
-      "sha256": "d077a06304a7eabb074681a59c4cd119a3be06dbbf4fe89946ec1c10ed906a4f",
+      "bytes": 1336180,
+      "triangles": 51912,
+      "vertices": 45549,
+      "sha256": "f4e9074dfe08ac35aa4340beffdb3e5b787d2410f468acf7d77a592d06d04d39",
       "lodFile": "ardoise-rive-cup-lod.glb",
       "lodPath": "public/assets/cars/ardoise-rive-cup-lod.glb",
       "lodUrl": "/assets/cars/ardoise-rive-cup-lod.glb",
-      "lodBytes": 94804,
-      "lodTriangles": 2706,
-      "lodSha256": "aa4f0bb4d85e0553f1abc82d5fa9b9a492a92ae9702be122732cff60e0b5a885",
-      "lodRatio": 0.228,
+      "lodBytes": 317348,
+      "lodTriangles": 12219,
+      "lodSha256": "1cbb5cab0247e1bba20da4b07183cb9f86212f089b8cbedcb4be29aa48c50318",
+      "lodRatio": 0.2354,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -768,8 +788,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "PaintAccent",
         "Chrome",
         "BrakeDisc",
@@ -787,24 +807,24 @@
         "min": [
           -0.91,
           0.0,
-          -2.07
+          -2.08
         ],
         "max": [
           0.91,
-          1.398,
-          2.13
+          1.4,
+          2.12
         ]
       },
       "lodBounds": {
         "min": [
-          -0.91153,
-          6e-05,
-          -2.07
+          -0.91223,
+          -0.00362,
+          -2.08
         ],
         "max": [
-          0.91153,
-          1.39999,
-          2.13
+          0.912,
+          1.40234,
+          2.12
         ]
       },
       "wheelNodes": [
@@ -853,7 +873,11 @@
       "design": {
         "bodyStyle": "hatch",
         "trim": "mid",
+        "detailLevel": 1,
+        "bodyStations": 171,
+        "wheelSegments": 46,
         "wheelDesign": "five-spoke",
+        "brakeStyle": "drilled",
         "spoiler": "roof_lip_accent",
         "vent": "side_stripe",
         "grille": "trapezoid",
@@ -862,9 +886,9 @@
         "exhaust": "dual",
         "doors": 4,
         "stripes": true,
-        "frontOverhang": 0.82,
-        "rearOverhang": 0.76,
-        "rimRatio": 0.64
+        "frontOverhang": 0.81,
+        "rearOverhang": 0.77,
+        "rimRatio": 0.736
       }
     },
     {
@@ -877,17 +901,17 @@
       "file": "fennec-r19-clubsport.glb",
       "path": "public/assets/cars/fennec-r19-clubsport.glb",
       "url": "/assets/cars/fennec-r19-clubsport.glb",
-      "bytes": 343068,
-      "triangles": 11756,
-      "vertices": 11066,
-      "sha256": "71ffafa5fa9051bca1b0875d51f3745e1be0ab05fd2d4afe6547c2aa53e222e0",
+      "bytes": 1437560,
+      "triangles": 55914,
+      "vertices": 49097,
+      "sha256": "1b2114db94b3591c04d218e34ed57f092b39d9e8fdb6f189899bc4bd82bd9007",
       "lodFile": "fennec-r19-clubsport-lod.glb",
       "lodPath": "public/assets/cars/fennec-r19-clubsport-lod.glb",
       "lodUrl": "/assets/cars/fennec-r19-clubsport-lod.glb",
-      "lodBytes": 94608,
-      "lodTriangles": 2651,
-      "lodSha256": "e988f5f1ddb8da56ee308192c47d4c88869aea97a01930e0d4de9080e7cca7af",
-      "lodRatio": 0.2255,
+      "lodBytes": 329056,
+      "lodTriangles": 13074,
+      "lodSha256": "55b58320a2409e631548f864fc6131235578de95b5d891608552a61288488e4b",
+      "lodRatio": 0.2338,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -904,8 +928,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -923,24 +947,24 @@
         "min": [
           -0.92,
           0.0,
-          -2.185
+          -2.195
         ],
         "max": [
           0.92,
-          1.278,
-          2.155
+          1.28,
+          2.145
         ]
       },
       "lodBounds": {
         "min": [
-          -0.92253,
-          -0.00019,
-          -2.185
+          -0.92015,
+          -0.00237,
+          -2.195
         ],
         "max": [
-          0.92253,
-          1.27946,
-          2.155
+          0.92015,
+          1.28185,
+          2.145
         ]
       },
       "wheelNodes": [
@@ -989,7 +1013,11 @@
       "design": {
         "bodyStyle": "sports",
         "trim": "mid",
-        "wheelDesign": "ten-spoke",
+        "detailLevel": 3,
+        "bodyStations": 185,
+        "wheelSegments": 48,
+        "wheelDesign": "twin-five",
+        "brakeStyle": "drilled",
         "spoiler": "wing",
         "vent": "side_intake_small",
         "grille": "oval",
@@ -998,9 +1026,9 @@
         "exhaust": "dual",
         "doors": 2,
         "stripes": false,
-        "frontOverhang": 0.88,
-        "rearOverhang": 0.91,
-        "rimRatio": 0.68
+        "frontOverhang": 0.87,
+        "rearOverhang": 0.92,
+        "rimRatio": 0.766
       }
     },
     {
@@ -1013,17 +1041,17 @@
       "file": "okami-raijin.glb",
       "path": "public/assets/cars/okami-raijin.glb",
       "url": "/assets/cars/okami-raijin.glb",
-      "bytes": 338392,
-      "triangles": 11732,
-      "vertices": 10847,
-      "sha256": "728b19e4b73e04a249e3209c03366dec277b69c7615507cde2baafa3fcfbf1e3",
+      "bytes": 1443236,
+      "triangles": 55830,
+      "vertices": 49352,
+      "sha256": "089c3dd3a783c9f273f00b38bcd518fa12d921205321fa3abe1d4e23206b408c",
       "lodFile": "okami-raijin-lod.glb",
       "lodPath": "public/assets/cars/okami-raijin-lod.glb",
       "lodUrl": "/assets/cars/okami-raijin-lod.glb",
-      "lodBytes": 92836,
-      "lodTriangles": 2659,
-      "lodSha256": "7c490c491f6142d7e337f29d5a67ddc2766b4325827741d75bdc47ab914bbe24",
-      "lodRatio": 0.2266,
+      "lodBytes": 332504,
+      "lodTriangles": 13048,
+      "lodSha256": "10a9c2eb2c5b2300e47afb0ea678ab0ab06c42119cfd8d76d1e89ff40c0eb2a2",
+      "lodRatio": 0.2337,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1040,8 +1068,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -1063,19 +1091,19 @@
         ],
         "max": [
           0.93,
-          1.338,
+          1.34,
           2.23
         ]
       },
       "lodBounds": {
         "min": [
-          -0.93199,
-          -0.00293,
+          -0.92979,
+          -0.00374,
           -2.35
         ],
         "max": [
-          0.93388,
-          1.33962,
+          0.92979,
+          1.34202,
           2.23
         ]
       },
@@ -1125,7 +1153,11 @@
       "design": {
         "bodyStyle": "tuner",
         "trim": "base",
-        "wheelDesign": "five-spoke",
+        "detailLevel": 2,
+        "bodyStations": 178,
+        "wheelSegments": 48,
+        "wheelDesign": "twin-five",
+        "brakeStyle": "drilled",
         "spoiler": "wing_big",
         "vent": "side_scoop",
         "grille": "intercooler",
@@ -1136,7 +1168,7 @@
         "stripes": true,
         "frontOverhang": 0.88,
         "rearOverhang": 1.0,
-        "rimRatio": 0.69
+        "rimRatio": 0.77
       }
     },
     {
@@ -1149,17 +1181,17 @@
       "file": "lumin-arc.glb",
       "path": "public/assets/cars/lumin-arc.glb",
       "url": "/assets/cars/lumin-arc.glb",
-      "bytes": 365492,
-      "triangles": 12100,
-      "vertices": 12027,
-      "sha256": "1cf820052a9a38e79c62b0ac5f4506aa55c98e5fc03a5974bf88f5499937c0a3",
+      "bytes": 1422968,
+      "triangles": 55492,
+      "vertices": 48894,
+      "sha256": "3e4113c97c15406418655c5079bbd03496f3f61fe998fd543a6db03fb8db3537",
       "lodFile": "lumin-arc-lod.glb",
       "lodPath": "public/assets/cars/lumin-arc-lod.glb",
       "lodUrl": "/assets/cars/lumin-arc-lod.glb",
-      "lodBytes": 95428,
-      "lodTriangles": 2655,
-      "lodSha256": "08ffcc90929dba338d2ba86952c770d912680e23095c47f6ad53db0608fac4ea",
-      "lodRatio": 0.2194,
+      "lodBytes": 324112,
+      "lodTriangles": 12836,
+      "lodSha256": "c576d99ebb53d9ca2db64dd29370e5edf01bffcd0e5d6cff685a178dddd9acee",
+      "lodRatio": 0.2313,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1176,16 +1208,16 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
+        "PaintAccent",
         "BrakeDisc",
         "Caliper",
         "Glass",
         "Headlight",
         "Interior",
         "Screen",
-        "PaintAccent",
         "Plate",
         "Taillight",
         "Tyre",
@@ -1193,25 +1225,25 @@
       ],
       "bounds": {
         "min": [
-          -0.97,
+          -0.96999,
           0.0,
           -2.485
         ],
         "max": [
-          0.97,
-          1.398,
+          0.96999,
+          1.4,
           2.335
         ]
       },
       "lodBounds": {
         "min": [
-          -0.97074,
-          0.00197,
+          -0.97011,
+          -0.00447,
           -2.485
         ],
         "max": [
-          0.97171,
-          1.39937,
+          0.97011,
+          1.40184,
           2.335
         ]
       },
@@ -1261,7 +1293,11 @@
       "design": {
         "bodyStyle": "ev",
         "trim": "base",
+        "detailLevel": 2,
+        "bodyStations": 178,
+        "wheelSegments": 48,
         "wheelDesign": "turbine",
+        "brakeStyle": "drilled",
         "spoiler": "lip",
         "vent": "none",
         "grille": "closed",
@@ -1272,7 +1308,7 @@
         "stripes": false,
         "frontOverhang": 0.86,
         "rearOverhang": 1.01,
-        "rimRatio": 0.7
+        "rimRatio": 0.79
       }
     },
     {
@@ -1285,17 +1321,17 @@
       "file": "halden-k4-touring.glb",
       "path": "public/assets/cars/halden-k4-touring.glb",
       "url": "/assets/cars/halden-k4-touring.glb",
-      "bytes": 333280,
-      "triangles": 11536,
-      "vertices": 10680,
-      "sha256": "e5444c8c52c5293b593c4a1536818c30e192ccb9123e881412e2bec2414bdc2b",
+      "bytes": 1405940,
+      "triangles": 55420,
+      "vertices": 48028,
+      "sha256": "cc22d026f25a6c0781c05deeddd5cca71d4ff8b1979f657f9c5916f15a4d81fe",
       "lodFile": "halden-k4-touring-lod.glb",
       "lodPath": "public/assets/cars/halden-k4-touring-lod.glb",
       "lodUrl": "/assets/cars/halden-k4-touring-lod.glb",
-      "lodBytes": 92448,
-      "lodTriangles": 2623,
-      "lodSha256": "36c3939400792373169adeb81279cae9a72b0c7fd935354b054bf2a5a49c4865",
-      "lodRatio": 0.2274,
+      "lodBytes": 330700,
+      "lodTriangles": 12919,
+      "lodSha256": "e184beabb8e4eef6eba7e409886158793042eff161d33b6e6fb9d37c523feee7",
+      "lodRatio": 0.2331,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1312,8 +1348,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -1335,19 +1371,19 @@
         ],
         "max": [
           0.935,
-          1.418,
+          1.42,
           2.3
         ]
       },
       "lodBounds": {
         "min": [
-          -0.93748,
-          0.00231,
+          -0.93503,
+          -0.00374,
           -2.46
         ],
         "max": [
-          0.93748,
-          1.4196,
+          0.93715,
+          1.42201,
           2.3
         ]
       },
@@ -1397,7 +1433,11 @@
       "design": {
         "bodyStyle": "sedan",
         "trim": "mid",
-        "wheelDesign": "five-spoke",
+        "detailLevel": 2,
+        "bodyStations": 178,
+        "wheelSegments": 48,
+        "wheelDesign": "y-spoke",
+        "brakeStyle": "slotted",
         "spoiler": "lip_accent",
         "vent": "side_gill",
         "grille": "trapezoid",
@@ -1405,10 +1445,10 @@
         "taillight": "bar",
         "exhaust": "dual",
         "doors": 4,
-        "stripes": false,
+        "stripes": true,
         "frontOverhang": 0.9,
         "rearOverhang": 1.06,
-        "rimRatio": 0.66
+        "rimRatio": 0.746
       }
     },
     {
@@ -1421,17 +1461,17 @@
       "file": "kestrel-sable-gt.glb",
       "path": "public/assets/cars/kestrel-sable-gt.glb",
       "url": "/assets/cars/kestrel-sable-gt.glb",
-      "bytes": 345196,
-      "triangles": 11856,
-      "vertices": 11143,
-      "sha256": "4c4ced5647e6e6eeac3278134d7e2e4246bd5768cdea083b902ec5b634e3c407",
+      "bytes": 1472816,
+      "triangles": 58120,
+      "vertices": 50368,
+      "sha256": "00eb3fc0e30856e849e617ac67de4e30aedbdf6f14a889eab575640838f3cc09",
       "lodFile": "kestrel-sable-gt-lod.glb",
       "lodPath": "public/assets/cars/kestrel-sable-gt-lod.glb",
       "lodUrl": "/assets/cars/kestrel-sable-gt-lod.glb",
-      "lodBytes": 94364,
-      "lodTriangles": 2706,
-      "lodSha256": "9da33bcea1a55a57b34947abf00e35eefcdc61e9b88182677391d72b72dd93f4",
-      "lodRatio": 0.2282,
+      "lodBytes": 346712,
+      "lodTriangles": 13556,
+      "lodSha256": "097a11ee262fa09e8c63cc8eaced70c6746fae2a543aa24d936f4a0b3fb2abe9",
+      "lodRatio": 0.2332,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1448,8 +1488,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -1465,25 +1505,25 @@
       ],
       "bounds": {
         "min": [
-          -0.96,
+          -0.95999,
           0.0,
           -2.4
         ],
         "max": [
-          0.96,
-          1.318,
+          0.95999,
+          1.32,
           2.32
         ]
       },
       "lodBounds": {
         "min": [
-          -0.96149,
-          0.00093,
+          -0.96013,
+          -0.00372,
           -2.4
         ],
         "max": [
-          0.96171,
-          1.31949,
+          0.96013,
+          1.32191,
           2.32
         ]
       },
@@ -1533,7 +1573,11 @@
       "design": {
         "bodyStyle": "gt",
         "trim": "mid",
-        "wheelDesign": "twin-five",
+        "detailLevel": 4,
+        "bodyStations": 192,
+        "wheelSegments": 50,
+        "wheelDesign": "y-spoke",
+        "brakeStyle": "slotted",
         "spoiler": "ducktail_accent",
         "vent": "side_gill",
         "grille": "slats",
@@ -1544,7 +1588,7 @@
         "stripes": false,
         "frontOverhang": 0.93,
         "rearOverhang": 1.01,
-        "rimRatio": 0.68
+        "rimRatio": 0.766
       }
     },
     {
@@ -1557,17 +1601,17 @@
       "file": "solis-tempest-gt.glb",
       "path": "public/assets/cars/solis-tempest-gt.glb",
       "url": "/assets/cars/solis-tempest-gt.glb",
-      "bytes": 362148,
-      "triangles": 12540,
-      "vertices": 11722,
-      "sha256": "54436dddf5d3d8abe039b9f9f46b9c132fca13a362456768cab5cf0b91a4cc6f",
+      "bytes": 1408100,
+      "triangles": 55680,
+      "vertices": 47793,
+      "sha256": "6becf5b3775ae17ce1f2b7eb70086e0e79e521b29f98cb065bf97700503a99fe",
       "lodFile": "solis-tempest-gt-lod.glb",
       "lodPath": "public/assets/cars/solis-tempest-gt-lod.glb",
       "lodUrl": "/assets/cars/solis-tempest-gt-lod.glb",
-      "lodBytes": 100032,
-      "lodTriangles": 2921,
-      "lodSha256": "59a49d9357f80ad107e40c708766b23f68b460f93ae000a7a40aff9cea5aa28d",
-      "lodRatio": 0.2329,
+      "lodBytes": 334164,
+      "lodTriangles": 13240,
+      "lodSha256": "c01f1a4e85ba4ab50ef8a939bcd4e66682b758c0d3a8664830270f23250717ed",
+      "lodRatio": 0.2378,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1584,8 +1628,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -1607,19 +1651,19 @@
         ],
         "max": [
           0.97,
-          1.358,
+          1.36,
           2.35
         ]
       },
       "lodBounds": {
         "min": [
-          -0.97358,
-          0.00112,
+          -0.97111,
+          -0.00321,
           -2.53
         ],
         "max": [
-          0.97501,
-          1.36062,
+          0.97107,
+          1.36315,
           2.35
         ]
       },
@@ -1669,7 +1713,11 @@
       "design": {
         "bodyStyle": "muscle",
         "trim": "mid",
-        "wheelDesign": "twin-five",
+        "detailLevel": 3,
+        "bodyStations": 185,
+        "wheelSegments": 48,
+        "wheelDesign": "five-spoke",
+        "brakeStyle": "slotted",
         "spoiler": "ducktail_accent",
         "vent": "hood_scoop_big",
         "grille": "wide_slats",
@@ -1680,7 +1728,7 @@
         "stripes": true,
         "frontOverhang": 0.94,
         "rearOverhang": 1.12,
-        "rimRatio": 0.66
+        "rimRatio": 0.746
       }
     },
     {
@@ -1693,17 +1741,17 @@
       "file": "marinelli-tessa.glb",
       "path": "public/assets/cars/marinelli-tessa.glb",
       "url": "/assets/cars/marinelli-tessa.glb",
-      "bytes": 324820,
-      "triangles": 11472,
-      "vertices": 10364,
-      "sha256": "bf87b9b4819b0de63a9947403de842f3590a677f410fdba5c16b15ea7d68ac1f",
+      "bytes": 1472204,
+      "triangles": 57784,
+      "vertices": 50283,
+      "sha256": "78941ca3d8354b8df7423dd361ee590ea736fa0f5f0709498cf2fcf5296efbb7",
       "lodFile": "marinelli-tessa-lod.glb",
       "lodPath": "public/assets/cars/marinelli-tessa-lod.glb",
       "lodUrl": "/assets/cars/marinelli-tessa-lod.glb",
-      "lodBytes": 91632,
-      "lodTriangles": 2583,
-      "lodSha256": "3a07693c9c7d80b4854a45abf817d16f810b15a966a14f856bdd23cfc077b2ee",
-      "lodRatio": 0.2252,
+      "lodBytes": 341680,
+      "lodTriangles": 13312,
+      "lodSha256": "546dca117713a64675f34895e03fa099b9795ce1cfaca03b3b82ba95a9838ae9",
+      "lodRatio": 0.2304,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1720,8 +1768,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -1739,24 +1787,24 @@
         "min": [
           -0.975,
           0.0,
-          -2.29
+          -2.32
         ],
         "max": [
           0.975,
-          1.197,
-          2.29
+          1.2,
+          2.26
         ]
       },
       "lodBounds": {
         "min": [
-          -0.97687,
-          0.00361,
-          -2.29
+          -0.97508,
+          -0.00386,
+          -2.32
         ],
         "max": [
-          0.97888,
-          1.197,
-          2.29
+          0.97508,
+          1.2,
+          2.26
         ]
       },
       "wheelNodes": [
@@ -1805,7 +1853,11 @@
       "design": {
         "bodyStyle": "supercar",
         "trim": "base",
-        "wheelDesign": "five-spoke",
+        "detailLevel": 4,
+        "bodyStations": 192,
+        "wheelSegments": 50,
+        "wheelDesign": "twin-five",
+        "brakeStyle": "slotted",
         "spoiler": "lip",
         "vent": "side_intake",
         "grille": "splitter_mouth",
@@ -1814,9 +1866,9 @@
         "exhaust": "quad_center",
         "doors": 2,
         "stripes": false,
-        "frontOverhang": 0.95,
-        "rearOverhang": 0.95,
-        "rimRatio": 0.71
+        "frontOverhang": 0.92,
+        "rearOverhang": 0.98,
+        "rimRatio": 0.79
       }
     },
     {
@@ -1829,17 +1881,17 @@
       "file": "kestrel-sable-rs.glb",
       "path": "public/assets/cars/kestrel-sable-rs.glb",
       "url": "/assets/cars/kestrel-sable-rs.glb",
-      "bytes": 337976,
-      "triangles": 11756,
-      "vertices": 10851,
-      "sha256": "1d5f709150fcfbcd800543b0426d432ddd22cb081d3ef8c366d480d2cc8fcd51",
+      "bytes": 1412472,
+      "triangles": 55562,
+      "vertices": 48137,
+      "sha256": "f310fcde8bc8c57d15ea684409c7f28341a94ddd4cf59501b473df154501e898",
       "lodFile": "kestrel-sable-rs-lod.glb",
       "lodPath": "public/assets/cars/kestrel-sable-rs-lod.glb",
       "lodUrl": "/assets/cars/kestrel-sable-rs-lod.glb",
-      "lodBytes": 93228,
-      "lodTriangles": 2645,
-      "lodSha256": "d7104fc44cf0d652270744e85703f6d3b0e928723ec2062ba9338647cd305a33",
-      "lodRatio": 0.225,
+      "lodBytes": 332656,
+      "lodTriangles": 12957,
+      "lodSha256": "c5bfa7c20eb0b768855ee269efed038df49fc6ad6d1484ee7beecb2f5ad7fe40",
+      "lodRatio": 0.2332,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1856,8 +1908,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -1875,24 +1927,24 @@
         "min": [
           -0.97,
           0.0,
-          -2.42
+          -2.43
         ],
         "max": [
           0.97,
-          1.278,
-          2.26
+          1.28,
+          2.25
         ]
       },
       "lodBounds": {
         "min": [
-          -0.97456,
-          -0.00113,
-          -2.42
+          -0.96996,
+          -0.00321,
+          -2.43
         ],
         "max": [
-          0.97199,
-          1.2794,
-          2.26
+          0.97138,
+          1.28178,
+          2.25
         ]
       },
       "wheelNodes": [
@@ -1941,7 +1993,11 @@
       "design": {
         "bodyStyle": "sports",
         "trim": "mid",
-        "wheelDesign": "ten-spoke",
+        "detailLevel": 3,
+        "bodyStations": 185,
+        "wheelSegments": 48,
+        "wheelDesign": "twin-five",
+        "brakeStyle": "slotted",
         "spoiler": "wing",
         "vent": "side_intake_small",
         "grille": "oval",
@@ -1950,9 +2006,9 @@
         "exhaust": "dual",
         "doors": 2,
         "stripes": false,
-        "frontOverhang": 0.88,
-        "rearOverhang": 1.04,
-        "rimRatio": 0.68
+        "frontOverhang": 0.87,
+        "rearOverhang": 1.05,
+        "rimRatio": 0.766
       }
     },
     {
@@ -1965,17 +2021,17 @@
       "file": "blackwell-regent.glb",
       "path": "public/assets/cars/blackwell-regent.glb",
       "url": "/assets/cars/blackwell-regent.glb",
-      "bytes": 322436,
-      "triangles": 11604,
-      "vertices": 10251,
-      "sha256": "8bda6028839d73365b902900db68b785c657009b2ca34e898735cc9e0ea4aa44",
+      "bytes": 1377996,
+      "triangles": 54652,
+      "vertices": 46952,
+      "sha256": "3cbba4975a690003f0c065a5b2942740dcc570ad4ed079729e72635ae95ff3a1",
       "lodFile": "blackwell-regent-lod.glb",
       "lodPath": "public/assets/cars/blackwell-regent-lod.glb",
       "lodUrl": "/assets/cars/blackwell-regent-lod.glb",
-      "lodBytes": 92380,
-      "lodTriangles": 2676,
-      "lodSha256": "2bacdbcd53c9c0397f4c237a8315258b0a0c8a21389cec050111399f044f2417",
-      "lodRatio": 0.2306,
+      "lodBytes": 326100,
+      "lodTriangles": 12826,
+      "lodSha256": "4feb63153d12ef99acf6e821c3979218ad0f7ebca0419306357a98331fe93090",
+      "lodRatio": 0.2347,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -1992,8 +2048,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "BrakeDisc",
         "Caliper",
@@ -2015,19 +2071,19 @@
         ],
         "max": [
           0.98,
-          1.338,
+          1.34,
           2.36
         ]
       },
       "lodBounds": {
         "min": [
-          -0.98267,
-          0.00128,
+          -0.98004,
+          -0.003,
           -2.56
         ],
         "max": [
-          0.98245,
-          1.33944,
+          0.98008,
+          1.34185,
           2.36
         ]
       },
@@ -2077,7 +2133,11 @@
       "design": {
         "bodyStyle": "gt",
         "trim": "base",
-        "wheelDesign": "five-spoke",
+        "detailLevel": 3,
+        "bodyStations": 185,
+        "wheelSegments": 48,
+        "wheelDesign": "ten-spoke",
+        "brakeStyle": "slotted",
         "spoiler": "ducktail",
         "vent": "side_gill",
         "grille": "slats",
@@ -2088,7 +2148,7 @@
         "stripes": false,
         "frontOverhang": 0.93,
         "rearOverhang": 1.13,
-        "rimRatio": 0.68
+        "rimRatio": 0.76
       }
     },
     {
@@ -2101,17 +2161,17 @@
       "file": "lumin-arc-apex.glb",
       "path": "public/assets/cars/lumin-arc-apex.glb",
       "url": "/assets/cars/lumin-arc-apex.glb",
-      "bytes": 363488,
-      "triangles": 12300,
-      "vertices": 11868,
-      "sha256": "e7f1383028e42ed2cfc5a2bbd76df8e7da09c4a0666eba01532e4474f3117b04",
+      "bytes": 1471840,
+      "triangles": 58376,
+      "vertices": 50436,
+      "sha256": "05582f743e4048145a6569a25de1d3315a3e403c15b13076ae3f6c8fb9e24cc6",
       "lodFile": "lumin-arc-apex-lod.glb",
       "lodPath": "public/assets/cars/lumin-arc-apex-lod.glb",
       "lodUrl": "/assets/cars/lumin-arc-apex-lod.glb",
-      "lodBytes": 98204,
-      "lodTriangles": 2695,
-      "lodSha256": "e64f175df497e53e8cb24936650b27dcdf067470b2c2f5053a5e69bd57569b8e",
-      "lodRatio": 0.2191,
+      "lodBytes": 334012,
+      "lodTriangles": 13419,
+      "lodSha256": "59470e12039b7087ace11369e6807a857d2ca3464f775c64f6cf75dcf5c73fa4",
+      "lodRatio": 0.2299,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2128,8 +2188,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -2145,25 +2205,25 @@
       ],
       "bounds": {
         "min": [
-          -0.98,
+          -0.97999,
           0.0,
           -2.525
         ],
         "max": [
-          0.98,
-          1.358,
+          0.97999,
+          1.36,
           2.335
         ]
       },
       "lodBounds": {
         "min": [
-          -0.98103,
-          0.00352,
+          -0.97989,
+          -0.00295,
           -2.525
         ],
         "max": [
-          0.98103,
-          1.35934,
+          0.97989,
+          1.36179,
           2.335
         ]
       },
@@ -2213,7 +2273,11 @@
       "design": {
         "bodyStyle": "ev",
         "trim": "high",
+        "detailLevel": 4,
+        "bodyStations": 192,
+        "wheelSegments": 50,
         "wheelDesign": "turbine",
+        "brakeStyle": "slotted",
         "spoiler": "lip_accent",
         "vent": "none",
         "grille": "closed",
@@ -2224,7 +2288,7 @@
         "stripes": true,
         "frontOverhang": 0.86,
         "rearOverhang": 1.05,
-        "rimRatio": 0.712
+        "rimRatio": 0.802
       }
     },
     {
@@ -2237,17 +2301,17 @@
       "file": "veyra-corsa.glb",
       "path": "public/assets/cars/veyra-corsa.glb",
       "url": "/assets/cars/veyra-corsa.glb",
-      "bytes": 320712,
-      "triangles": 11472,
-      "vertices": 10190,
-      "sha256": "1abbbe48821f38b7c60bc44e2b086dd475f68254412ac2d260154d23726bfadb",
+      "bytes": 1574628,
+      "triangles": 61148,
+      "vertices": 54017,
+      "sha256": "17825d7288a75e892db37733a16b632eed4c9d6ae014d59a745016f1895d2435",
       "lodFile": "veyra-corsa-lod.glb",
       "lodPath": "public/assets/cars/veyra-corsa-lod.glb",
       "lodUrl": "/assets/cars/veyra-corsa-lod.glb",
-      "lodBytes": 90400,
-      "lodTriangles": 2586,
-      "lodSha256": "aba10dbf15a06614b1289e3064ac1fca086b406df6af00fbbcb2234ab58d54f9",
-      "lodRatio": 0.2254,
+      "lodBytes": 355688,
+      "lodTriangles": 14030,
+      "lodSha256": "205d342fddd6ba4b73d8bb890cff12763f678d9cbc55888b316dc56e094ea407",
+      "lodRatio": 0.2294,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2264,8 +2328,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -2283,24 +2347,24 @@
         "min": [
           -1.0,
           0.0,
-          -2.34
+          -2.37
         ],
         "max": [
           1.0,
-          1.177,
-          2.3
+          1.18,
+          2.27
         ]
       },
       "lodBounds": {
         "min": [
-          -1.00155,
-          0.00352,
-          -2.34
+          -0.99984,
+          -0.00295,
+          -2.37
         ],
         "max": [
-          1.00155,
-          1.177,
-          2.3
+          0.99984,
+          1.18,
+          2.27
         ]
       },
       "wheelNodes": [
@@ -2349,7 +2413,11 @@
       "design": {
         "bodyStyle": "supercar",
         "trim": "base",
-        "wheelDesign": "five-spoke",
+        "detailLevel": 5,
+        "bodyStations": 199,
+        "wheelSegments": 50,
+        "wheelDesign": "turbine",
+        "brakeStyle": "drilled",
         "spoiler": "lip",
         "vent": "side_intake",
         "grille": "splitter_mouth",
@@ -2358,9 +2426,9 @@
         "exhaust": "quad_center",
         "doors": 2,
         "stripes": false,
-        "frontOverhang": 0.95,
-        "rearOverhang": 0.99,
-        "rimRatio": 0.71
+        "frontOverhang": 0.92,
+        "rearOverhang": 1.02,
+        "rimRatio": 0.79
       }
     },
     {
@@ -2373,17 +2441,17 @@
       "file": "marinelli-tessa-stradale.glb",
       "path": "public/assets/cars/marinelli-tessa-stradale.glb",
       "url": "/assets/cars/marinelli-tessa-stradale.glb",
-      "bytes": 343624,
-      "triangles": 11972,
-      "vertices": 11042,
-      "sha256": "ec61bba494bd07028da2b9f2875dbc2c9a284cc4e75292c349296aaefde7abb6",
+      "bytes": 1747344,
+      "triangles": 67302,
+      "vertices": 60178,
+      "sha256": "860f8e7bfc3d0f4472dcf766e551f3eff8d738c1c43b09e9e05157aac00753b0",
       "lodFile": "marinelli-tessa-stradale-lod.glb",
       "lodPath": "public/assets/cars/marinelli-tessa-stradale-lod.glb",
       "lodUrl": "/assets/cars/marinelli-tessa-stradale-lod.glb",
-      "lodBytes": 94148,
-      "lodTriangles": 2672,
-      "lodSha256": "4098ff243b9299d5450fde426c974c909f5a73f03fbaaf726a75ff36d8d1c8f5",
-      "lodRatio": 0.2232,
+      "lodBytes": 392732,
+      "lodTriangles": 15347,
+      "lodSha256": "09aea66afc569bb1247b85072444b09ecc856655fcba1a2e51f15d8f30ca4b30",
+      "lodRatio": 0.228,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2400,8 +2468,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -2419,24 +2487,24 @@
         "min": [
           -0.995,
           0.0,
-          -2.31
+          -2.34
         ],
         "max": [
           0.995,
-          1.177,
-          2.29
+          1.18,
+          2.26
         ]
       },
       "lodBounds": {
         "min": [
-          -0.99724,
-          0.00317,
-          -2.31
+          -0.99508,
+          -0.00278,
+          -2.34
         ],
         "max": [
-          0.99679,
-          1.177,
-          2.29
+          0.99508,
+          1.18,
+          2.26
         ]
       },
       "wheelNodes": [
@@ -2485,7 +2553,11 @@
       "design": {
         "bodyStyle": "supercar",
         "trim": "high",
-        "wheelDesign": "twin-five",
+        "detailLevel": 7,
+        "bodyStations": 213,
+        "wheelSegments": 52,
+        "wheelDesign": "mesh",
+        "brakeStyle": "drilled",
         "spoiler": "wing_low",
         "vent": "side_intake",
         "grille": "splitter_mouth",
@@ -2494,9 +2566,9 @@
         "exhaust": "quad_center",
         "doors": 2,
         "stripes": true,
-        "frontOverhang": 0.95,
-        "rearOverhang": 0.97,
-        "rimRatio": 0.722
+        "frontOverhang": 0.92,
+        "rearOverhang": 1.0,
+        "rimRatio": 0.802
       }
     },
     {
@@ -2509,17 +2581,17 @@
       "file": "fennec-r19-gtp.glb",
       "path": "public/assets/cars/fennec-r19-gtp.glb",
       "url": "/assets/cars/fennec-r19-gtp.glb",
-      "bytes": 339952,
-      "triangles": 11956,
-      "vertices": 10885,
-      "sha256": "9fc6a20acba8d75576060aaea10d03eb5d4e40c87bb55136de414d9c7cdbd6e5",
+      "bytes": 1493120,
+      "triangles": 58482,
+      "vertices": 50977,
+      "sha256": "65ae1c1e1b27ded3906a569281343ab586b8a26cd51ca252421f9905b5d0fdaa",
       "lodFile": "fennec-r19-gtp-lod.glb",
       "lodPath": "public/assets/cars/fennec-r19-gtp-lod.glb",
       "lodUrl": "/assets/cars/fennec-r19-gtp-lod.glb",
-      "lodBytes": 94776,
-      "lodTriangles": 2689,
-      "lodSha256": "3bde7be6689eecdb26ff058d96bad2405a9e13f231abcdecb5d16b9ff33f6e54",
-      "lodRatio": 0.2249,
+      "lodBytes": 351100,
+      "lodTriangles": 13636,
+      "lodSha256": "f32fffeb51fa7437d7efed94f5a95df7aa80babc299444b4a5b43070528a7405",
+      "lodRatio": 0.2332,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2536,8 +2608,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -2555,24 +2627,24 @@
         "min": [
           -0.975,
           0.0,
-          -2.3
+          -2.31
         ],
         "max": [
           0.975,
-          1.238,
-          2.18
+          1.24,
+          2.17
         ]
       },
       "lodBounds": {
         "min": [
-          -0.97714,
-          0.00216,
-          -2.3
+          -0.97519,
+          -0.00235,
+          -2.31
         ],
         "max": [
-          0.97728,
-          1.23946,
-          2.18
+          0.97519,
+          1.24186,
+          2.17
         ]
       },
       "wheelNodes": [
@@ -2621,18 +2693,22 @@
       "design": {
         "bodyStyle": "sports",
         "trim": "high",
+        "detailLevel": 5,
+        "bodyStations": 199,
+        "wheelSegments": 50,
         "wheelDesign": "twin-five",
-        "spoiler": "wing",
-        "vent": "side_intake_small",
+        "brakeStyle": "drilled",
+        "spoiler": "wing_low",
+        "vent": "side_gill",
         "grille": "oval",
         "headlight": "swept",
         "taillight": "bar",
         "exhaust": "dual",
         "doors": 2,
         "stripes": true,
-        "frontOverhang": 0.88,
-        "rearOverhang": 1.0,
-        "rimRatio": 0.692
+        "frontOverhang": 0.87,
+        "rearOverhang": 1.01,
+        "rimRatio": 0.772
       }
     },
     {
@@ -2645,17 +2721,17 @@
       "file": "tarn-vind.glb",
       "path": "public/assets/cars/tarn-vind.glb",
       "url": "/assets/cars/tarn-vind.glb",
-      "bytes": 341416,
-      "triangles": 12356,
-      "vertices": 10992,
-      "sha256": "4fd765ed57e1c6358df7b8563f4ccfc998b56ac0ba430ca3921b569e5d898c24",
+      "bytes": 1449288,
+      "triangles": 56852,
+      "vertices": 49749,
+      "sha256": "b11837a53a804d72361dce4f44840f5e15b3011549fad33e63e22a014ff949eb",
       "lodFile": "tarn-vind-lod.glb",
       "lodPath": "public/assets/cars/tarn-vind-lod.glb",
       "lodUrl": "/assets/cars/tarn-vind-lod.glb",
-      "lodBytes": 92652,
-      "lodTriangles": 2774,
-      "lodSha256": "976093331773b69bedaf87082238e956c6224a751408ade9280f718a902be3db",
-      "lodRatio": 0.2245,
+      "lodBytes": 328288,
+      "lodTriangles": 13137,
+      "lodSha256": "69dcd4a91b0d43deeef9dee3a62460d7beed77066d41797349941e770a77601c",
+      "lodRatio": 0.2311,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2672,16 +2748,16 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
+        "PaintAccent",
         "BrakeDisc",
         "Caliper",
         "Glass",
         "Headlight",
         "Interior",
         "Screen",
-        "PaintAccent",
         "Plate",
         "Taillight",
         "Tyre",
@@ -2695,19 +2771,19 @@
         ],
         "max": [
           0.99,
-          1.318,
+          1.32,
           2.31
         ]
       },
       "lodBounds": {
         "min": [
-          -0.99171,
-          0.00288,
+          -0.98991,
+          -0.00412,
           -2.47
         ],
         "max": [
-          0.99339,
-          1.31938,
+          0.98991,
+          1.32186,
           2.31
         ]
       },
@@ -2757,7 +2833,11 @@
       "design": {
         "bodyStyle": "ev",
         "trim": "base",
+        "detailLevel": 3,
+        "bodyStations": 185,
+        "wheelSegments": 48,
         "wheelDesign": "aero",
+        "brakeStyle": "drilled",
         "spoiler": "lip",
         "vent": "none",
         "grille": "closed",
@@ -2768,7 +2848,7 @@
         "stripes": false,
         "frontOverhang": 0.86,
         "rearOverhang": 1.02,
-        "rimRatio": 0.7
+        "rimRatio": 0.79
       }
     },
     {
@@ -2781,17 +2861,17 @@
       "file": "blackwell-regent-speed.glb",
       "path": "public/assets/cars/blackwell-regent-speed.glb",
       "url": "/assets/cars/blackwell-regent-speed.glb",
-      "bytes": 335804,
-      "triangles": 11856,
-      "vertices": 10749,
-      "sha256": "e6c11f66924ed2acd4d1ee11d8b5470a0844375f4df8b3268d4e80e15e121334",
+      "bytes": 1536856,
+      "triangles": 60308,
+      "vertices": 52546,
+      "sha256": "66b280042e95019f2b5916784ca7f01bd45036fb6b82b086974a9bd6eed07886",
       "lodFile": "blackwell-regent-speed-lod.glb",
       "lodPath": "public/assets/cars/blackwell-regent-speed-lod.glb",
       "lodUrl": "/assets/cars/blackwell-regent-speed-lod.glb",
-      "lodBytes": 93312,
-      "lodTriangles": 2685,
-      "lodSha256": "0a7443e4ee48da22a067163e627d9347062f426261d8f7eac814f7e82f496ea4",
-      "lodRatio": 0.2265,
+      "lodBytes": 357776,
+      "lodTriangles": 14105,
+      "lodSha256": "83b98682cddb518309e4bd2b211fc0bdc64adf025ffc97387d72c15145f5e657",
+      "lodRatio": 0.2339,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2808,8 +2888,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -2831,19 +2911,19 @@
         ],
         "max": [
           1.0,
-          1.318,
+          1.32,
           2.36
         ]
       },
       "lodBounds": {
         "min": [
-          -1.00436,
-          0.00198,
+          -0.99999,
+          -0.00276,
           -2.58
         ],
         "max": [
-          1.00248,
-          1.31949,
+          0.99999,
+          1.32192,
           2.36
         ]
       },
@@ -2893,7 +2973,11 @@
       "design": {
         "bodyStyle": "gt",
         "trim": "high",
-        "wheelDesign": "ten-spoke",
+        "detailLevel": 6,
+        "bodyStations": 206,
+        "wheelSegments": 52,
+        "wheelDesign": "twin-five",
+        "brakeStyle": "drilled",
         "spoiler": "ducktail_accent",
         "vent": "side_gill",
         "grille": "slats",
@@ -2901,10 +2985,10 @@
         "taillight": "bar",
         "exhaust": "dual",
         "doors": 2,
-        "stripes": false,
+        "stripes": true,
         "frontOverhang": 0.93,
         "rearOverhang": 1.15,
-        "rimRatio": 0.692
+        "rimRatio": 0.772
       }
     },
     {
@@ -2917,17 +3001,17 @@
       "file": "aurelis-nerva.glb",
       "path": "public/assets/cars/aurelis-nerva.glb",
       "url": "/assets/cars/aurelis-nerva.glb",
-      "bytes": 371700,
-      "triangles": 12456,
-      "vertices": 12175,
-      "sha256": "c9c74af63a4c849b5d143e825ce423b97064c7123c63d40c0f744efaf050c911",
+      "bytes": 1650052,
+      "triangles": 64202,
+      "vertices": 56623,
+      "sha256": "d253e8d5366e60ae7f059bd0d050b5f37c3f3eff8556cd62e91ffe71d176b287",
       "lodFile": "aurelis-nerva-lod.glb",
       "lodPath": "public/assets/cars/aurelis-nerva-lod.glb",
       "lodUrl": "/assets/cars/aurelis-nerva-lod.glb",
-      "lodBytes": 97032,
-      "lodTriangles": 2705,
-      "lodSha256": "6dea80a815c088a4d346eabdadac9e5ccb5c70657ea986fc11f499da5a3b4bb4",
-      "lodRatio": 0.2172,
+      "lodBytes": 376376,
+      "lodTriangles": 14712,
+      "lodSha256": "0322e56d8070b48791e6ca015059ea0a9b115c16def8696579ea6ab43fe3e698",
+      "lodRatio": 0.2292,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -2944,8 +3028,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -2963,24 +3047,24 @@
         "min": [
           -1.02,
           0.0,
-          -2.36
+          -2.4
         ],
         "max": [
           1.02,
-          1.119,
-          2.36
+          1.12,
+          2.32
         ]
       },
       "lodBounds": {
         "min": [
-          -1.02199,
-          0.00324,
-          -2.36
+          -1.02011,
+          -0.00314,
+          -2.4
         ],
         "max": [
-          1.02199,
-          1.119,
-          2.36
+          1.02011,
+          1.12,
+          2.32
         ]
       },
       "wheelNodes": [
@@ -3029,7 +3113,11 @@
       "design": {
         "bodyStyle": "hypercar",
         "trim": "base",
+        "detailLevel": 6,
+        "bodyStations": 206,
+        "wheelSegments": 52,
         "wheelDesign": "turbine",
+        "brakeStyle": "drilled",
         "spoiler": "wing_active",
         "vent": "side_intake",
         "grille": "splitter_mouth",
@@ -3038,9 +3126,9 @@
         "exhaust": "quad_center",
         "doors": 2,
         "stripes": false,
-        "frontOverhang": 1.0,
-        "rearOverhang": 1.0,
-        "rimRatio": 0.72
+        "frontOverhang": 0.96,
+        "rearOverhang": 1.04,
+        "rimRatio": 0.81
       }
     },
     {
@@ -3053,17 +3141,17 @@
       "file": "tarn-storm.glb",
       "path": "public/assets/cars/tarn-storm.glb",
       "url": "/assets/cars/tarn-storm.glb",
-      "bytes": 329352,
-      "triangles": 11628,
-      "vertices": 10533,
-      "sha256": "84a237ae4ef86b927ccbb8a9a9370ef549ae1a5d546e95de560fa719fec36108",
+      "bytes": 1442356,
+      "triangles": 56780,
+      "vertices": 49299,
+      "sha256": "6c75b74e0a0ccc5eb523d63d60da18c89250e30891e2c9cef5e1f478eb82bf37",
       "lodFile": "tarn-storm-lod.glb",
       "lodPath": "public/assets/cars/tarn-storm-lod.glb",
       "lodUrl": "/assets/cars/tarn-storm-lod.glb",
-      "lodBytes": 93572,
-      "lodTriangles": 2613,
-      "lodSha256": "119369b5ca3ab96069c60ef82de34e7b508afc7e7bfcff40f63a4611cbb7652e",
-      "lodRatio": 0.2247,
+      "lodBytes": 333584,
+      "lodTriangles": 13173,
+      "lodSha256": "a8d83f9bc5a617a9e4f27db11abe99c58ffa88ae4e25299aaf31b1eb15b4196e",
+      "lodRatio": 0.232,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -3080,8 +3168,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -3103,19 +3191,19 @@
         ],
         "max": [
           1.015,
-          1.258,
+          1.26,
           2.33
         ]
       },
       "lodBounds": {
         "min": [
-          -1.01834,
-          0.00301,
+          -1.015,
+          -0.00251,
           -2.51
         ],
         "max": [
-          1.01795,
-          1.25933,
+          1.015,
+          1.26178,
           2.33
         ]
       },
@@ -3165,7 +3253,11 @@
       "design": {
         "bodyStyle": "ev",
         "trim": "high",
+        "detailLevel": 5,
+        "bodyStations": 199,
+        "wheelSegments": 50,
         "wheelDesign": "ten-spoke",
+        "brakeStyle": "drilled",
         "spoiler": "lip_accent",
         "vent": "none",
         "grille": "closed",
@@ -3176,7 +3268,7 @@
         "stripes": true,
         "frontOverhang": 0.86,
         "rearOverhang": 1.04,
-        "rimRatio": 0.712
+        "rimRatio": 0.802
       }
     },
     {
@@ -3189,17 +3281,17 @@
       "file": "veyra-merlino.glb",
       "path": "public/assets/cars/veyra-merlino.glb",
       "url": "/assets/cars/veyra-merlino.glb",
-      "bytes": 344872,
-      "triangles": 11996,
-      "vertices": 11086,
-      "sha256": "07e0ee56616b94058366a5ba44119ef31b0353af5b0aa7f89cac571474cd8d6b",
+      "bytes": 1634700,
+      "triangles": 63094,
+      "vertices": 55950,
+      "sha256": "5873bffa4694a3e8d57965bafafc435fc095632c06691c077ea0ed8b379bed0a",
       "lodFile": "veyra-merlino-lod.glb",
       "lodPath": "public/assets/cars/veyra-merlino-lod.glb",
       "lodUrl": "/assets/cars/veyra-merlino-lod.glb",
-      "lodBytes": 94800,
-      "lodTriangles": 2674,
-      "lodSha256": "733e184850d87aaf51fb1b89524444b258799b338e17e062c28387436b1e4625",
-      "lodRatio": 0.2229,
+      "lodBytes": 377160,
+      "lodTriangles": 14547,
+      "lodSha256": "aebb41abda97c9160f1d84316ad37d11b93f178a997969a894209f4ce4d2adfe",
+      "lodRatio": 0.2306,
       "objects": [
         "Body",
         "BrakeDiscs",
@@ -3216,8 +3308,8 @@
         "Wheel_RR"
       ],
       "materials": [
-        "Trim",
         "Paint",
+        "Trim",
         "Chrome",
         "PaintAccent",
         "BrakeDisc",
@@ -3233,26 +3325,26 @@
       ],
       "bounds": {
         "min": [
-          -1.03,
+          -1.02999,
           0.0,
-          -2.39
+          -2.43
         ],
         "max": [
-          1.03,
-          1.099,
-          2.37
+          1.02999,
+          1.1,
+          2.33
         ]
       },
       "lodBounds": {
         "min": [
-          -1.03172,
-          0.00231,
-          -2.39
+          -1.0302,
+          -0.00407,
+          -2.43
         ],
         "max": [
-          1.03172,
-          1.099,
-          2.37
+          1.0302,
+          1.1,
+          2.33
         ]
       },
       "wheelNodes": [
@@ -3301,7 +3393,11 @@
       "design": {
         "bodyStyle": "hypercar",
         "trim": "high",
-        "wheelDesign": "twin-five",
+        "detailLevel": 8,
+        "bodyStations": 220,
+        "wheelSegments": 54,
+        "wheelDesign": "five-spoke",
+        "brakeStyle": "drilled",
         "spoiler": "wing_active",
         "vent": "side_intake",
         "grille": "splitter_mouth",
@@ -3310,9 +3406,9 @@
         "exhaust": "quad_center",
         "doors": 2,
         "stripes": true,
-        "frontOverhang": 1.0,
-        "rearOverhang": 1.02,
-        "rimRatio": 0.732
+        "frontOverhang": 0.96,
+        "rearOverhang": 1.06,
+        "rimRatio": 0.822
       }
     }
   ]

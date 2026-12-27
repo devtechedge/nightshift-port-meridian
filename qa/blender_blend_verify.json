@@ -3,8 +3,8 @@
   "blenderVersion": "5.3.1",
   "cars": {
     "file": "project/nightshift_cars.blend",
-    "bytes": 2101434,
-    "sha256": "733eb681a42a483ec5efc058c212123764a98f07d31b973325fa5348b24f6920",
+    "bytes": 12279508,
+    "sha256": "f4b0254ca449a7fc2a88dc01383ae45628d7e253a85995222d63b2241d637bd0",
     "scene": "NIGHTSHIFT_Cars",
     "collections": {
       "ardoise-rive": {
@@ -472,8 +472,8 @@
   },
   "city": {
     "file": "project/nightshift_city.blend",
-    "bytes": 459508,
-    "sha256": "1aa209c9f068ee715cedb196c63fa60e32451950d38cfb2021d0bdf6e3faaf19",
+    "bytes": 1311358,
+    "sha256": "dc3f1f1b304c6f778e4b6e81387c5acf6146b924efcdebfc74cdc4c24996c6b9",
     "scene": "NIGHTSHIFT_City",
     "collections": {
       "tower-glass": {
