@@ -384,6 +384,14 @@ export class WorldRenderer {
     this.cameraRig.groundY = sampleAt(track, session.player.location.s).y;
     this.telemetry.reset();
     this.telemetry.quality = quality;
+
+    // Compile every race material and upload the first set of textures/pipelines while
+    // the UI still shows the starting state. Without this the first live race frame pays
+    // a 1-2 s shader-compile stall, which reads as a freeze right after the countdown.
+    await this.renderer.compileAsync(scene, this.camera);
+    this.renderView(scene, this.camera, this.raceSettings, 0);
+    // Drop the loading-frame delta so telemetry measures only live race frames.
+    this.telemetry.reset();
   }
 
   private buildSiren(car: VehicleConfig): THREE.Group {

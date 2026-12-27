@@ -583,6 +583,10 @@ export class Game {
     this.result = null;
     this.settle = null;
     this.records = null;
+    // The warm-up compile ran during the loading screen; start the race clock and
+    // telemetry fresh so the loading stall is never charged to the first race frame.
+    this.lastFrame = performance.now();
+    this.renderer.telemetry?.reset();
     this.unlockedAchievements = [];
     this.lastCollisionHits = 0;
     this.resultHandled = false;
