@@ -9,7 +9,7 @@
 // PMREM environment map for reflections.
 
 import * as THREE from "three";
-import { CARS_BY_ID, type CarCustomisation, type GhostRun, type VehicleConfig } from "../data/index";
+import { CARS_BY_ID, EVENTS_BY_ID, TRACKS_BY_ID, type CarCustomisation, type GhostRun, type VehicleConfig } from "../data/index";
 import { AssetManager } from "./assets";
 import { createCarVisual, type CarVisual } from "./carModel";
 import { sunDirection, type EnvironmentPreset } from "./environment";
@@ -18,9 +18,10 @@ import { RaceEffects } from "./effects";
 import { Showroom, createEnvironmentTexture, createNightEnvironmentTexture, type ShowroomView } from "./showroom";
 import { buildTrackScene, type TrackScene } from "./trackScene";
 import { ChaseCamera, type CameraMode } from "../vehicle/camera";
-import type { RaceSession } from "../race/race";
+import { RaceSession } from "../race/race";
 import { sampleGhost } from "../race/ghost";
-import { sampleAt } from "../race/track";
+import { sampleReplay, type ReplayData, type ReplayCarPose } from "../race/replay";
+import { buildTrack, locateOnTrack, sampleAt } from "../race/track";
 import { Telemetry, type TelemetrySnapshot } from "../telemetry/metrics";
 import { getGlowTexture } from "./textures";
 import { PostFX, DEFAULT_POST, qualityProfile, type PostSettings, type RenderQuality } from "./postfx";
@@ -37,6 +38,16 @@ export interface RaceViewOptions {
   playerCustomisation?: Partial<CarCustomisation>;
   /** Saved time-attack ghost of this event, replayed as a translucent hologram. */
   ghost?: GhostRun | null;
+}
+
+export interface ReplayViewOptions {
+  replay: ReplayData;
+  environment: EnvironmentPreset;
+  quality: "low" | "medium" | "high";
+  cameraMode: CameraMode;
+  shake: number;
+  particles: boolean;
+  reflections: boolean;
 }
 
 interface RacerVisual {
@@ -103,6 +114,15 @@ export class WorldRenderer {
   private ghostVisual: CarVisual | null = null;
   private ghostRun: GhostRun | null = null;
   private ghostMaterial: THREE.Material | null = null;
+  private replay: ReplayData | null = null;
+  private replayVisuals = new Map<string, CarVisual>();
+  private replayTime = 0;
+  private replayPaused = false;
+  private replaySpeed = 1;
+  private photoMode = false;
+  private photoAngle = 0.6;
+  private photoPitch = 0.22;
+  private photoDistance = 8.5;
   private headlight: THREE.SpotLight | null = null;
   private headlightTarget: THREE.Object3D | null = null;
   /** Two cheap shadowless follow lights that lift the player car out of the night scene. */
@@ -394,6 +414,146 @@ export class WorldRenderer {
     this.telemetry.reset();
   }
 
+  /** Load a recorded race into the live 3D scene for playback and photo mode. */
+  async startReplay(opts: ReplayViewOptions): Promise<void> {
+    const trackCfg = TRACKS_BY_ID[opts.replay.trackId];
+    const playerCar = CARS_BY_ID[opts.replay.playerCarId] ?? CARS_BY_ID["ardoise-rive"];
+    if (!trackCfg) return;
+    const ev = opts.replay.eventId ? EVENTS_BY_ID[opts.replay.eventId] ?? null : null;
+    // A minimal session builds the exact same track, lighting, sky and player visual as a race.
+    const session = new RaceSession({
+      event: ev,
+      track: buildTrack(trackCfg),
+      playerCar,
+      difficulty: "casual",
+      trafficEnabled: false,
+      autopilot: false,
+    });
+    await this.startRace({
+      session,
+      environment: opts.environment,
+      quality: opts.quality,
+      cameraMode: opts.cameraMode,
+      shake: opts.shake,
+      particles: opts.particles,
+      reflections: opts.reflections,
+    });
+    this.replayVisuals.clear();
+    const playerVisual = this.racerVisuals.get(session.player.id)?.visual;
+    if (playerVisual) this.replayVisuals.set("player", playerVisual);
+    const seen = new Map<string, string>();
+    for (const frame of opts.replay.frames) {
+      for (const car of frame.cars) if (!seen.has(car.id)) seen.set(car.id, car.carId);
+    }
+    for (const [id, carId] of seen) {
+      if (id === "player") continue;
+      const cfg = CARS_BY_ID[carId] ?? CARS_BY_ID["ardoise-rive"];
+      const asset = await this.assets.loadCar(cfg.id, true);
+      const visual = createCarVisual(cfg, asset, { paint: "factory" }, { lod: true });
+      this.raceScene?.add(visual.group);
+      this.replayVisuals.set(id, visual);
+    }
+    this.replay = opts.replay;
+    this.replayTime = 0;
+    this.replayPaused = false;
+    this.replaySpeed = 1;
+  }
+
+  hasReplay(): boolean {
+    return this.replay !== null;
+  }
+  get replayDuration(): number {
+    return this.replay?.duration ?? 0;
+  }
+  get replayClock(): number {
+    return this.replayTime;
+  }
+  get replayIsPaused(): boolean {
+    return this.replayPaused;
+  }
+  get replayPlaybackSpeed(): number {
+    return this.replaySpeed;
+  }
+  setReplayPaused(paused: boolean): void {
+    this.replayPaused = paused;
+  }
+  setReplaySpeed(speed: number): void {
+    this.replaySpeed = speed === 2 ? 2 : 1;
+  }
+  seekReplay(t: number): void {
+    this.replayTime = Math.max(0, Math.min(this.replay?.duration ?? 0, t));
+  }
+
+  /** Enter or leave the free-orbit photo camera; starting pose matches the current view. */
+  setPhotoMode(active: boolean): void {
+    if (active === this.photoMode) return;
+    if (active) {
+      const pose = this.photoAnchor();
+      const cam = this.camera.position;
+      const dx = cam.x - pose.x;
+      const dy = cam.y - (pose.y + 0.7);
+      const dz = cam.z - pose.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist >= 4.5) {
+        this.photoDistance = Math.min(22, dist);
+        this.photoAngle = Math.atan2(dx, dz);
+        this.photoPitch = Math.max(-0.1, Math.min(1.2, Math.asin(dy / Math.max(0.001, dist))));
+      } else {
+        // Hood/cockpit cameras sit inside the car; frame a clean rear 3/4 hero angle instead.
+        this.photoDistance = 8.5;
+        this.photoAngle = pose.yaw + Math.PI - 0.6;
+        this.photoPitch = 0.22;
+      }
+    }
+    this.photoMode = active;
+  }
+
+  isPhotoMode(): boolean {
+    return this.photoMode;
+  }
+
+  orbitPhoto(dYaw: number, dPitch: number, dZoom: number): void {
+    this.photoAngle += dYaw;
+    this.photoPitch = Math.max(-0.1, Math.min(1.2, this.photoPitch + dPitch));
+    this.photoDistance = Math.max(2.5, Math.min(22, this.photoDistance + dZoom));
+  }
+
+  /** Render one clean frame and return it as a PNG data URL for download. */
+  capturePhoto(): string | null {
+    if (!this.raceScene || !this.raceOptions) return null;
+    this.renderView(this.raceScene, this.camera, this.raceSettings, this.clock);
+    try {
+      return this.renderer.domElement.toDataURL("image/png");
+    } catch {
+      return null;
+    }
+  }
+
+  private photoAnchor(): ReplayCarPose {
+    if (this.replay) {
+      const poses = sampleReplay(this.replay, this.replayTime);
+      return poses.find((p) => p.isPlayer) ?? poses[0] ?? { id: "player", carId: "", x: 0, y: 0, z: 0, yaw: 0, isPlayer: true };
+    }
+    const st = this.raceOptions?.session.player.sim.state;
+    const r = this.raceOptions?.session.player;
+    const y = r ? sampleAt(this.raceOptions!.session.track, r.location.s).y : 0;
+    return { id: "player", carId: "", x: st?.x ?? 0, y, z: st?.z ?? 0, yaw: st?.yaw ?? 0, isPlayer: true };
+  }
+
+  private updatePhotoCamera(pose: ReplayCarPose): void {
+    const cp = Math.cos(this.photoPitch);
+    this.camera.position.set(
+      pose.x + Math.sin(this.photoAngle) * cp * this.photoDistance,
+      pose.y + 0.7 + Math.sin(this.photoPitch) * this.photoDistance,
+      pose.z + Math.cos(this.photoAngle) * cp * this.photoDistance,
+    );
+    this.camera.lookAt(pose.x, pose.y + 0.7, pose.z);
+    if (Math.abs(this.camera.fov - 42) > 0.01) {
+      this.camera.fov = 42;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
   private buildSiren(car: VehicleConfig): THREE.Group {
     const g = new THREE.Group();
     g.name = "SirenBar";
@@ -455,6 +615,9 @@ export class WorldRenderer {
       }
       for (const tv of this.trafficVisuals.values()) tv.dispose();
       for (const rv of this.roadblockVisuals.values()) rv.dispose();
+      for (const [id, visual] of this.replayVisuals) {
+        if (id !== "player") visual.dispose();
+      }
       if (this.ghostVisual) this.ghostVisual.dispose();
       if (this.ghostMaterial) this.ghostMaterial.dispose();
       if (this.trackScene) this.trackScene.dispose();
@@ -471,9 +634,15 @@ export class WorldRenderer {
     this.racerVisuals.clear();
     this.trafficVisuals.clear();
     this.roadblockVisuals.clear();
+    this.replayVisuals.clear();
     this.ghostVisual = null;
     this.ghostRun = null;
     this.ghostMaterial = null;
+    this.replay = null;
+    this.replayTime = 0;
+    this.replayPaused = false;
+    this.replaySpeed = 1;
+    this.photoMode = false;
     this.raceScene = null;
     this.trackScene = null;
     this.effects = null;
@@ -495,7 +664,8 @@ export class WorldRenderer {
   /** Render one frame. dt is clamped for animation; rawDt is the true wall-clock frame time. */
   frame(dt: number, rawDt: number = dt): TelemetrySnapshot {
     if (this.viewMode === "race" && this.raceScene && this.raceOptions) {
-      this.renderRace(dt, rawDt);
+      if (this.replay) this.renderReplay(dt, rawDt);
+      else this.renderRace(dt, rawDt);
     } else {
       this.showroom.update(dt);
       this.showroomClock += Math.min(dt, 0.1);
@@ -516,6 +686,73 @@ export class WorldRenderer {
     this.renderer.info.reset();
     if (this.quality !== "low" && this.postfx.render(scene, camera, settings, time)) return;
     this.renderer.render(scene, camera);
+  }
+
+  /** Play back a recorded race: same scene, same cars, no simulation. */
+  private renderReplay(dt: number, rawDt: number): void {
+    const scene = this.raceScene as THREE.Scene;
+    const opts = this.raceOptions as RaceViewOptions;
+    const replay = this.replay as ReplayData;
+    const dtClamped = Math.min(dt, 0.1);
+    this.clock += dtClamped;
+    if (this.skyDome) updateSkyDome(this.skyDome, this.clock);
+    if (!this.replayPaused) this.replayTime = Math.min(replay.duration, this.replayTime + dtClamped * this.replaySpeed);
+    const poses = sampleReplay(replay, this.replayTime);
+    const anchor = poses.find((p) => p.isPlayer) ?? poses[0];
+    if (!anchor) return;
+    for (const pose of poses) {
+      const visual = this.replayVisuals.get(pose.id);
+      if (!visual) continue;
+      visual.group.visible = true;
+      visual.group.position.set(pose.x, pose.y, pose.z);
+      visual.group.rotation.order = "YXZ";
+      visual.group.rotation.y = pose.yaw;
+    }
+    if (!this.photoMode) {
+      const state = { ...opts.session.player.sim.state, x: anchor.x, z: anchor.z, yaw: anchor.yaw };
+      this.cameraRig.groundY = anchor.y;
+      this.cameraRig.update(dtClamped, state, { mode: opts.cameraMode, shake: opts.shake, carHeight: CARS_BY_ID[replay.playerCarId]?.dimensions.height ?? 1.3 });
+    } else {
+      this.updatePhotoCamera(anchor);
+    }
+    if (this.skyDome) moveSkyDome(this.skyDome, this.camera.position.x, this.camera.position.z);
+    if (this.sunLight) {
+      const dir = this.sunDir;
+      this.sunLight.position.set(anchor.x + dir.x * 220, anchor.y + dir.y * 220 + 20, anchor.z + dir.z * 220);
+      this.sunLight.target.position.set(anchor.x, anchor.y, anchor.z);
+      this.sunLight.target.updateMatrixWorld();
+    }
+    if (this.headlight && this.headlightTarget) {
+      const fx = Math.sin(anchor.yaw);
+      const fz = Math.cos(anchor.yaw);
+      this.headlight.position.set(anchor.x + fx * 2.25, anchor.y + 0.68, anchor.z + fz * 2.25);
+      this.headlightTarget.position.set(anchor.x + fx * 28, anchor.y + 0.15, anchor.z + fz * 28);
+    }
+    if (this.effects) {
+      this.effects.update(dtClamped, this.camera, anchor.x, anchor.z, 0, false, {
+        y: anchor.y,
+        yaw: anchor.yaw,
+        skidding: false,
+        halfTrack: 0.85,
+        wheelbase: 2.6,
+        rain: opts.environment.rain,
+      });
+    }
+    if (this.trackScene) {
+      const loc = locateOnTrack(opts.session.track, anchor.x, anchor.z);
+      this.lastActiveChunks = this.trackScene.updateVisibility(loc.s);
+    } else {
+      this.lastActiveChunks = 0;
+    }
+    this.lastActiveVehicles = poses.length;
+    this.renderView(scene, this.camera, this.raceSettings, this.clock);
+    this.telemetry.frame(rawDt, {
+      drawCalls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+      activeChunks: this.lastActiveChunks,
+      activeVehicles: this.lastActiveVehicles,
+      physicsMs: 0,
+    });
   }
 
   private renderRace(dt: number, rawDt: number): void {
@@ -607,7 +844,11 @@ export class WorldRenderer {
     const pst = player.sim.state;
     const pElev = sampleAt(session.track, player.location.s).y;
     this.cameraRig.groundY = pElev;
-    this.cameraRig.update(dtClamped, pst, { mode: opts.cameraMode, shake: opts.shake, carHeight: pst.wheels.length ? player.sim.car.dimensions.height : 1.3 });
+    if (!this.photoMode) {
+      this.cameraRig.update(dtClamped, pst, { mode: opts.cameraMode, shake: opts.shake, carHeight: pst.wheels.length ? player.sim.car.dimensions.height : 1.3 });
+    } else {
+      this.updatePhotoCamera({ id: "player", carId: "", x: pst.x, y: pElev, z: pst.z, yaw: pst.yaw, isPlayer: true });
+    }
     // The cockpit camera sits inside the car, where the GLB greenhouse is opaque body paint:
     // cut the shell away so the dashboard, gauges and road are visible instead of a wall.
     this.racerVisuals.get(player.id)?.visual.setCockpitCutaway(opts.cameraMode === "cockpit");

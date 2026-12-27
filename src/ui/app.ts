@@ -14,7 +14,9 @@ import {
   mapScreen,
   menuScreen,
   modalHtml,
+  photoOverlay,
   raceHud,
+  replayHud,
   resultsScreen,
   settingsScreen,
   toastsHtml,
@@ -82,7 +84,7 @@ export class UI {
   private lastText = new Map<HTMLElement, string>();
   private toastSeq = 0;
   private mapProject: ((x: number, z: number) => [number, number]) | null = null;
-  private dragState: { x: number; active: boolean } = { x: 0, active: false };
+  private dragState: { x: number; y: number; active: boolean } = { x: 0, y: 0, active: false };
   private bootEl: HTMLElement | null = null;
   private lastScreen: ScreenId | null = null;
   private touchPointers = new Map<number, TouchControl>();
@@ -111,6 +113,7 @@ export class UI {
     window.addEventListener("pointerdown", this.onPointerDown);
     window.addEventListener("pointermove", this.onPointerMove);
     window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("wheel", this.onWheel, { passive: false });
     // On-screen driving controls: pointerdown may need preventDefault, so it is not passive.
     window.addEventListener("pointerdown", this.onTouchDown, { passive: false });
     window.addEventListener("pointerup", this.onTouchUp);
@@ -141,6 +144,10 @@ export class UI {
   private onInput = (ev: Event): void => {
     const target = ev.target as HTMLInputElement | null;
     if (!target) return;
+    if (target.getAttribute("data-action") === "replay-seek") {
+      this.game.seekReplay(Number(target.value));
+      return;
+    }
     const path = target.getAttribute("data-set-input");
     if (!path) return;
     const value = Number(target.value);
@@ -153,6 +160,11 @@ export class UI {
   private onChange = (ev: Event): void => {
     const target = ev.target as HTMLInputElement | null;
     if (!target) return;
+    if (target.getAttribute("data-action") === "replay-seek") {
+      this.game.seekReplay(Number(target.value));
+      this.render(this.game.snapshot());
+      return;
+    }
     const path = target.getAttribute("data-set-input");
     if (path) {
       this.game.updateSettings(pathToPatch(path, Number(target.value)));
@@ -161,6 +173,12 @@ export class UI {
   };
 
   private onKeyDownCapture = (e: KeyboardEvent): void => {
+    if (e.code === "Escape" && this.game.photoMode && (this.game.screen === "race" || this.game.screen === "replay")) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.game.setPhotoMode(false);
+      return;
+    }
     if (this.state.rebinding) {
       e.preventDefault();
       e.stopPropagation();
@@ -485,6 +503,40 @@ export class UI {
       case "cycle-camera":
         this.game.cycleCamera();
         break;
+      case "watch-replay":
+        void this.game.watchReplay();
+        break;
+      case "exit-replay":
+        this.game.exitReplay();
+        break;
+      case "replay-pause":
+        this.game.toggleReplayPause();
+        break;
+      case "replay-speed":
+        this.game.setReplaySpeed(this.game.renderer.replayPlaybackSpeed === 1 ? 2 : 1);
+        break;
+      case "cycle-replay-camera":
+        this.game.cycleReplayCamera();
+        break;
+      case "photo-mode":
+        this.game.setPhotoMode(true);
+        break;
+      case "exit-photo":
+        this.game.setPhotoMode(false);
+        break;
+      case "save-photo": {
+        const url = this.game.capturePhoto();
+        if (url) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `nightshift-photo-${Date.now()}.png`;
+          a.click();
+          this.toast("Photo saved", "success");
+        } else {
+          this.toast("Could not capture photo", "warn");
+        }
+        break;
+      }
       case "toggle-setting": {
         const path = el.getAttribute("data-set");
         if (!path) break;
@@ -536,16 +588,26 @@ export class UI {
   private onPointerDown = (ev: PointerEvent): void => {
     const target = ev.target as HTMLElement | null;
     if (!target || target.id !== "game-canvas") return;
-    if (this.game.screen === "race") return;
+    if (this.game.screen === "race" && !this.game.photoMode) return;
     this.dragState.active = true;
     this.dragState.x = ev.clientX;
+    this.dragState.y = ev.clientY;
   };
 
   private onPointerMove = (ev: PointerEvent): void => {
     if (!this.dragState.active) return;
     const dx = ev.clientX - this.dragState.x;
+    const dy = ev.clientY - this.dragState.y;
     this.dragState.x = ev.clientX;
-    if (Math.abs(dx) > 0.5) this.game.rotateShowroom(dx * 0.012);
+    this.dragState.y = ev.clientY;
+    if (this.game.photoMode) this.game.orbitPhoto(-dx * 0.008, dy * 0.006, 0);
+    else if (Math.abs(dx) > 0.5) this.game.rotateShowroom(dx * 0.012);
+  };
+
+  private onWheel = (ev: WheelEvent): void => {
+    if (!this.game.photoMode) return;
+    ev.preventDefault();
+    this.game.orbitPhoto(0, 0, Math.sign(ev.deltaY) * 0.6);
   };
 
   private onPointerUp = (): void => {
@@ -648,7 +710,10 @@ export class UI {
         html = briefingScreen(snap, this.state);
         break;
       case "race":
-        html = raceHud(snap, this.state) + touchControlsHtml() + this.pauseOverlay(snap);
+        html = snap.photoMode ? photoOverlay() : (raceHud(snap, this.state) + touchControlsHtml() + this.pauseOverlay(snap));
+        break;
+      case "replay":
+        html = snap.photoMode ? photoOverlay() : replayHud(snap, this.state);
         break;
       case "results":
         html = resultsScreen(snap, this.state);
@@ -702,6 +767,7 @@ export class UI {
           ${keys.map(([label, key]) => `<div class="stat-line"><span class="stat-line__label">${esc(label)}</span><span class="stat-line__value">${esc(key)}</span></div>`).join("")}
         </div>
         <button class="btn btn--primary btn--lg" data-action="resume" data-testid="btn-resume">Resume</button>
+        <button class="btn" data-action="photo-mode" data-testid="btn-photo-mode">Photo mode</button>
         ${this.game.currentEvent ? `<button class="btn" data-action="restart-race" data-testid="btn-restart-race">Restart event</button>` : ""}
         <button class="btn" data-action="exit-race" data-testid="btn-exit-to-map">Exit to map</button>
         <button class="btn btn--ghost" data-action="exit-menu" data-testid="btn-exit-to-menu">Main menu</button>

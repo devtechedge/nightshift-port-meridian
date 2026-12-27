@@ -983,4 +983,78 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.save.currentCarId)).toBe("ardoise-rive");
     expect(errors).toEqual([]);
   });
+
+  test("full race replay and photo mode (desktop)", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "long simulation runs on desktop only");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    await page.evaluate(async () => {
+      await window.__NIGHTSHIFT__.startEvent("pro-01", { autopilot: true, skipCountdown: true });
+      window.__NIGHTSHIFT__.advanceRace(150);
+    });
+    await page.waitForSelector('[data-testid="screen-results"]', { timeout: WAIT(30_000) });
+    await expect(page.getByTestId("btn-watch-replay")).toBeVisible();
+    const recorded = await page.evaluate(() => {
+      const r = window.__NIGHTSHIFT__.game.lastReplay;
+      return { frames: r?.frames.length ?? 0, duration: r?.duration ?? 0, cars: r?.frames[0]?.cars.length ?? 0 };
+    });
+    expect(recorded.frames).toBeGreaterThan(100);
+    expect(recorded.duration).toBeGreaterThan(20);
+    expect(recorded.cars).toBeGreaterThanOrEqual(2);
+
+    await page.getByTestId("btn-watch-replay").click();
+    await page.waitForSelector('[data-testid="screen-replay"]', { timeout: WAIT(30_000) });
+    const replay = await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      return { screen: g.screen, hasReplay: g.renderer.hasReplay(), visuals: g.renderer.replayVisuals.size, duration: g.renderer.replayDuration };
+    });
+    expect(replay.screen).toBe("replay");
+    expect(replay.hasReplay).toBe(true);
+    expect(replay.visuals).toBeGreaterThanOrEqual(2);
+    expect(replay.duration).toBeGreaterThan(20);
+
+    await page.getByTestId("btn-replay-pause").click();
+    await page.getByTestId("btn-replay-speed").click();
+    await page.getByTestId("btn-replay-camera").click();
+    expect(await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      return { paused: g.renderer.replayIsPaused, speed: g.renderer.replayPlaybackSpeed };
+    })).toEqual({ paused: true, speed: 2 });
+
+    await page.getByTestId("btn-replay-photo").click();
+    await page.waitForSelector('[data-testid="photo-overlay"]', { timeout: WAIT(15_000) });
+    const before = await page.evaluate(() => window.__NIGHTSHIFT__.game.renderer.camera.position.toArray());
+    await page.mouse.move(720, 450);
+    await page.mouse.down();
+    await page.mouse.move(860, 490, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+    const photo = await page.evaluate(() => {
+      const g = window.__NIGHTSHIFT__.game;
+      const url = g.capturePhoto();
+      return { photoMode: g.photoMode, camera: g.renderer.camera.position.toArray(), png: !!url && url.startsWith("data:image/png;base64,") };
+    });
+    expect(photo.photoMode).toBe(true);
+    expect(photo.png).toBe(true);
+    expect(Math.hypot(photo.camera[0] - before[0], photo.camera[2] - before[2])).toBeGreaterThan(0.2);
+    await page.getByTestId("btn-exit-photo").click();
+    await page.waitForSelector('[data-testid="btn-exit-replay"]', { timeout: WAIT(15_000) });
+    await page.getByTestId("btn-exit-replay").click();
+    await page.waitForSelector('[data-testid="screen-results"]', { timeout: WAIT(15_000) });
+
+    // Photo mode is also available from the pause menu during a live race.
+    await page.evaluate(async () => {
+      await window.__NIGHTSHIFT__.startEvent("pro-01", { autopilot: true, skipCountdown: true });
+    });
+    await page.waitForSelector('[data-testid="screen-race"]');
+    await page.keyboard.press("Escape");
+    await page.waitForSelector('[data-testid="pause-overlay"]', { timeout: WAIT(15_000) });
+    await page.getByTestId("btn-photo-mode").click();
+    await page.waitForSelector('[data-testid="photo-overlay"]', { timeout: WAIT(15_000) });
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.photoMode)).toBe(true);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector('[data-testid="pause-overlay"]', { timeout: WAIT(15_000) });
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.photoMode)).toBe(false);
+    expect(errors).toEqual([]);
+  });
 });

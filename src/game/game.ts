@@ -16,6 +16,7 @@ import { SAVE_BACKUP_KEY, SAVE_KEY, SETTINGS_KEY, createNewCareer, loadCareer, l
 import { buildTrack, type TrackModel } from "../race/track";
 import { RaceSession, type RaceOptions, type RaceResult } from "../race/race";
 import { isValidGhost } from "../race/ghost";
+import { ReplayRecorder, isValidReplay, type ReplayData } from "../race/replay";
 import { WorldRenderer } from "../world/renderer";
 import { AssetManager } from "../world/assets";
 import { environmentFor } from "../world/environment";
@@ -26,7 +27,7 @@ import { GameAudio } from "../audio/audio";
 import type { CameraMode } from "../vehicle/camera";
 import type { TelemetrySnapshot } from "../telemetry/metrics";
 
-export type ScreenId = "boot" | "menu" | "career" | "map" | "garage" | "collection" | "briefing" | "race" | "results" | "settings" | "credits";
+export type ScreenId = "boot" | "menu" | "career" | "map" | "garage" | "collection" | "briefing" | "race" | "results" | "replay" | "settings" | "credits";
 
 export interface LaunchRaceOptions {
   eventId: string | null;
@@ -56,6 +57,13 @@ export interface GameSnapshot {
   settle: SettleResult | null;
   /** What the race that just finished changed in the record book (results screen chips). */
   records: RaceRecords | null;
+  /** Full-race replay and photo mode state. */
+  hasReplay: boolean;
+  replayTime: number;
+  replayDuration: number;
+  replayPaused: boolean;
+  replaySpeed: number;
+  photoMode: boolean;
   /** Achievements unlocked by the race that just finished (shown on the results screen). */
   unlockedAchievements: string[];
   telemetry: TelemetrySnapshot;
@@ -101,6 +109,10 @@ export class Game {
   settle: SettleResult | null = null;
   records: RaceRecords | null = null;
   unlockedAchievements: string[] = [];
+  readonly replayRecorder = new ReplayRecorder();
+  lastReplay: ReplayData | null = null;
+  replayActive = false;
+  photoMode = false;
   paused = false;
   autopilot = false;
   showroomView: ShowroomView = "front34";
@@ -232,6 +244,7 @@ export class Game {
         const inputBefore = this.input.getControlInput();
         const t0 = performance.now();
         const steps = this.session.step(dt, inputBefore);
+        this.replayRecorder.sample();
         const physicsMs = performance.now() - t0;
         this.renderer.setPhysicsMs(physicsMs);
         // Key edges (manual shifts) are only consumed once a physics step has seen them:
@@ -268,6 +281,10 @@ export class Game {
 
   private handleRaceKeys(): void {
     const c = this.save.settings.controls;
+    if (this.photoMode && this.input.consumePress(c.pause)) {
+      this.setPhotoMode(false);
+      return;
+    }
     if (this.input.consumePress(c.pause)) {
       this.togglePause();
     }
@@ -534,6 +551,7 @@ export class Game {
     // Keep the session local until the scene is built: the countdown must not tick while
     // briefing is still on screen, and a failed load must not leave a half-live race.
     const session = new RaceSession(raceOpts);
+    this.replayRecorder.start(session, event);
     session.onCountdownBeep = (final) => this.audio.playCountdownBeep(final);
     session.onGearShift = (dir) => this.audio.playGearShift(dir);
     session.onPursuitNotice = (message) => {
@@ -612,6 +630,8 @@ export class Game {
     if (!this.session || !this.session.result) return;
     this.resultHandled = true;
     this.result = this.session.result;
+    this.lastReplay = this.replayRecorder.finish();
+    this.replayRecorder.reset();
     this.records = null;
     this.audio.playFinish(this.result.success);
     if (this.result.success) this.audio.playReward();
@@ -677,6 +697,10 @@ export class Game {
   exitRaceToMenu(): void {
     this.launchSeq++;
     this.paused = false;
+    this.replayActive = false;
+    this.photoMode = false;
+    this.replayRecorder.reset();
+    this.renderer.setPhotoMode(false);
     this.renderer.endRace();
     this.input.reset();
     this.input.drivingContext = false;
@@ -697,6 +721,10 @@ export class Game {
   exitRaceToMap(): void {
     this.launchSeq++;
     this.paused = false;
+    this.replayActive = false;
+    this.photoMode = false;
+    this.replayRecorder.reset();
+    this.renderer.setPhotoMode(false);
     this.renderer.endRace();
     this.input.reset();
     this.input.drivingContext = false;
@@ -845,6 +873,92 @@ export class Game {
     this.renderer.setCameraMode(s.camera);
   }
 
+  /** Play the last completed race back through the live 3D scene. */
+  async watchReplay(): Promise<boolean> {
+    if (!this.lastReplay || !isValidReplay(this.lastReplay)) return false;
+    const trackCfg = TRACKS_BY_ID[this.lastReplay.trackId];
+    if (!trackCfg) return false;
+    const district = DISTRICTS_BY_ID[trackCfg.district] ?? DISTRICTS_BY_ID["meridian-core"];
+    const conditions = this.currentEvent?.conditions ?? { timeOfDay: trackCfg.timeOfDay, weather: trackCfg.weather };
+    const env = environmentFor(conditions.timeOfDay, conditions.weather, district);
+    this.launchSeq++;
+    this.paused = false;
+    this.photoMode = false;
+    this.replayActive = true;
+    this.renderer.setPhotoMode(false);
+    this.silenceRaceAudio();
+    this.audio.setMusicMode("menu");
+    this.input.drivingContext = false;
+    this.input.reset();
+    this.screen = "replay";
+    await this.renderer.startReplay({
+      replay: this.lastReplay,
+      environment: env,
+      quality: this.save.settings.graphics.quality,
+      cameraMode: this.save.settings.camera,
+      shake: this.effectiveShake(),
+      particles: this.save.settings.graphics.particles,
+      reflections: this.save.settings.graphics.reflections,
+    });
+    this.pushState();
+    return true;
+  }
+
+  exitReplay(): void {
+    if (!this.replayActive) return;
+    this.replayActive = false;
+    this.photoMode = false;
+    this.renderer.setPhotoMode(false);
+    this.renderer.endRace();
+    this.screen = "results";
+    this.pushState();
+  }
+
+  toggleReplayPause(): void {
+    if (!this.replayActive) return;
+    this.renderer.setReplayPaused(!this.renderer.replayIsPaused);
+    this.pushState();
+  }
+
+  setReplaySpeed(speed: number): void {
+    this.renderer.setReplaySpeed(speed);
+    this.pushState();
+  }
+
+  seekReplay(seconds: number): void {
+    this.renderer.seekReplay(seconds);
+    this.pushState();
+  }
+
+  cycleReplayCamera(): void {
+    const order: CameraMode[] = ["chase", "hood", "cockpit"];
+    const cur = this.save.settings.camera;
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    this.save.settings.camera = next;
+    this.renderer.setCameraMode(next);
+    saveSettings(this.save.settings, this.storage);
+    this.pushState();
+  }
+
+  /** Freeze the action and enable the orbit/zoom photo camera in a race or replay. */
+  setPhotoMode(active: boolean): void {
+    if (active === this.photoMode) return;
+    if (active && this.screen === "race" && !this.paused) this.pause();
+    if (active && this.replayActive) this.renderer.setReplayPaused(true);
+    this.photoMode = active;
+    this.input.drivingContext = false;
+    this.renderer.setPhotoMode(active);
+    this.pushState();
+  }
+
+  orbitPhoto(dYaw: number, dPitch: number, dZoom: number): void {
+    if (this.photoMode) this.renderer.orbitPhoto(dYaw, dPitch, dZoom);
+  }
+
+  capturePhoto(): string | null {
+    return this.photoMode ? this.renderer.capturePhoto() : null;
+  }
+
   /** QA helper: fast-forward the active race by running real fixed simulation steps. */
   advanceRace(seconds: number): number {
     if (!this.session) return 0;
@@ -853,6 +967,7 @@ export class Game {
     for (let i = 0; i < steps; i++) {
       if (this.session.phase === "finished") break;
       this.session.fixedStep(1 / 120, this.input.getControlInput());
+      this.replayRecorder.sample();
       ran++;
       if (this.session.ended && !this.resultHandled) {
         this.handleRaceFinished();
@@ -877,6 +992,12 @@ export class Game {
       result: this.result,
       settle: this.settle,
       records: this.records,
+      hasReplay: !!this.lastReplay && isValidReplay(this.lastReplay),
+      replayTime: this.renderer.replayClock,
+      replayDuration: this.renderer.replayDuration,
+      replayPaused: this.renderer.replayIsPaused,
+      replaySpeed: this.renderer.replayPlaybackSpeed,
+      photoMode: this.photoMode,
       unlockedAchievements: this.unlockedAchievements,
       telemetry: this.renderer.getMetrics(),
       audioUnlocked: this.audio.isUnlocked,

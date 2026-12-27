@@ -848,6 +848,41 @@ export function raceHud(snap: GameSnapshot, ui: UIState): string {
 }
 
 /**
+ * Playback controls for the full-race replay. Kept in a compact bottom bar so the
+ * recorded race remains visible, and reuses the game's existing button and panel tokens.
+ */
+export function replayHud(snap: GameSnapshot, _ui: UIState): string {
+  const pct = snap.replayDuration > 0 ? Math.round((snap.replayTime / snap.replayDuration) * 1000) / 10 : 0;
+  return `<div class="replay-hud" data-testid="screen-replay">
+    <div class="replay-bar panel">
+      <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="badge badge--teal">Replay</span>
+        <span class="mono" data-testid="replay-clock">${timeStr(snap.replayTime)} / ${timeStr(snap.replayDuration)}</span>
+        <button class="btn btn--sm" data-action="replay-pause" data-testid="btn-replay-pause">${snap.replayPaused ? "Play" : "Pause"}</button>
+        <button class="btn btn--sm" data-action="replay-speed" data-testid="btn-replay-speed">${snap.replaySpeed}x</button>
+        <button class="btn btn--sm" data-action="cycle-replay-camera" data-testid="btn-replay-camera">Camera · ${esc(cap(snap.save.settings.camera))}</button>
+        <button class="btn btn--sm" data-action="photo-mode" data-testid="btn-replay-photo">Photo mode</button>
+        <button class="btn btn--sm btn--ghost" data-action="exit-replay" data-testid="btn-exit-replay">Back to results</button>
+      </div>
+      <input type="range" min="0" max="${snap.replayDuration.toFixed(2)}" step="0.1" value="${snap.replayTime.toFixed(2)}" data-action="replay-seek" data-testid="replay-seek" aria-label="Replay position" style="width:100%;margin-top:8px" />
+      <div class="hint-line" style="margin-top:2px">${pct}% played · drag the timeline to scrub</div>
+    </div>
+  </div>`;
+}
+
+/** Minimal floating controls shown while the photo camera is active. */
+export function photoOverlay(): string {
+  return `<div class="photo-overlay" data-testid="photo-overlay">
+    <div class="panel photo-bar">
+      <span class="badge badge--teal">Photo mode</span>
+      <span class="hint-line">Drag to orbit · scroll to zoom · Esc to exit</span>
+      <button class="btn btn--sm btn--primary" data-action="save-photo" data-testid="btn-save-photo">Save photo</button>
+      <button class="btn btn--sm" data-action="exit-photo" data-testid="btn-exit-photo">Exit photo</button>
+    </div>
+  </div>`;
+}
+
+/**
  * On-screen driving controls for touch devices. The stylesheet keeps them hidden unless
  * the device has a coarse pointer, so desktop players never see them. They stay visible
  * when the HUD is hidden, because a touch player still needs to steer, brake and pause.
@@ -961,6 +996,7 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="row">
                 ${nextEvent ? `<button class="btn btn--primary" data-action="open-event" data-event="${nextEvent.id}" data-testid="btn-next-event">Next event · ${esc(nextEvent.title)}</button>` : ""}
                 ${ev ? `<button class="btn ${nextEvent ? "" : "btn--primary"}" data-action="retry-race" data-testid="btn-retry">Retry event</button>` : ""}
+                ${snap.hasReplay ? `<button class="btn" data-action="watch-replay" data-testid="btn-watch-replay">Watch replay</button>` : ""}
                 <button class="btn" data-action="go" data-screen="map" data-testid="btn-results-map">Back to map</button>
                 <button class="btn" data-action="go" data-screen="garage" data-testid="btn-results-garage">Garage</button>
                 <button class="btn btn--ghost" data-action="go" data-screen="menu" data-testid="btn-results-menu">Main menu</button>

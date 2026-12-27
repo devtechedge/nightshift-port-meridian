@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Game } from "../../src/game/game";
 import { InputManager } from "../../src/game/input";
 import { MemoryStorage, SAVE_KEY, SETTINGS_KEY, createNewCareer, defaultSettings, saveCareer } from "../../src/persistence/save";
+import { ReplayRecorder } from "../../src/race/replay";
 
 interface Harness {
   game: Game;
@@ -25,6 +26,9 @@ function bareGame(hasSave: boolean, storage = new MemoryStorage()): Harness {
   bag.currentEvent = null;
   bag.result = null;
   bag.settle = null;
+  bag.records = null;
+  bag.lastReplay = null;
+  bag.replayRecorder = new ReplayRecorder();
   bag.unlockedAchievements = [];
   bag.paused = false;
   bag.autopilot = false;
