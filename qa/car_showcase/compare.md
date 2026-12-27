@@ -1,168 +1,168 @@
 # NIGHTSHIFT visual QA: baseline vs after
 
-Generated 2026-12-28T01:37:34
+Generated 2026-12-28T02:29:41
 
 | run | dir | views | console err | page err | failed req | GLB all | car tris (min..max) | showroom region luma avg | flagged |
 |---|---|---|---|---|---|---|---|---|---|
 | before | `C:\Users\Devayan Mandal\Desktop\.ns_work\cars2\baseline` | 142 | 0 | 0 | 0 | True | 11354..12540 | 27.98 | 15 |
-| after | `C:\Users\DEVAYA~1\AppData\Local\Temp\qwenwork\carshowcase\after` | 142 | 0 | 0 | 0 | True | 50666..68122 | 27.29 | 0 |
+| after | `C:\Users\DEVAYA~1\AppData\Local\Temp\qwenwork\carshowcase\p3-iter3` | 142 | 0 | 0 | 0 | True | 50794..68706 | 33.73 | 0 |
 
 ## Perf samples
 
 | sample | before fps median | after fps median | before dc | after dc | before tris | after tris |
 |---|---|---|---|---|---|---|
-| blank-page-raf | 60 | 60.5 | - | - | - | - |
-| showroom-okami-front34 | 40 | 60 | 135 | 141 | 31979 | 156251 |
-| race-circuit-chase | 10 | 60 | 347 | 390 | 699668 | 811175 |
+| blank-page-raf | 60 | 60.4 | - | - | - | - |
+| showroom-okami-front34 | 40 | 60 | 135 | 141 | 31979 | 157443 |
+| race-circuit-chase | 10 | 60 | 347 | 379 | 699668 | 804402 |
 
 ## Showroom views (all cars)
 
 | view | before tris | after tris | before region luma | after region luma | meanAbsDiff | before flags | after flags |
 |---|---|---|---|---|---|---|---|
-| showroom-front34-ardoise-rive | 11354 | 50666 | 50.21 | 44.78 | 12.26 |  |  |
-| showroom-side-ardoise-rive | 11354 | 50666 | 35.44 | 43.29 | 9.1 |  |  |
-| showroom-rear34-ardoise-rive | 11354 | 50666 | 44.12 | 43.45 | 11.45 |  |  |
-| showroom-wheel-ardoise-rive | 11354 | 50666 | 24.13 | 44.84 | 17.66 |  |  |
-| showroom-interior-ardoise-rive | 11354 | 50666 | 29.96 | 18.04 | 11.91 |  |  |
-| showroom-front34-fennec-r19 | 11384 | 51460 | 31.61 | 28.6 | 8.23 |  |  |
-| showroom-side-fennec-r19 | 11384 | 51460 | 16.0 | 23.4 | 5.96 |  |  |
-| showroom-rear34-fennec-r19 | 11384 | 51460 | 30.26 | 30.79 | 8.88 |  |  |
-| showroom-wheel-fennec-r19 | 11384 | 51460 | 20.18 | 28.9 | 13.9 |  |  |
-| showroom-interior-fennec-r19 | 11384 | 51460 | 74.84 | 20.45 | 28.72 |  |  |
-| showroom-front34-okami-kaze | 12164 | 57386 | 28.28 | 27.34 | 7.58 |  |  |
-| showroom-side-okami-kaze | 12164 | 57386 | 13.27 | 21.99 | 5.93 | DARK |  |
-| showroom-rear34-okami-kaze | 12164 | 57386 | 23.68 | 28.96 | 8.66 |  |  |
-| showroom-wheel-okami-kaze | 12164 | 57386 | 15.0 | 29.98 | 12.34 |  |  |
-| showroom-interior-okami-kaze | 12164 | 57386 | 25.28 | 19.87 | 12.05 |  |  |
-| showroom-front34-solis-tempest | 12288 | 54176 | 22.28 | 24.6 | 7.25 |  |  |
-| showroom-side-solis-tempest | 12288 | 54176 | 11.52 | 18.82 | 4.78 | DARK |  |
-| showroom-rear34-solis-tempest | 12288 | 54176 | 18.59 | 27.37 | 7.62 |  |  |
-| showroom-wheel-solis-tempest | 12288 | 54176 | 14.25 | 24.83 | 10.67 |  |  |
-| showroom-interior-solis-tempest | 12288 | 54176 | 51.23 | 24.02 | 19.79 |  |  |
-| showroom-front34-halden-k4 | 11644 | 52132 | 26.8 | 25.35 | 7.88 |  |  |
-| showroom-side-halden-k4 | 11644 | 52132 | 12.38 | 20.34 | 5.23 | DARK |  |
-| showroom-rear34-halden-k4 | 11644 | 52132 | 23.29 | 28.22 | 7.74 |  |  |
-| showroom-wheel-halden-k4 | 11644 | 52132 | 15.33 | 25.37 | 10.5 |  |  |
-| showroom-interior-halden-k4 | 11644 | 52132 | 29.8 | 18.76 | 12.22 |  |  |
-| showroom-front34-ardoise-rive-cup | 11868 | 52732 | 42.71 | 39.47 | 10.91 |  |  |
-| showroom-side-ardoise-rive-cup | 11868 | 52732 | 28.28 | 37.19 | 8.33 |  |  |
-| showroom-rear34-ardoise-rive-cup | 11868 | 52732 | 36.94 | 37.96 | 10.32 |  |  |
-| showroom-wheel-ardoise-rive-cup | 11868 | 52732 | 15.6 | 39.8 | 17.51 |  |  |
-| showroom-interior-ardoise-rive-cup | 11868 | 52732 | 38.96 | 18.06 | 15.32 |  |  |
-| showroom-front34-fennec-r19-clubsport | 11756 | 56734 | 48.48 | 44.66 | 11.51 |  |  |
-| showroom-side-fennec-r19-clubsport | 11756 | 56734 | 33.82 | 41.08 | 8.92 |  |  |
-| showroom-rear34-fennec-r19-clubsport | 11756 | 56734 | 51.32 | 46.88 | 11.66 |  |  |
-| showroom-wheel-fennec-r19-clubsport | 11756 | 56734 | 34.12 | 50.29 | 23.3 |  |  |
-| showroom-interior-fennec-r19-clubsport | 11756 | 56734 | 75.07 | 19.35 | 29.05 |  |  |
-| showroom-front34-okami-raijin | 11732 | 56650 | 28.08 | 26.37 | 7.34 |  |  |
-| showroom-side-okami-raijin | 11732 | 56650 | 13.29 | 20.55 | 5.41 | DARK |  |
-| showroom-rear34-okami-raijin | 11732 | 56650 | 25.33 | 27.77 | 8.74 |  |  |
-| showroom-wheel-okami-raijin | 11732 | 56650 | 14.05 | 25.81 | 11.29 |  |  |
-| showroom-interior-okami-raijin | 11732 | 56650 | 25.59 | 19.15 | 12.32 |  |  |
-| showroom-front34-lumin-arc | 12100 | 56312 | 27.54 | 25.23 | 8.22 |  |  |
-| showroom-side-lumin-arc | 12100 | 56312 | 11.56 | 18.9 | 5.08 | DARK |  |
-| showroom-rear34-lumin-arc | 12100 | 56312 | 22.01 | 25.03 | 7.94 |  |  |
-| showroom-wheel-lumin-arc | 12100 | 56312 | 15.12 | 25.98 | 11.93 |  |  |
-| showroom-interior-lumin-arc | 12100 | 56312 | 24.04 | 17.32 | 11.31 |  |  |
-| showroom-front34-halden-k4-touring | 11536 | 56240 | 29.19 | 25.84 | 7.79 |  |  |
-| showroom-side-halden-k4-touring | 11536 | 56240 | 12.73 | 20.54 | 5.24 | DARK |  |
-| showroom-rear34-halden-k4-touring | 11536 | 56240 | 24.19 | 25.84 | 8.39 |  |  |
-| showroom-wheel-halden-k4-touring | 11536 | 56240 | 15.86 | 27.11 | 10.94 |  |  |
-| showroom-interior-halden-k4-touring | 11536 | 56240 | 30.54 | 18.22 | 14.3 |  |  |
-| showroom-front34-kestrel-sable-gt | 11856 | 58940 | 27.4 | 26.01 | 7.39 |  |  |
-| showroom-side-kestrel-sable-gt | 11856 | 58940 | 12.66 | 20.01 | 5.23 | DARK |  |
-| showroom-rear34-kestrel-sable-gt | 11856 | 58940 | 30.25 | 29.12 | 8.48 |  |  |
-| showroom-wheel-kestrel-sable-gt | 11856 | 58940 | 16.51 | 27.39 | 12.02 |  |  |
-| showroom-interior-kestrel-sable-gt | 11856 | 58940 | 76.62 | 19.53 | 29.91 |  |  |
-| showroom-front34-solis-tempest-gt | 12540 | 56500 | 20.77 | 23.13 | 6.99 |  |  |
-| showroom-side-solis-tempest-gt | 12540 | 56500 | 10.03 | 17.05 | 4.52 | DARK |  |
-| showroom-rear34-solis-tempest-gt | 12540 | 56500 | 17.36 | 25.67 | 7.47 |  |  |
-| showroom-wheel-solis-tempest-gt | 12540 | 56500 | 15.27 | 23.36 | 9.83 |  |  |
-| showroom-interior-solis-tempest-gt | 12540 | 56500 | 52.09 | 23.4 | 18.67 |  |  |
-| showroom-front34-marinelli-tessa | 11472 | 58604 | 24.65 | 25.92 | 7.18 |  |  |
-| showroom-side-marinelli-tessa | 11472 | 58604 | 11.98 | 18.62 | 4.89 | DARK |  |
-| showroom-rear34-marinelli-tessa | 11472 | 58604 | 34.3 | 30.29 | 7.98 |  |  |
-| showroom-wheel-marinelli-tessa | 11472 | 58604 | 19.49 | 24.39 | 11.03 |  |  |
-| showroom-interior-marinelli-tessa | 11472 | 58604 | 32.4 | 20.83 | 19.29 |  |  |
-| showroom-front34-kestrel-sable-rs | 11756 | 56382 | 34.87 | 33.2 | 8.74 |  |  |
-| showroom-side-kestrel-sable-rs | 11756 | 56382 | 21.66 | 27.79 | 6.23 |  |  |
-| showroom-rear34-kestrel-sable-rs | 11756 | 56382 | 35.52 | 35.52 | 9.43 |  |  |
-| showroom-wheel-kestrel-sable-rs | 11756 | 56382 | 25.06 | 39.44 | 17.72 |  |  |
-| showroom-interior-kestrel-sable-rs | 11756 | 56382 | 73.44 | 16.72 | 29.46 |  |  |
-| showroom-front34-blackwell-regent | 11604 | 55472 | 25.15 | 23.97 | 7.01 |  |  |
-| showroom-side-blackwell-regent | 11604 | 55472 | 10.82 | 17.51 | 4.67 | DARK |  |
-| showroom-rear34-blackwell-regent | 11604 | 55472 | 31.62 | 27.64 | 8.82 |  |  |
-| showroom-wheel-blackwell-regent | 11604 | 55472 | 17.06 | 25.58 | 11.32 |  |  |
-| showroom-interior-blackwell-regent | 11604 | 55472 | 79.2 | 18.41 | 31.42 |  |  |
-| showroom-front34-lumin-arc-apex | 12300 | 59196 | 37.87 | 34.75 | 9.86 |  |  |
-| showroom-side-lumin-arc-apex | 12300 | 59196 | 22.75 | 29.27 | 6.66 |  |  |
-| showroom-rear34-lumin-arc-apex | 12300 | 59196 | 37.43 | 34.57 | 9.5 |  |  |
-| showroom-wheel-lumin-arc-apex | 12300 | 59196 | 22.05 | 41.25 | 19.22 |  |  |
-| showroom-interior-lumin-arc-apex | 12300 | 59196 | 22.89 | 16.79 | 11.38 |  |  |
-| showroom-front34-veyra-corsa | 11472 | 61968 | 26.28 | 27.2 | 7.44 |  |  |
-| showroom-side-veyra-corsa | 11472 | 61968 | 12.87 | 19.87 | 5.11 | DARK |  |
-| showroom-rear34-veyra-corsa | 11472 | 61968 | 26.75 | 31.07 | 7.77 |  |  |
-| showroom-wheel-veyra-corsa | 11472 | 61968 | 24.6 | 28.74 | 12.6 |  |  |
-| showroom-interior-veyra-corsa | 11472 | 61968 | 21.98 | 19.16 | 11.62 |  |  |
-| showroom-front34-marinelli-tessa-stradale | 11972 | 68122 | 24.51 | 25.54 | 7.29 |  |  |
-| showroom-side-marinelli-tessa-stradale | 11972 | 68122 | 11.1 | 17.76 | 4.64 | DARK |  |
-| showroom-rear34-marinelli-tessa-stradale | 11972 | 68122 | 22.29 | 27.66 | 7.16 |  |  |
-| showroom-wheel-marinelli-tessa-stradale | 11972 | 68122 | 15.94 | 23.43 | 10.31 |  |  |
-| showroom-interior-marinelli-tessa-stradale | 11972 | 68122 | 21.93 | 20.46 | 11.9 |  |  |
-| showroom-front34-fennec-r19-gtp | 11956 | 59302 | 48.69 | 41.57 | 11.46 |  |  |
-| showroom-side-fennec-r19-gtp | 11956 | 59302 | 30.62 | 37.11 | 8.17 |  |  |
-| showroom-rear34-fennec-r19-gtp | 11956 | 59302 | 45.25 | 44.69 | 11.16 |  |  |
-| showroom-wheel-fennec-r19-gtp | 11956 | 59302 | 37.38 | 50.32 | 23.4 |  |  |
-| showroom-interior-fennec-r19-gtp | 11956 | 59302 | 25.86 | 17.73 | 13.31 |  |  |
-| showroom-front34-tarn-vind | 12356 | 57672 | 36.99 | 31.98 | 9.8 |  |  |
-| showroom-side-tarn-vind | 12356 | 57672 | 19.67 | 26.24 | 6.21 |  |  |
-| showroom-rear34-tarn-vind | 12356 | 57672 | 33.38 | 32.58 | 9.12 |  |  |
-| showroom-wheel-tarn-vind | 12356 | 57672 | 16.24 | 36.12 | 16.01 |  |  |
-| showroom-interior-tarn-vind | 12356 | 57672 | 21.48 | 17.82 | 11.53 |  |  |
-| showroom-front34-blackwell-regent-speed | 11856 | 61128 | 30.56 | 25.34 | 8.13 |  |  |
-| showroom-side-blackwell-regent-speed | 11856 | 61128 | 12.45 | 18.74 | 4.87 | DARK |  |
-| showroom-rear34-blackwell-regent-speed | 11856 | 61128 | 48.25 | 28.16 | 12.29 |  |  |
-| showroom-wheel-blackwell-regent-speed | 11856 | 61128 | 20.34 | 27.87 | 13.44 |  |  |
-| showroom-interior-blackwell-regent-speed | 11856 | 61128 | 78.2 | 17.48 | 31.27 |  |  |
-| showroom-front34-aurelis-nerva | 12456 | 65022 | 25.03 | 24.31 | 7.07 |  |  |
-| showroom-side-aurelis-nerva | 12456 | 65022 | 9.93 | 15.71 | 4.13 | DARK |  |
-| showroom-rear34-aurelis-nerva | 12456 | 65022 | 21.25 | 26.92 | 6.8 |  |  |
-| showroom-wheel-aurelis-nerva | 12456 | 65022 | 14.22 | 21.48 | 8.28 |  |  |
-| showroom-interior-aurelis-nerva | 12456 | 65022 | 21.96 | 20.29 | 10.4 |  |  |
-| showroom-front34-tarn-storm | 11628 | 57600 | 40.95 | 35.77 | 10.58 |  |  |
-| showroom-side-tarn-storm | 11628 | 57600 | 24.06 | 29.77 | 6.95 |  |  |
-| showroom-rear34-tarn-storm | 11628 | 57600 | 38.74 | 36.64 | 9.95 |  |  |
-| showroom-wheel-tarn-storm | 11628 | 57600 | 20.34 | 41.9 | 17.56 |  |  |
-| showroom-interior-tarn-storm | 11628 | 57600 | 19.4 | 17.22 | 11.18 |  |  |
-| showroom-front34-veyra-merlino | 11996 | 63914 | 24.42 | 24.66 | 6.98 |  |  |
-| showroom-side-veyra-merlino | 11996 | 63914 | 10.14 | 16.17 | 4.29 | DARK |  |
-| showroom-rear34-veyra-merlino | 11996 | 63914 | 22.71 | 27.76 | 6.99 |  |  |
-| showroom-wheel-veyra-merlino | 11996 | 63914 | 18.42 | 26.86 | 10.03 |  |  |
-| showroom-interior-veyra-merlino | 11996 | 63914 | 20.86 | 20.91 | 10.19 |  |  |
+| showroom-front34-ardoise-rive | 11354 | 50794 | 50.21 | 51.79 | 13.09 |  |  |
+| showroom-side-ardoise-rive | 11354 | 50794 | 35.44 | 53.9 | 11.25 |  |  |
+| showroom-rear34-ardoise-rive | 11354 | 50794 | 44.12 | 49.49 | 12.35 |  |  |
+| showroom-wheel-ardoise-rive | 11354 | 50794 | 24.13 | 72.86 | 29.23 |  |  |
+| showroom-interior-ardoise-rive | 11354 | 50794 | 29.96 | 23.8 | 13.83 |  |  |
+| showroom-front34-fennec-r19 | 11384 | 52044 | 31.61 | 30.93 | 8.37 |  |  |
+| showroom-side-fennec-r19 | 11384 | 52044 | 16.0 | 28.36 | 7.06 |  |  |
+| showroom-rear34-fennec-r19 | 11384 | 52044 | 30.26 | 32.37 | 9.03 |  |  |
+| showroom-wheel-fennec-r19 | 11384 | 52044 | 20.18 | 41.51 | 17.42 |  |  |
+| showroom-interior-fennec-r19 | 11384 | 52044 | 74.84 | 24.56 | 27.47 |  |  |
+| showroom-front34-okami-kaze | 12164 | 57970 | 28.28 | 29.73 | 7.88 |  |  |
+| showroom-side-okami-kaze | 12164 | 57970 | 13.27 | 26.71 | 7.24 | DARK |  |
+| showroom-rear34-okami-kaze | 12164 | 57970 | 23.68 | 30.57 | 8.99 |  |  |
+| showroom-wheel-okami-kaze | 12164 | 57970 | 15.0 | 42.19 | 15.85 |  |  |
+| showroom-interior-okami-kaze | 12164 | 57970 | 25.28 | 23.57 | 13.05 |  |  |
+| showroom-front34-solis-tempest | 12288 | 54304 | 22.28 | 26.89 | 7.51 |  |  |
+| showroom-side-solis-tempest | 12288 | 54304 | 11.52 | 23.19 | 5.92 | DARK |  |
+| showroom-rear34-solis-tempest | 12288 | 54304 | 18.59 | 28.99 | 7.94 |  |  |
+| showroom-wheel-solis-tempest | 12288 | 54304 | 14.25 | 38.21 | 14.42 |  |  |
+| showroom-interior-solis-tempest | 12288 | 54304 | 51.23 | 42.35 | 20.0 |  |  |
+| showroom-front34-halden-k4 | 11644 | 52432 | 26.8 | 27.64 | 8.01 |  |  |
+| showroom-side-halden-k4 | 11644 | 52432 | 12.38 | 25.27 | 6.55 | DARK |  |
+| showroom-rear34-halden-k4 | 11644 | 52432 | 23.29 | 29.83 | 8.01 |  |  |
+| showroom-wheel-halden-k4 | 11644 | 52432 | 15.33 | 39.07 | 14.71 |  |  |
+| showroom-interior-halden-k4 | 11644 | 52432 | 29.8 | 23.35 | 13.81 |  |  |
+| showroom-front34-ardoise-rive-cup | 11868 | 52860 | 42.71 | 45.31 | 11.63 |  |  |
+| showroom-side-ardoise-rive-cup | 11868 | 52860 | 28.28 | 46.5 | 10.3 |  |  |
+| showroom-rear34-ardoise-rive-cup | 11868 | 52860 | 36.94 | 42.82 | 11.04 |  |  |
+| showroom-wheel-ardoise-rive-cup | 11868 | 52860 | 15.6 | 64.37 | 27.25 |  |  |
+| showroom-interior-ardoise-rive-cup | 11868 | 52860 | 38.96 | 23.74 | 16.16 |  |  |
+| showroom-front34-fennec-r19-clubsport | 11756 | 57318 | 48.48 | 50.77 | 12.22 |  |  |
+| showroom-side-fennec-r19-clubsport | 11756 | 57318 | 33.82 | 50.24 | 10.64 |  |  |
+| showroom-rear34-fennec-r19-clubsport | 11756 | 57318 | 51.32 | 52.37 | 12.43 |  |  |
+| showroom-wheel-fennec-r19-clubsport | 11756 | 57318 | 34.12 | 76.67 | 33.04 |  |  |
+| showroom-interior-fennec-r19-clubsport | 11756 | 57318 | 75.07 | 23.46 | 27.73 |  |  |
+| showroom-front34-okami-raijin | 11732 | 57234 | 28.08 | 28.56 | 7.56 |  |  |
+| showroom-side-okami-raijin | 11732 | 57234 | 13.29 | 25.07 | 6.56 | DARK |  |
+| showroom-rear34-okami-raijin | 11732 | 57234 | 25.33 | 29.31 | 8.97 |  |  |
+| showroom-wheel-okami-raijin | 11732 | 57234 | 14.05 | 38.76 | 15.05 |  |  |
+| showroom-interior-okami-raijin | 11732 | 57234 | 25.59 | 22.38 | 13.17 |  |  |
+| showroom-front34-lumin-arc | 12100 | 56612 | 27.54 | 27.25 | 8.45 |  |  |
+| showroom-side-lumin-arc | 12100 | 56612 | 11.56 | 23.24 | 6.28 | DARK |  |
+| showroom-rear34-lumin-arc | 12100 | 56612 | 22.01 | 26.41 | 8.19 |  |  |
+| showroom-wheel-lumin-arc | 12100 | 56612 | 15.12 | 41.23 | 16.24 |  |  |
+| showroom-interior-lumin-arc | 12100 | 56612 | 24.04 | 25.8 | 12.96 |  |  |
+| showroom-front34-halden-k4-touring | 11536 | 56540 | 29.19 | 28.37 | 7.88 |  |  |
+| showroom-side-halden-k4-touring | 11536 | 56540 | 12.73 | 25.86 | 6.57 | DARK |  |
+| showroom-rear34-halden-k4-touring | 11536 | 56540 | 24.19 | 27.66 | 8.62 |  |  |
+| showroom-wheel-halden-k4-touring | 11536 | 56540 | 15.86 | 41.99 | 15.47 |  |  |
+| showroom-interior-halden-k4-touring | 11536 | 56540 | 30.54 | 21.67 | 14.73 |  |  |
+| showroom-front34-kestrel-sable-gt | 11856 | 59240 | 27.4 | 28.25 | 7.61 |  |  |
+| showroom-side-kestrel-sable-gt | 11856 | 59240 | 12.66 | 24.53 | 6.37 | DARK |  |
+| showroom-rear34-kestrel-sable-gt | 11856 | 59240 | 30.25 | 30.72 | 8.59 |  |  |
+| showroom-wheel-kestrel-sable-gt | 11856 | 59240 | 16.51 | 39.42 | 15.62 |  |  |
+| showroom-interior-kestrel-sable-gt | 11856 | 59240 | 76.62 | 29.13 | 27.45 |  |  |
+| showroom-front34-solis-tempest-gt | 12540 | 56628 | 20.77 | 24.65 | 7.16 |  |  |
+| showroom-side-solis-tempest-gt | 12540 | 56628 | 10.03 | 20.32 | 5.45 | DARK |  |
+| showroom-rear34-solis-tempest-gt | 12540 | 56628 | 17.36 | 26.48 | 7.66 |  |  |
+| showroom-wheel-solis-tempest-gt | 12540 | 56628 | 15.27 | 33.66 | 12.77 |  |  |
+| showroom-interior-solis-tempest-gt | 12540 | 56628 | 52.09 | 41.48 | 17.67 |  |  |
+| showroom-front34-marinelli-tessa | 11472 | 59188 | 24.65 | 27.29 | 7.24 |  |  |
+| showroom-side-marinelli-tessa | 11472 | 59188 | 11.98 | 21.63 | 5.62 | DARK |  |
+| showroom-rear34-marinelli-tessa | 11472 | 59188 | 34.3 | 31.26 | 8.05 |  |  |
+| showroom-wheel-marinelli-tessa | 11472 | 59188 | 19.49 | 33.61 | 12.68 |  |  |
+| showroom-interior-marinelli-tessa | 11472 | 59188 | 32.4 | 25.3 | 18.4 |  |  |
+| showroom-front34-kestrel-sable-rs | 11756 | 56966 | 34.87 | 37.38 | 9.26 |  |  |
+| showroom-side-kestrel-sable-rs | 11756 | 56966 | 21.66 | 34.57 | 7.59 |  |  |
+| showroom-rear34-kestrel-sable-rs | 11756 | 56966 | 35.52 | 39.26 | 10.0 |  |  |
+| showroom-wheel-kestrel-sable-rs | 11756 | 56966 | 25.06 | 55.05 | 23.11 |  |  |
+| showroom-interior-kestrel-sable-rs | 11756 | 56966 | 73.44 | 23.35 | 27.54 |  |  |
+| showroom-front34-blackwell-regent | 11604 | 55772 | 25.15 | 25.51 | 7.18 |  |  |
+| showroom-side-blackwell-regent | 11604 | 55772 | 10.82 | 20.87 | 5.62 | DARK |  |
+| showroom-rear34-blackwell-regent | 11604 | 55772 | 31.62 | 28.67 | 8.85 |  |  |
+| showroom-wheel-blackwell-regent | 11604 | 55772 | 17.06 | 34.55 | 13.74 |  |  |
+| showroom-interior-blackwell-regent | 11604 | 55772 | 79.2 | 31.75 | 27.96 |  |  |
+| showroom-front34-lumin-arc-apex | 12300 | 59496 | 37.87 | 39.62 | 10.56 |  |  |
+| showroom-side-lumin-arc-apex | 12300 | 59496 | 22.75 | 37.14 | 8.33 |  |  |
+| showroom-rear34-lumin-arc-apex | 12300 | 59496 | 37.43 | 39.15 | 10.06 |  |  |
+| showroom-wheel-lumin-arc-apex | 12300 | 59496 | 22.05 | 62.83 | 26.5 |  |  |
+| showroom-interior-lumin-arc-apex | 12300 | 59496 | 22.89 | 25.06 | 13.25 |  |  |
+| showroom-front34-veyra-corsa | 11472 | 62552 | 26.28 | 29.05 | 7.55 |  |  |
+| showroom-side-veyra-corsa | 11472 | 62552 | 12.87 | 23.38 | 5.94 | DARK |  |
+| showroom-rear34-veyra-corsa | 11472 | 62552 | 26.75 | 32.32 | 7.93 |  |  |
+| showroom-wheel-veyra-corsa | 11472 | 62552 | 24.6 | 39.92 | 14.66 |  |  |
+| showroom-interior-veyra-corsa | 11472 | 62552 | 21.98 | 25.86 | 12.31 |  |  |
+| showroom-front34-marinelli-tessa-stradale | 11972 | 68706 | 24.51 | 26.96 | 7.36 |  |  |
+| showroom-side-marinelli-tessa-stradale | 11972 | 68706 | 11.1 | 20.5 | 5.38 | DARK |  |
+| showroom-rear34-marinelli-tessa-stradale | 11972 | 68706 | 22.29 | 28.63 | 7.35 |  |  |
+| showroom-wheel-marinelli-tessa-stradale | 11972 | 68706 | 15.94 | 31.15 | 11.36 |  |  |
+| showroom-interior-marinelli-tessa-stradale | 11972 | 68706 | 21.93 | 24.71 | 11.94 |  |  |
+| showroom-front34-fennec-r19-gtp | 11956 | 59886 | 48.69 | 46.88 | 12.06 |  |  |
+| showroom-side-fennec-r19-gtp | 11956 | 59886 | 30.62 | 45.36 | 9.69 |  |  |
+| showroom-rear34-fennec-r19-gtp | 11956 | 59886 | 45.25 | 49.78 | 11.98 |  |  |
+| showroom-wheel-fennec-r19-gtp | 11956 | 59886 | 37.38 | 67.12 | 30.25 |  |  |
+| showroom-interior-fennec-r19-gtp | 11956 | 59886 | 25.86 | 20.98 | 13.93 |  |  |
+| showroom-front34-tarn-vind | 12356 | 57972 | 36.99 | 36.14 | 10.39 |  |  |
+| showroom-side-tarn-vind | 12356 | 57972 | 19.67 | 33.24 | 7.74 |  |  |
+| showroom-rear34-tarn-vind | 12356 | 57972 | 33.38 | 36.29 | 9.59 |  |  |
+| showroom-wheel-tarn-vind | 12356 | 57972 | 16.24 | 55.17 | 22.39 |  |  |
+| showroom-interior-tarn-vind | 12356 | 57972 | 21.48 | 21.17 | 12.33 |  |  |
+| showroom-front34-blackwell-regent-speed | 11856 | 61428 | 30.56 | 27.62 | 8.29 |  |  |
+| showroom-side-blackwell-regent-speed | 11856 | 61428 | 12.45 | 23.09 | 5.89 | DARK |  |
+| showroom-rear34-blackwell-regent-speed | 11856 | 61428 | 48.25 | 29.92 | 12.09 |  |  |
+| showroom-wheel-blackwell-regent-speed | 11856 | 61428 | 20.34 | 38.25 | 16.3 |  |  |
+| showroom-interior-blackwell-regent-speed | 11856 | 61428 | 78.2 | 28.45 | 28.49 |  |  |
+| showroom-front34-aurelis-nerva | 12456 | 65606 | 25.03 | 25.2 | 7.09 |  |  |
+| showroom-side-aurelis-nerva | 12456 | 65606 | 9.93 | 17.56 | 4.63 | DARK |  |
+| showroom-rear34-aurelis-nerva | 12456 | 65606 | 21.25 | 27.57 | 6.92 |  |  |
+| showroom-wheel-aurelis-nerva | 12456 | 65606 | 14.22 | 30.27 | 10.26 |  |  |
+| showroom-interior-aurelis-nerva | 12456 | 65606 | 21.96 | 25.68 | 10.74 |  |  |
+| showroom-front34-tarn-storm | 11628 | 57900 | 40.95 | 40.4 | 11.21 |  |  |
+| showroom-side-tarn-storm | 11628 | 57900 | 24.06 | 37.05 | 8.41 |  |  |
+| showroom-rear34-tarn-storm | 11628 | 57900 | 38.74 | 41.09 | 10.54 |  |  |
+| showroom-wheel-tarn-storm | 11628 | 57900 | 20.34 | 57.2 | 23.87 |  |  |
+| showroom-interior-tarn-storm | 11628 | 57900 | 19.4 | 20.58 | 12.06 |  |  |
+| showroom-front34-veyra-merlino | 11996 | 64498 | 24.42 | 25.45 | 7.03 |  |  |
+| showroom-side-veyra-merlino | 11996 | 64498 | 10.14 | 18.06 | 4.8 | DARK |  |
+| showroom-rear34-veyra-merlino | 11996 | 64498 | 22.71 | 28.3 | 7.09 |  |  |
+| showroom-wheel-veyra-merlino | 11996 | 64498 | 18.42 | 32.88 | 11.54 |  |  |
+| showroom-interior-veyra-merlino | 11996 | 64498 | 20.86 | 28.51 | 10.99 |  |  |
 
 ## Race / menu / garage views
 
 | view | before fps | after fps | before dc | after dc | before tris | after tris | before luma | after luma | meanAbsDiff | before flags | after flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 00-menu-fresh | 52 | 60 | 112 | 134 | 30503 | 137761 | 30.36 | 28.78 | 9.59 |  |  |
-| 01-menu-demo | 40.6 | 60 | 135 | 141 | 31979 | 156251 | 25.49 | 26.1 | 7.24 |  |  |
-| 02-garage-okami-tuned-front34 | 40.7 | 60 | 135 | 141 | 31979 | 156251 | 23.6 | 24.25 | 8.24 |  |  |
-| 02-garage-okami-tuned-side | 40.6 | 60 | 135 | 141 | 31979 | 156251 | 18.05 | 21.27 | 6.04 |  |  |
-| 02-garage-okami-tuned-rear34 | 38 | 60 | 135 | 141 | 31979 | 156251 | 21.19 | 24.59 | 9.18 |  |  |
-| 02-garage-okami-tuned-wheel | 33.7 | 56 | 101 | 119 | 27671 | 141783 | 29.6 | 30.66 | 12.15 |  |  |
-| 02-garage-okami-tuned-interior | 42.6 | 60 | 83 | 53 | 11271 | 6621 | 26.84 | 21.25 | 14.97 |  |  |
-| 03-light-menu | 42 | 60 | 135 | 141 | 31979 | 156251 | 120.51 | 120.75 | 9.39 |  |  |
-| 04-light-garage | 25.1 | 60 | 135 | 141 | 31979 | 156251 | 143.29 | 143.68 | 8.03 |  |  |
-| 20-race-circuit | 16.9 | 50.3 | 323 | 358 | 711406 | 822433 | 39.01 | 43.96 | 29.77 |  |  |
-| 21-race-nitro | 60 | 60 | 362 | 398 | 903538 | 1014605 | 37.64 | 38.25 | 19.84 |  |  |
-| 22-race-drift | 9.7 | 58.1 | 221 | 226 | 703503 | 780901 | 69.12 | 75.26 | 41.49 |  |  |
-| 23-race-pursuit | 8.8 | 58.1 | 254 | 280 | 719885 | 812099 | 71.63 | 72.05 | 38.13 |  |  |
-| 24-race-drag | 27.1 | 58.1 | 232 | 249 | 172873 | 257336 | 57.84 | 61.07 | 17.42 |  |  |
-| 25-race-cam-hood | 11.6 | 60 | 220 | 282 | 716881 | 781269 | 64.71 | 49.18 | 57.98 |  |  |
-| 26-race-cam-cockpit | 12 | 60 | 264 | 242 | 718291 | 712697 | 36.41 | 51.43 | 55.74 |  |  |
-| 30-freeroam-coastline-golden-hour | 18 | 60 | 464 | 495 | 336853 | 475357 | 88.92 | 93.4 | 26.91 |  |  |
-| 31-freeroam-east-docks-rain | 20.6 | 60 | 346 | 365 | 241574 | 348619 | 37.95 | 41.61 | 16.8 |  |  |
-| 32-freeroam-meridian-core-night | 12 | 60 | 408 | 428 | 731894 | 853456 | 36.08 | 41.54 | 31.96 |  |  |
-| 33-freeroam-meridian-wet-night | 10 | 58 | 325 | 340 | 722930 | 819841 | 53.94 | 62.74 | 41.76 |  |  |
-| 34-freeroam-ironwood-hills-night | 23.2 | 60 | 256 | 279 | 146385 | 248602 | 21.45 | 24.63 | 10.25 |  |  |
-| 35-freeroam-sunport-dusk | 21.3 | 60 | 508 | 545 | 189418 | 337366 | 55.32 | 58.89 | 17.04 |  |  |
+| 00-menu-fresh | 52 | 60 | 112 | 134 | 30503 | 138017 | 30.36 | 30.32 | 9.7 |  |  |
+| 01-menu-demo | 40.6 | 60 | 135 | 141 | 31979 | 157443 | 25.49 | 26.45 | 7.27 |  |  |
+| 02-garage-okami-tuned-front34 | 40.7 | 60 | 135 | 141 | 31979 | 157443 | 23.6 | 25.04 | 8.48 |  |  |
+| 02-garage-okami-tuned-side | 40.6 | 60 | 135 | 141 | 31979 | 157443 | 18.05 | 22.92 | 7.17 |  |  |
+| 02-garage-okami-tuned-rear34 | 38 | 60 | 135 | 141 | 31979 | 157443 | 21.19 | 25.1 | 9.48 |  |  |
+| 02-garage-okami-tuned-wheel | 33.7 | 58 | 101 | 121 | 27671 | 142979 | 29.6 | 33.88 | 15.2 |  |  |
+| 02-garage-okami-tuned-interior | 42.6 | 60 | 83 | 53 | 11271 | 7101 | 26.84 | 23.3 | 15.47 |  |  |
+| 03-light-menu | 42 | 56 | 135 | 141 | 31979 | 157443 | 120.51 | 121.62 | 9.66 |  |  |
+| 04-light-garage | 25.1 | 60 | 135 | 141 | 31979 | 157443 | 143.29 | 144.47 | 8.27 |  |  |
+| 20-race-circuit | 16.9 | 60 | 323 | 355 | 711406 | 821598 | 39.01 | 46.96 | 46.58 |  |  |
+| 21-race-nitro | 60 | 60 | 362 | 397 | 903538 | 1014802 | 37.64 | 38.04 | 20.3 |  |  |
+| 22-race-drift | 9.7 | 58 | 221 | 226 | 703503 | 781509 | 69.12 | 76.26 | 42.02 |  |  |
+| 23-race-pursuit | 8.8 | 58 | 254 | 280 | 719885 | 812714 | 71.63 | 72.17 | 38.2 |  |  |
+| 24-race-drag | 27.1 | 60 | 232 | 249 | 172873 | 257961 | 57.84 | 61.08 | 17.4 |  |  |
+| 25-race-cam-hood | 11.6 | 60 | 220 | 283 | 716881 | 781522 | 64.71 | 49.96 | 57.42 |  |  |
+| 26-race-cam-cockpit | 12 | 60 | 264 | 243 | 718291 | 713278 | 36.41 | 51.96 | 56.21 |  |  |
+| 30-freeroam-coastline-golden-hour | 18 | 60 | 464 | 497 | 336853 | 476624 | 88.92 | 93.39 | 26.45 |  |  |
+| 31-freeroam-east-docks-rain | 20.6 | 60 | 346 | 365 | 241574 | 349505 | 37.95 | 41.5 | 16.15 |  |  |
+| 32-freeroam-meridian-core-night | 12 | 60 | 408 | 426 | 731894 | 854336 | 36.08 | 41.57 | 32.06 |  |  |
+| 33-freeroam-meridian-wet-night | 10 | 60 | 325 | 340 | 722930 | 820681 | 53.94 | 60.68 | 37.87 |  |  |
+| 34-freeroam-ironwood-hills-night | 23.2 | 60 | 256 | 274 | 146385 | 247965 | 21.45 | 24.81 | 9.85 |  |  |
+| 35-freeroam-sunport-dusk | 21.3 | 60 | 508 | 547 | 189418 | 338679 | 55.32 | 59.16 | 17.3 |  |  |
