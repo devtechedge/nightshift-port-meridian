@@ -101,11 +101,11 @@ genuinely different render from its pass 1 counterpart.
 
 | Plate | Pass 1 mean / p95 luma | Final mean / p95 luma | Mean abs pixel diff (pass 1 vs final, 640x360 RGB) | Pass 1 s -> Final s |
 |---|---|---:|---:|---|
-| veyra-merlino-front-three-quarter | 25.4 / 87.0 | 50.9 / 149.0 | 39.6 | 63.81 -> 39.41 |
-| veyra-merlino-rear-three-quarter | 33.7 / 198.0 | 49.8 / 172.0 | 35.5 | 33.21 -> 42.80 |
-| veyra-merlino-side-profile | 17.4 / 31.0 | 54.8 / 176.0 | 42.3 | 30.65 -> 41.56 |
-| ardoise-rive-front-three-quarter | 60.3 / 168.0 | 79.9 / 199.0 | 52.4 | 32.03 -> 45.15 |
-| garage-lineup | 56.7 / 233.0 | 52.7 / 128.0 | 49.6 | 30.56 -> 30.45 |
+| veyra-merlino-front-three-quarter | 25.4 / 87.0 | 51.4 / 149.0 | 39.2 | 63.81 -> 34.32 |
+| veyra-merlino-rear-three-quarter | 33.7 / 198.0 | 50.4 / 187.0 | 35.8 | 33.21 -> 32.95 |
+| veyra-merlino-side-profile | 17.4 / 31.0 | 55.1 / 170.0 | 42.2 | 30.65 -> 38.40 |
+| ardoise-rive-front-three-quarter | 60.3 / 168.0 | 68.6 / 190.0 | 52.8 | 32.03 -> 40.55 |
+| garage-lineup | 56.7 / 233.0 | 50.1 / 101.0 | 49.6 | 30.56 -> 29.51 |
 | port-meridian-establishing | 109.0 / 235.0 | 76.4 / 230.0 | 65.1 | 158.67 -> 291.27 |
 
 - Exposure fix confirmed: the Merlino front plate went from mean 25.4 / p95 87 to 50.9 / 149 and
@@ -118,5 +118,6 @@ genuinely different render from its pass 1 counterpart.
 - Final renders used 128 samples (cars) / 112 samples (city) vs 64 in pass 1. The final car
   plates are still faster per plate than the 63.81 s pass 1 anomaly because adaptive sampling
   converges faster once the exposure/lights are balanced.
+- **Update 27 Dec 2026:** the five car plates were re-rendered (final pass, 128 samples) after the sculpted car GLBs replaced the original car geometry. The table above reflects the current `renders/cars/final/*.png`; the pass 1 plates are unchanged. The city plate is unchanged. Current totals: 815.93 s and 11,736,524 bytes across 12 renders.
 - Full hashes, byte sizes, peak memory and seeds per render: `qa/blender_renders_report.json`
   and the table in `docs/BLENDER_PIPELINE.md`.
