@@ -56,24 +56,31 @@ export class ChaseCamera {
     let desiredFov = 62;
 
     if (opts.mode === "hood") {
-      desiredPos = new THREE.Vector3(state.x + fx * 0.45, carY + opts.carHeight * 0.82, state.z + fz * 0.45);
-      desiredLook = new THREE.Vector3(state.x + fx * 32, carY + 1.15, state.z + fz * 32);
+      // On the bonnet, ahead of the windscreen base and just above the hood line.
+      // (At the old +0.45 m / 0.82*height the camera sat behind the dashboard inside
+      // the cabin and the bonnet clipped through the lower half of the view.)
+      desiredPos = new THREE.Vector3(state.x + fx * 1.05, carY + opts.carHeight * 0.9, state.z + fz * 1.05);
+      desiredLook = new THREE.Vector3(state.x + fx * 32, carY + opts.carHeight * 0.82, state.z + fz * 32);
       desiredFov = 68 + speedNorm * 12;
     } else if (opts.mode === "cockpit") {
       desiredPos = new THREE.Vector3(state.x + fx * 0.05 + rx * 0.34, carY + opts.carHeight * 0.7, state.z + fz * 0.05 + rz * 0.34);
       desiredLook = new THREE.Vector3(state.x + fx * 30, carY + 1.2, state.z + fz * 30);
       desiredFov = 70 + speedNorm * 12;
     } else {
-      const distance = 6.4 + speedNorm * 2.9;
-      const height = 2.35 + speedNorm * 0.5;
+      const distance = 6.0 + speedNorm * 2.6;
+      const height = 2.2 + speedNorm * 0.4;
       const lateralSwing = Math.max(-1.1, Math.min(1.1, -state.yawRate * 0.85));
       desiredPos = new THREE.Vector3(state.x - fx * distance + rx * lateralSwing, carY + height, state.z - fz * distance + rz * lateralSwing);
       desiredLook = new THREE.Vector3(state.x + fx * (7.5 + speedNorm * 7), carY + 1.05, state.z + fz * (7.5 + speedNorm * 7));
       desiredFov = 60 + speedNorm * 15;
     }
 
-    const posLerp = 1 - Math.exp(-dt * (opts.mode === "chase" ? 6.5 : 24));
-    const lookLerp = 1 - Math.exp(-dt * (opts.mode === "chase" ? 9 : 24));
+    // The chase camera trails the car with a spring; the hood and cockpit cameras are
+    // rigidly attached to it. A slow lerp there makes the eye drift backwards by
+    // speed / rate metres: at 160 km/h the old 24/s rate left the "hood" camera inside
+    // the cabin behind the seats.
+    const posLerp = 1 - Math.exp(-dt * (opts.mode === "chase" ? 6.5 : 600));
+    const lookLerp = 1 - Math.exp(-dt * (opts.mode === "chase" ? 9 : 600));
     this.pos.lerp(desiredPos, posLerp);
     this.look.lerp(desiredLook, lookLerp);
     this.fov += (desiredFov - this.fov) * (1 - Math.exp(-dt * 4));

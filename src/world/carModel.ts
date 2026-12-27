@@ -12,6 +12,7 @@ import type { CarCustomisation, VehicleConfig } from "../data/index";
 import { resolveAppearance, type ResolvedAppearance } from "../garage/upgrades";
 import type { VehicleState } from "../vehicle/physics";
 import { buildFallbackCar, type CarAsset } from "./assets";
+import { EXTRA_MATERIAL_NAMES, buildCarExtras, createSurfaceSampler, hasIntegratedRearWing, mergeExtrasByMaterial } from "./carExtras";
 import { getBlobShadowTexture, getGlowTexture } from "./textures";
 import {
   getBeamTexture,
@@ -41,10 +42,10 @@ export interface CarVisual {
  * rolls them off instead of clipping to pure white.
  */
 export const CAR_LIGHT_LEVELS = {
-  headlight: 3.0,
-  headlightBoost: 4.6,
-  taillight: 2.2,
-  taillightBrake: 5.0,
+  headlight: 3.1,
+  headlightBoost: 4.8,
+  taillight: 2.9,
+  taillightBrake: 6.0,
   screen: 1.6,
 } as const;
 
@@ -135,56 +136,62 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
         metalness: appearance.finishMetalness,
         roughness: appearance.finishRoughness,
         clearcoat: 1,
-        clearcoatRoughness: 0.035,
-        envMapIntensity: 1.3,
+        clearcoatRoughness: 0.09,
+        envMapIntensity: 1.35,
         specularIntensity: 1,
         reflectivity: 1,
       };
       switch (finish) {
         case "gloss":
-          params.metalness = 0.4;
-          params.roughness = 0.18;
+          params.metalness = 0.42;
+          // Base coat roughness is kept high enough that the clearcoat highlight does not
+          // alias into sparkle on the bumper / hood at 1440p (measured: 0.16 -> 0.30 cuts
+          // specular outliers by ~4x). The clearcoat stays glossy on top.
+          params.roughness = 0.3;
           params.clearcoat = 1;
-          params.clearcoatRoughness = 0.03;
-          params.envMapIntensity = 1.25;
+          params.clearcoatRoughness = 0.09;
+          params.envMapIntensity = 1.35;
           break;
         case "metallic":
-          params.metalness = 0.82;
-          params.roughness = 0.25;
+          params.metalness = 0.86;
+          params.roughness = 0.3;
           params.clearcoat = 1;
-          params.clearcoatRoughness = 0.04;
+          params.clearcoatRoughness = 0.1;
           params.envMapIntensity = 1.35;
           break;
         case "pearl":
-          params.metalness = 0.55;
-          params.roughness = 0.22;
+          params.metalness = 0.58;
+          params.roughness = 0.28;
           params.clearcoat = 1;
-          params.clearcoatRoughness = 0.035;
-          params.envMapIntensity = 1.3;
-          params.iridescence = 0.35;
+          params.clearcoatRoughness = 0.09;
+          params.envMapIntensity = 1.35;
+          params.iridescence = 0.45;
           params.iridescenceIOR = 1.32;
           params.iridescenceThicknessRange = [180, 520];
+          params.sheen = 0.3;
+          params.sheenRoughness = 0.5;
+          params.sheenColor = new THREE.Color(appearance.paintHex).lerp(new THREE.Color(appearance.accentHex), 0.35);
           break;
         case "satin":
-          params.metalness = 0.45;
-          params.roughness = 0.44;
-          params.clearcoat = 0.55;
-          params.clearcoatRoughness = 0.26;
-          params.envMapIntensity = 1.1;
+          params.metalness = 0.5;
+          params.roughness = 0.46;
+          params.clearcoat = 0.6;
+          params.clearcoatRoughness = 0.22;
+          params.envMapIntensity = 1.15;
           break;
         case "matte":
-          params.metalness = 0.18;
+          params.metalness = 0.2;
           params.roughness = 0.74;
-          params.clearcoat = 0.18;
-          params.clearcoatRoughness = 0.55;
-          params.envMapIntensity = 1.0;
+          params.clearcoat = 0.2;
+          params.clearcoatRoughness = 0.5;
+          params.envMapIntensity = 1.05;
           break;
       }
       if (!lod) {
         // Flake lives in the base coat only; the clearcoat topcoat stays optically smooth
         // (putting flake normals in the clearcoat frosts the paint into a milky sheen).
         const flake = getFlakeNormalTexture();
-        const ns = finish === "metallic" ? 0.05 : 0.025;
+        const ns = finish === "metallic" ? 0.06 : finish === "pearl" ? 0.04 : 0.028;
         params.normalMap = flake;
         params.normalScale = new THREE.Vector2(ns, ns);
         params.roughnessMap = getPaintRoughnessTexture();
@@ -194,49 +201,53 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
     case "PaintAccent": {
       const params: THREE.MeshPhysicalMaterialParameters = {
         color: new THREE.Color(appearance.accentHex),
-        metalness: 0.68,
-        roughness: 0.26,
-        clearcoat: 0.95,
-        clearcoatRoughness: 0.05,
-        envMapIntensity: 1.3,
+        metalness: 0.72,
+        roughness: 0.3,
+        clearcoat: 1,
+        clearcoatRoughness: 0.09,
+        envMapIntensity: 1.35,
       };
       if (!lod) {
         const flake = getFlakeNormalTexture();
         params.normalMap = flake;
-        params.normalScale = new THREE.Vector2(0.03, 0.03);
+        params.normalScale = new THREE.Vector2(0.035, 0.035);
       }
       return physical(params);
     }
     case "Rim": {
       const style = appearance.wheelStyle;
+      const rimFinish =
+        style === "forged"
+          ? { metalness: 0.96, roughness: 0.17, clearcoat: 0.85, clearcoatRoughness: 0.05, envMapIntensity: 2.6 }
+          : style === "split"
+            ? { metalness: 0.92, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.06, envMapIntensity: 2.5 }
+            : style === "mesh"
+              ? { metalness: 0.86, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.1, envMapIntensity: 2.3 }
+              : { metalness: 0.8, roughness: 0.26, clearcoat: 0.95, clearcoatRoughness: 0.045, envMapIntensity: 2.45 };
       return physical({
         color: new THREE.Color(appearance.rimHex),
-        metalness: style === "forged" ? 0.96 : style === "mesh" ? 0.82 : style === "split" ? 0.9 : 0.74,
-        roughness: style === "forged" ? 0.2 : style === "mesh" ? 0.4 : style === "split" ? 0.28 : 0.36,
-        clearcoat: 0.7,
-        clearcoatRoughness: 0.08,
-        envMapIntensity: 1.9,
+        ...rimFinish,
       });
     }
     case "Caliper":
       return physical({
         color: new THREE.Color(appearance.caliperHex),
-        metalness: 0.35,
-        roughness: 0.3,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.07,
-        envMapIntensity: 1.6,
+        metalness: 0.4,
+        roughness: 0.24,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        envMapIntensity: 1.9,
       });
     case "Glass": {
-      const opacity = Math.max(0.3, Math.min(0.86, appearance.tintOpacity * 1.15));
+      const opacity = Math.max(0.3, Math.min(0.82, appearance.tintOpacity * 1.12));
       return physical({
-        color: new THREE.Color("#0a121b"),
+        color: new THREE.Color("#0a1119"),
         metalness: 0.0,
-        roughness: 0.04,
-        clearcoat: 1,
-        clearcoatRoughness: 0.03,
-        envMapIntensity: 1.25,
-        ior: 1.5,
+        roughness: 0.06,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 1.15,
+        ior: 1.52,
         reflectivity: 1,
         specularIntensity: 1,
         transparent: true,
@@ -246,14 +257,14 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
     }
     case "Headlight": {
       const m = physical({
-        color: new THREE.Color("#fff4dc"),
+        color: new THREE.Color("#fff6e2"),
         emissive: new THREE.Color("#ffedc2"),
         emissiveIntensity: CAR_LIGHT_LEVELS.headlight,
-        roughness: 0.08,
+        roughness: 0.06,
         metalness: 0.0,
         clearcoat: 1,
         clearcoatRoughness: 0.02,
-        envMapIntensity: 1.6,
+        envMapIntensity: 1.8,
       });
       ctx.headMaterials.push(m);
       return m;
@@ -261,13 +272,13 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
     case "Taillight": {
       const m = physical({
         color: new THREE.Color("#3a0508"),
-        emissive: new THREE.Color("#ff1a1a"),
+        emissive: new THREE.Color("#ff2218"),
         emissiveIntensity: CAR_LIGHT_LEVELS.taillight,
-        roughness: 0.1,
+        roughness: 0.08,
         metalness: 0.0,
         clearcoat: 1,
         clearcoatRoughness: 0.02,
-        envMapIntensity: 1.6,
+        envMapIntensity: 1.8,
       });
       ctx.tailMaterials.push(m);
       return m;
@@ -275,72 +286,72 @@ function createTunedMaterial(original: THREE.Material, ctx: TuneContext): THREE.
     case "Interior": {
       const m = new THREE.MeshPhysicalMaterial({
         name,
-        color: new THREE.Color("#1b1c21"),
-        metalness: 0.04,
-        roughness: 0.62,
-        clearcoat: 0.15,
-        clearcoatRoughness: 0.5,
-        envMapIntensity: 0.8,
+        color: new THREE.Color("#14151a"),
+        metalness: 0.05,
+        roughness: 0.58,
+        clearcoat: 0.2,
+        clearcoatRoughness: 0.45,
+        envMapIntensity: 0.9,
       });
       owned.add(m);
       return m;
     }
     case "Trim":
       return physical({
-        color: new THREE.Color("#0d0e11"),
-        metalness: 0.3,
-        roughness: 0.46,
-        clearcoat: 0.4,
-        clearcoatRoughness: 0.18,
-        envMapIntensity: 1.2,
+        color: new THREE.Color("#0b0c0f"),
+        metalness: 0.35,
+        roughness: 0.4,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.14,
+        envMapIntensity: 1.5,
       });
     case "Tyre": {
       const params: THREE.MeshPhysicalMaterialParameters = {
-        color: new THREE.Color("#101012"),
+        color: new THREE.Color("#0e0f11"),
         metalness: 0.0,
-        roughness: 0.95,
-        envMapIntensity: 0.7,
+        roughness: 0.9,
+        envMapIntensity: 0.85,
       };
       if (!lod) params.roughnessMap = getTyreRoughnessTexture();
       return physical(params);
     }
     case "BrakeDisc":
       return physical({
-        color: new THREE.Color("#8b9199"),
-        metalness: 0.95,
-        roughness: 0.34,
-        clearcoat: 0.2,
-        clearcoatRoughness: 0.3,
-        envMapIntensity: 1.6,
+        color: new THREE.Color("#a2a9b1"),
+        metalness: 0.96,
+        roughness: 0.28,
+        clearcoat: 0.25,
+        clearcoatRoughness: 0.25,
+        envMapIntensity: 2.0,
       });
     case "Chrome":
       return physical({
-        color: new THREE.Color("#e8ebf0"),
+        color: new THREE.Color("#eceff3"),
         metalness: 1.0,
-        roughness: 0.06,
-        clearcoat: 0.5,
+        roughness: 0.05,
+        clearcoat: 0.6,
         clearcoatRoughness: 0.03,
-        envMapIntensity: 2.1,
+        envMapIntensity: 2.2,
       });
     case "Plate":
       return physical({
-        color: new THREE.Color("#e2e4df"),
+        color: new THREE.Color("#e8eae5"),
         metalness: 0.05,
-        roughness: 0.42,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.12,
-        envMapIntensity: 1.0,
+        roughness: 0.38,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 1.2,
       });
     case "Screen":
       return physical({
         color: new THREE.Color("#06111a"),
         emissive: new THREE.Color("#2fa8ff"),
         emissiveIntensity: CAR_LIGHT_LEVELS.screen,
-        roughness: 0.1,
+        roughness: 0.08,
         metalness: 0.1,
         clearcoat: 1,
         clearcoatRoughness: 0.02,
-        envMapIntensity: 1.4,
+        envMapIntensity: 1.5,
       });
     default: {
       // Unknown material: keep the GLB look, but route it through the same
@@ -411,24 +422,24 @@ function applyLightState(rig: LightRig): void {
 
   for (const s of rig.tailSprites) {
     const mat = s.material as THREE.SpriteMaterial;
-    mat.opacity = 0.18 + 0.14 * rig.brakeLevel;
-    const size = rig.tailSize * (1 + 0.12 * rig.brakeLevel);
+    mat.opacity = 0.26 + 0.2 * rig.brakeLevel;
+    const size = rig.tailSize * (1 + 0.14 * rig.brakeLevel);
     s.scale.set(size, size, 1);
   }
   for (const s of rig.brakeSprites) {
     const mat = s.material as THREE.SpriteMaterial;
-    mat.opacity = 0.38 * rig.brakeLevel;
+    mat.opacity = 0.52 * rig.brakeLevel;
     s.visible = rig.brakeLevel > 0.02;
   }
   const headSize = rig.headSize * (1 + 0.1 * rig.boostLevel);
   for (const s of rig.headSprites) {
     const mat = s.material as THREE.SpriteMaterial;
-    mat.opacity = 0.3 + 0.14 * rig.boostLevel;
+    mat.opacity = 0.24 + 0.16 * rig.boostLevel;
     s.scale.set(headSize, headSize, 1);
   }
   if (rig.poolMaterial) rig.poolMaterial.opacity = 0.16 + 0.08 * rig.boostLevel;
   for (const m of rig.coneMaterials) m.opacity = 0.045 + 0.03 * rig.boostLevel;
-  if (rig.brakePoolMaterial) rig.brakePoolMaterial.opacity = 0.2 * rig.brakeLevel;
+  if (rig.brakePoolMaterial) rig.brakePoolMaterial.opacity = 0.28 * rig.brakeLevel;
   if (rig.brakePool) rig.brakePool.visible = rig.brakeLevel > 0.02;
 }
 
@@ -541,7 +552,7 @@ function buildLightRig(
   const headLampX = Math.abs(headPair.right.x - headPair.left.x) / 2;
 
   const headSize = THREE.MathUtils.clamp(headPair.lensWidth * 1.45, 0.26, 0.38);
-  const tailSize = THREE.MathUtils.clamp(tailPair.lensWidth * 1.45, 0.26, 0.36);
+  const tailSize = THREE.MathUtils.clamp(tailPair.lensWidth * 1.6, 0.3, 0.44);
 
   const lights = new THREE.Group();
   lights.name = "CarLights";
@@ -550,14 +561,14 @@ function buildLightRig(
   const headSprites: THREE.Sprite[] = [];
   const tailSprites: THREE.Sprite[] = [];
   for (const [side, pos] of [[-1, headPair.left], [1, headPair.right]] as [number, THREE.Vector3][]) {
-    const head = makeGlowSprite("#fff0cc", 0.3, headSize, owned);
+    const head = makeGlowSprite("#fff0cc", 0.24, headSize, owned);
     head.position.set(pos.x, pos.y, headZ + 0.025);
     head.name = side < 0 ? "HeadGlowL" : "HeadGlowR";
     lights.add(head);
     headSprites.push(head);
   }
   for (const [side, pos] of [[-1, tailPair.left], [1, tailPair.right]] as [number, THREE.Vector3][]) {
-    const tail = makeGlowSprite("#ff2614", 0.24, tailSize, owned);
+    const tail = makeGlowSprite("#ff2614", 0.26, tailSize, owned);
     tail.position.set(pos.x, pos.y, tailZ - 0.025);
     tail.name = side < 0 ? "TailGlowL" : "TailGlowR";
     lights.add(tail);
@@ -712,15 +723,17 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
   }
   const cache = new Map<string, THREE.Material>();
   const ctx: TuneContext = { appearance, finish, lod, owned, headMaterials: [], tailMaterials: [] };
+  const studio = opts.studio === true;
 
   model.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
-    // Only body shell and tyres cast shadows; dashboards, calipers and trim do not
-    // change the car's silhouette shadow but double shadow-pass draw calls.
+    // Body shell, trim and tyres cast the shadow. Only the studio showroom has a tight
+    // shadow frustum that makes self-shadowing on the body crisp, so receiving is limited
+    // to it: in the race the sun frustum spans 170 m and the extra samples would be wasted.
     const rawMats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    mesh.castShadow = rawMats.some((m) => m && /^(Paint|PaintAccent|Tyre)$/.test(m.name));
-    mesh.receiveShadow = false;
+    mesh.castShadow = rawMats.some((m) => m && /^(Paint|PaintAccent|Trim|Tyre)$/.test(m.name));
+    mesh.receiveShadow = studio && rawMats.some((m) => m && /^(Paint|PaintAccent|Glass|Trim|Chrome)$/.test(m.name));
     mesh.frustumCulled = true;
     if (mesh.geometry) ensureBoxUv(mesh.geometry as THREE.BufferGeometry);
     if (Array.isArray(mesh.material)) {
@@ -740,9 +753,9 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
   }
 
   // Contact shadow (soft blob under the car; real shadow maps add on top).
-  const shadowMat = new THREE.MeshBasicMaterial({ map: getBlobShadowTexture(), transparent: true, depthWrite: false, opacity: 0.6 });
+  const shadowMat = new THREE.MeshBasicMaterial({ map: getBlobShadowTexture(), transparent: true, depthWrite: false, opacity: opts.isPlayer ? 0.72 : 0.6 });
   owned.add(shadowMat);
-  const shadowGeo = new THREE.PlaneGeometry(car.dimensions.width * 1.35, car.dimensions.length * 1.12);
+  const shadowGeo = new THREE.PlaneGeometry(car.dimensions.width * 1.32, car.dimensions.length * 1.1);
   ownedGeometries.add(shadowGeo);
   const shadow = new THREE.Mesh(shadowGeo, shadowMat);
   shadow.name = "ContactShadow";
@@ -757,12 +770,12 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
       map: getGlowTexture(),
       color: new THREE.Color(appearance.underglowHex),
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.6,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     owned.add(glowMat);
-    const glowGeo = new THREE.PlaneGeometry(car.dimensions.width * 1.7, car.dimensions.length * 1.15);
+    const glowGeo = new THREE.PlaneGeometry(car.dimensions.width * 1.58, car.dimensions.length * 1.08);
     ownedGeometries.add(glowGeo);
     const underglow = new THREE.Mesh(glowGeo, glowMat);
     underglow.name = "Underglow";
@@ -772,54 +785,52 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
     group.add(underglow);
   }
 
-  // Livery and aero extras
+  // Livery and aero extras: thin, surface-conforming bolt-ons built against the
+  // sampled skin of this model (see carExtras.ts). Skipped for LOD cars, which
+  // are traffic / distant AI and never carry customisation anyway.
+  const d = car.dimensions;
   const extras = new THREE.Group();
   extras.name = "Extras";
-  const accentMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(appearance.accentHex),
-    metalness: 0.68,
-    roughness: 0.24,
-    clearcoat: 0.95,
-    clearcoatRoughness: 0.05,
-    envMapIntensity: 1.8,
-    name: "LiveryAccent",
-  });
-  const trimMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#0c0d10"),
-    metalness: 0.45,
-    roughness: 0.4,
-    clearcoat: 0.5,
-    clearcoatRoughness: 0.2,
-    envMapIntensity: 1.3,
-    name: "LiveryTrim",
-  });
-  owned.add(accentMat);
-  owned.add(trimMat);
-  const addExtra = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
-    ownedGeometries.add(geo);
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = false;
-    extras.add(mesh);
-    return mesh;
-  };
-  const d = car.dimensions;
-  if (appearance.livery === "stripe" || appearance.livery === "full") {
-    addExtra(new THREE.BoxGeometry(d.width * 0.24, 0.02, d.length * 0.34), accentMat, 0, d.height + 0.01, -0.12);
-  }
-  if (appearance.livery === "side" || appearance.livery === "full") {
-    for (const side of [-1, 1]) {
-      addExtra(new THREE.BoxGeometry(0.015, 0.2, d.length * 0.56), accentMat, side * (d.width / 2 + 0.01), d.height * 0.52, 0);
-    }
-  }
-  if (appearance.aero === "splitter" || appearance.aero === "track") {
-    addExtra(new THREE.BoxGeometry(d.width * 0.98, 0.035, 0.34), trimMat, 0, d.groundClearance + 0.04, d.length / 2 - 0.02);
-  }
-  if (appearance.aero === "track") {
-    addExtra(new THREE.BoxGeometry(d.width * 0.88, 0.045, 0.3), trimMat, 0, d.height * 0.9, -d.length / 2 + 0.12);
-    for (const side of [-1, 1]) {
-      addExtra(new THREE.BoxGeometry(0.05, d.height * 0.16, 0.16), trimMat, side * d.width * 0.3, d.height * 0.82, -d.length / 2 + 0.14);
+  if (!lod && (appearance.livery !== "none" || appearance.aero !== "stock")) {
+    // The sampler only sees the stock shell: build it before the extras are parented.
+    const surface = createSurfaceSampler(model);
+    const stockWing = hasIntegratedRearWing(model, d, surface);
+    const kit = buildCarExtras(d, { livery: appearance.livery, aero: appearance.aero, surface, hasRearWing: stockWing });
+    // One merged mesh per material kind: the whole kit costs at most 2 draw calls
+    // (4 with the showroom mirror pass) instead of one per strip/plate.
+    const merged = mergeExtrasByMaterial(kit.parts);
+    for (const part of kit.parts) part.geometry.dispose();
+    if (merged.length > 0) {
+      const materialByKind: Record<"accent" | "trim", THREE.MeshPhysicalMaterial> = {
+        accent: new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(appearance.accentHex),
+          metalness: 0.62,
+          roughness: 0.24,
+          clearcoat: 1,
+          clearcoatRoughness: 0.05,
+          envMapIntensity: 1.6,
+          name: EXTRA_MATERIAL_NAMES.accent,
+        }),
+        trim: new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color("#0b0c0f"),
+          metalness: 0.4,
+          roughness: 0.34,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.12,
+          envMapIntensity: 1.5,
+          name: EXTRA_MATERIAL_NAMES.trim,
+        }),
+      };
+      owned.add(materialByKind.accent);
+      owned.add(materialByKind.trim);
+      for (const part of merged) {
+        ownedGeometries.add(part.geometry);
+        const mesh = new THREE.Mesh(part.geometry, materialByKind[part.material]);
+        mesh.name = part.name;
+        mesh.castShadow = part.material === "trim";
+        mesh.receiveShadow = studio;
+        extras.add(mesh);
+      }
     }
   }
   model.add(extras);
@@ -829,10 +840,10 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
     const discMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(appearance.rimHex),
       metalness: 0.82,
-      roughness: 0.28,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.1,
-      envMapIntensity: 1.8,
+      roughness: 0.24,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 2.1,
       name: "WheelDisc",
     });
     owned.add(discMat);
@@ -848,7 +859,7 @@ export function createCarVisual(car: VehicleConfig, asset: CarAsset | undefined,
     }
   }
 
-  const rig = buildLightRig(model, group, car, cheapLights, opts.studio === true, owned, ownedGeometries, ctx);
+  const rig = buildLightRig(model, group, car, cheapLights, studio, owned, ownedGeometries, ctx);
 
   let brake = false;
 

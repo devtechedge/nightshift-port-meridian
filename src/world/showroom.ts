@@ -8,6 +8,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import type { CarCustomisation, VehicleConfig } from "../data/index";
 import type { AssetManager } from "./assets";
 import { createCarVisual, type CarVisual } from "./carModel";
+import { findCabinCamera, type CabinCameraPose } from "./cabinCamera";
 import { getGlowTexture } from "./textures";
 import { getBackdropTexture, getTurntableTexture } from "./showroomTextures";
 
@@ -25,22 +26,22 @@ interface ViewPreset {
  * Exterior framing: at 1440x900 the menu occupies x < ~540 (text ends around
  * 530 above y=420) and x > 1048 from y=577 down; the garage panels end at 362
  * and start at ~1062. Radii are tuned so the whole car (worst-case diagonal)
- * stays inside x 440..1010 and y 190..760 for every turntable angle.
+ * stays inside the 362..1062 centre column.
  * Radii are for the reference car (4.4 m long, 1.86 m wide) and scaled by
  * `carScaleFor` so 4.18 m hatchbacks and 4.9 m GTs frame identically.
  */
 const VIEWS: Record<ShowroomView, ViewPreset> = {
-  front34: { angle: 0.62, radius: 12.0, height: 2.05, fov: 30, lookY: 0.52 },
-  side: { angle: Math.PI / 2, radius: 13.2, height: 1.35, fov: 30, lookY: 0.52 },
-  rear34: { angle: Math.PI - 0.62, radius: 12.0, height: 2.1, fov: 30, lookY: 0.52 },
+  front34: { angle: 0.66, radius: 10.0, height: 1.72, fov: 30, lookY: 0.58 },
+  side: { angle: Math.PI / 2, radius: 11.2, height: 1.12, fov: 30, lookY: 0.58 },
+  rear34: { angle: Math.PI - 0.66, radius: 10.0, height: 1.82, fov: 30, lookY: 0.58 },
   // Cockpit view: driver's eye in front of the seat back, looking through the wheel to
   // the dash, centre screen and out over the bonnet line. The outer body shell is
   // hidden while this view is active (see update) because the low-poly shell is a closed
   // surface with no window openings to look through from inside.
-  interior: { angle: 0.0, radius: 0.0, height: 0.78, fov: 66, lookY: 0.56 },
+  interior: { angle: 0.0, radius: 0.0, height: 0.8, fov: 66, lookY: 0.58 },
   // Hero close-up on the front wheel: a three-quarter side angle so the rim face,
   // spokes and caliper read clearly, framed inside the central column.
-  wheel: { angle: 1.42, radius: 2.0, height: 0.24, fov: 32, lookY: 0.42 },
+  wheel: { angle: 1.3, radius: 2.45, height: 0.18, fov: 32, lookY: 0.42 },
 };
 
 const REFERENCE_LENGTH = 4.4;
@@ -64,8 +65,8 @@ const FLOOR_SHADER = {
     tDiffuse: { value: null as THREE.Texture | null },
     textureMatrix: { value: null as THREE.Matrix4 | null },
     uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 640) },
-    uStrength: { value: 0.52 },
-    uFalloff: { value: 0.065 },
+    uStrength: { value: 0.62 },
+    uFalloff: { value: 0.058 },
     uTint: { value: new THREE.Color(0.86, 0.92, 1.0) },
     uBase: { value: new THREE.Color(0x05070b) },
   },
@@ -92,7 +93,7 @@ const FLOOR_SHADER = {
     varying vec3 vWorld;
     void main() {
       vec2 uv = vUv.xy / vUv.w;
-      vec2 px = uTexel * 1.7;
+      vec2 px = uTexel * 1.15;
       // 5-tap blur: glossy floor, not a perfect mirror.
       vec3 refl = texture2D( tDiffuse, uv ).rgb * 0.4;
       refl += texture2D( tDiffuse, uv + vec2( px.x, 0.0 ) ).rgb * 0.15;
@@ -119,12 +120,16 @@ export class Showroom {
   private carId = "";
   private assets: AssetManager;
   private reflector: Reflector | null = null;
-  private reflectorWidth = 1024;
-  private reflectorHeight = 640;
+  private reflectorWidth = 1280;
+  private reflectorHeight = 800;
   private carScale = 1;
+  /** Collision-checked cockpit eye point (model-local), used to frame the CABIN view. */
+  private cabinPose: CabinCameraPose | null = null;
   private wheelTarget = new THREE.Vector3(0.83, 0.35, 1.33);
   /** Outer body shell meshes, hidden while the cockpit view is active. */
   private shellMeshes: THREE.Mesh[] = [];
+  /** Window glass meshes, also hidden in the cockpit view (they haze the studio reflections). */
+  private glassMeshes: THREE.Mesh[] = [];
   /** Soft interior fill lights, parented to the car so they follow the turntable. */
   private cabinLights: THREE.PointLight[] = [];
 
@@ -135,19 +140,20 @@ export class Showroom {
     this.scene.fog = new THREE.FogExp2(0x03050a, 0.02);
     if (envTexture) {
       this.scene.environment = envTexture;
-      this.scene.environmentIntensity = 0.36;
+      this.scene.environmentIntensity = 0.42;
     }
 
     // --- Studio lighting ---------------------------------------------------
-    // Softbox reflections come from the PMREM environment. Low ambient fill and stronger
-    // key/rim separation keep light-to-shadow contrast sculptural on light silver paint.
-    const hemi = new THREE.HemisphereLight(0x8fa6d8, 0x0b0b0e, 0.18);
+    // Softbox reflections come from the PMREM environment; the directional rig adds
+    // crisp, sculptural highlights along the shoulders and bonnet while keeping the
+    // dark studio mood. Exposure is raised a touch in renderer.showShowroom.
+    const hemi = new THREE.HemisphereLight(0x9db4e6, 0x14151c, 0.3);
     this.scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff1e0, 1.65);
+    const key = new THREE.DirectionalLight(0xfff1e0, 1.3);
     key.position.set(5.5, 8.5, 6.5);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.left = -6.5;
     key.shadow.camera.right = 6.5;
     key.shadow.camera.top = 6.5;
@@ -159,11 +165,11 @@ export class Showroom {
     key.shadow.radius = 4;
     this.scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0x8fb2ff, 1.5);
+    const rim = new THREE.DirectionalLight(0x8fb2ff, 0.62);
     rim.position.set(-7, 5.5, -6.5);
     this.scene.add(rim);
 
-    const rimWarm = new THREE.DirectionalLight(0xffc48a, 1.05);
+    const rimWarm = new THREE.DirectionalLight(0xffc48a, 0.4);
     rimWarm.position.set(6.5, 4.2, -6.5);
     this.scene.add(rimWarm);
 
@@ -171,8 +177,8 @@ export class Showroom {
     fill.position.set(-5.5, 3.2, 6);
     this.scene.add(fill);
 
-    const top = new THREE.SpotLight(0xfff6ea, 6.0, 20, 0.64, 0.85, 2);
-    top.position.set(0, 8.2, 1.2);
+    const top = new THREE.SpotLight(0xfff6ea, 2.9, 22, 0.68, 0.9, 2);
+    top.position.set(0, 8.2, 0.8);
     top.target.position.set(0, 0.5, 0);
     this.scene.add(top);
     this.scene.add(top.target);
@@ -196,7 +202,7 @@ export class Showroom {
       map: getGlowTexture(),
       color: 0xffd9a6,
       transparent: true,
-      opacity: 0.1,
+      opacity: 0.14,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       toneMapped: false,
@@ -209,7 +215,7 @@ export class Showroom {
     this.scene.add(pool);
 
     // Shadow catcher for the key light (invisible when shadows are off).
-    const shadowCatcher = new THREE.Mesh(new THREE.CircleGeometry(18, 64), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.52 }));
+    const shadowCatcher = new THREE.Mesh(new THREE.CircleGeometry(18, 64), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.58 }));
     shadowCatcher.name = "ShowroomShadowCatcher";
     shadowCatcher.rotation.x = -Math.PI / 2;
     shadowCatcher.position.y = 0.006;
@@ -222,7 +228,7 @@ export class Showroom {
       map: getTurntableTexture(),
       color: 0xffffff,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.5,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       toneMapped: false,
@@ -246,10 +252,15 @@ export class Showroom {
     this.scene.add(backdrop);
   }
 
-  /** Resize the mirror-floor reflection target (called by the renderer on resize). */
-  setSize(width: number, height: number): void {
-    const rw = Math.max(512, Math.min(1280, Math.round(width * 0.85)));
-    const rh = Math.max(320, Math.min(800, Math.round(height * 0.85)));
+  /**
+   * Resize the mirror-floor reflection target (called by the renderer on resize).
+   * Sized in device pixels (pixelRatio) so the floor reflection is as crisp as the
+   * main view instead of a soft 0.85x CSS-pixel smear.
+   */
+  setSize(width: number, height: number, pixelRatio = 1): void {
+    const ratio = Math.max(1, pixelRatio);
+    const rw = Math.max(640, Math.min(1600, Math.round(width * ratio * 0.85)));
+    const rh = Math.max(400, Math.min(1000, Math.round(height * ratio * 0.85)));
     if (rw === this.reflectorWidth && rh === this.reflectorHeight) return;
     this.reflectorWidth = rw;
     this.reflectorHeight = rh;
@@ -285,15 +296,19 @@ export class Showroom {
     this.scene.add(this.car.group);
     this.carId = car.id;
     this.carScale = carScaleFor(car);
+    this.cabinPose = findCabinCamera(this.car.model, car.dimensions);
     this.wheelTarget.set(car.dimensions.trackFront / 2, car.dimensions.wheelRadius, car.dimensions.wheelbase / 2);
 
     // Collect the body shell (GLB: <car>__Body_mesh*, fallback: Body / Roof) so the
     // cockpit view can cut it away, and add two warm fills for the dark interior trim.
     this.shellMeshes = [];
+    this.glassMeshes = [];
     this.car.model.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       if (/__Body_mesh/.test(mesh.name) || mesh.name === "Body" || mesh.name === "Roof") this.shellMeshes.push(mesh);
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (mats.some((m) => m && m.name === "Glass")) this.glassMeshes.push(mesh);
     });
     this.cabinLights = [];
     for (const [x, y, z, distance] of [
@@ -325,21 +340,24 @@ export class Showroom {
     // only while the CABIN view is selected; every other view keeps the full car.
     const cockpit = this.view === "interior";
     for (const mesh of this.shellMeshes) mesh.visible = !cockpit;
-    for (let i = 0; i < this.cabinLights.length; i++) this.cabinLights[i].intensity = cockpit ? (i === 0 ? 2.6 : 0.8) : 0;
+    for (const mesh of this.glassMeshes) mesh.visible = !cockpit;
+    for (let i = 0; i < this.cabinLights.length; i++) this.cabinLights[i].intensity = cockpit ? (i === 0 ? 2.8 : 0.9) : 0;
 
     if (this.view === "interior") {
-      // Driver's eye just in front of the seat back, lined up with the steering wheel
-      // (+X is the driver's side), looking through the rim at the dash, centre screen and
-      // out over the bonnet line.
-      const localX = this.wheelTarget.x * 0.46;
-      const localY = this.wheelTarget.y + v.height + ride;
-      const localZ = -0.18;
-      this.camera.position.set(localX * cos + localZ * sin, localY, -localX * sin + localZ * cos);
-      const tx = 0.10;
-      const ty = this.wheelTarget.y + v.lookY + ride;
-      const tz = 1.8;
+      // Driver's eye in the clear gap between the seat back and the dashboard, looking
+      // at the dash, centre screen, steering wheel and out over the bonnet line. The eye
+      // point comes from findCabinCamera(), which collision-tests the loaded Interior
+      // mesh so every body style (short supercar to tall hatch) frames the same way.
+      const pose = this.cabinPose;
+      const px = pose?.position.x ?? this.wheelTarget.x * 0.25;
+      const py = pose?.position.y ?? 1.1;
+      const pz = pose?.position.z ?? 0.1;
+      this.camera.position.set(px * cos + pz * sin, py + ride, -px * sin + pz * cos);
+      const tx = pose?.target.x ?? 0.05;
+      const ty = (pose?.target.y ?? 0.88) + ride;
+      const tz = pose?.target.z ?? 1.85;
       this.camera.lookAt(tx * cos + tz * sin, ty, -tx * sin + tz * cos);
-      this.camera.fov = v.fov;
+      this.camera.fov = pose?.fov ?? 64;
     } else if (this.view === "wheel") {
       // Lock onto the front-left (+X) wheel and orbit tightly around it.
       const wx = this.wheelTarget.x;
@@ -371,6 +389,7 @@ export class Showroom {
       this.car = null;
     }
     this.shellMeshes = [];
+    this.glassMeshes = [];
     this.cabinLights = [];
     this.reflector?.dispose();
     this.reflector = null;
@@ -390,17 +409,23 @@ export function createEnvironmentTexture(renderer: THREE.WebGLRenderer): THREE.T
       scene.add(mesh);
     };
     // Overhead softbox running down the centreline of the car.
-    panel(0xfff6ea, 7.5, [0, 9.5, 0], [4.6, 0.3, 11]);
+    panel(0xfff6ea, 2.7, [0, 9.5, 0], [4.6, 0.3, 11]);
+    // Long, thin flank strips: these produce the continuous softbox streak along the
+    // shoulder line and hood that makes the clearcoat read in the dark studio.
+    panel(0xfff0dc, 3.4, [-9.5, 2.9, 0], [0.45, 1.0, 14]);
+    panel(0xa8c4ff, 3.6, [9.5, 3.3, 0], [0.45, 0.9, 14]);
+    // Low front strip to catch the nose and bumper lip.
+    panel(0xfff6ea, 2.4, [0, 1.4, 12.5], [9, 0.5, 0.35]);
     // Front-left warm key softbox.
-    panel(0xfff0dc, 8.5, [-8.5, 4.4, 7.6], [3.8, 5.4, 0.3]);
+    panel(0xfff0dc, 3.6, [-8.5, 4.4, 7.6], [3.8, 5.4, 0.3]);
     // Right-rear cool rim strip.
-    panel(0x9dbcff, 11.0, [9.2, 4.6, -5.6], [2.4, 6.2, 0.3]);
+    panel(0x9dbcff, 4.0, [9.2, 4.6, -5.6], [2.4, 6.2, 0.3]);
     // Warm horizon strip behind the car.
-    panel(0xffb060, 5.5, [0, 2.6, -11.5], [12, 1.0, 0.3]);
+    panel(0xffb060, 2.6, [0, 2.6, -11.5], [12, 1.0, 0.3]);
     // Cyan accent low on the left.
-    panel(0x38bdf8, 4.5, [-10, 1.5, -4.8], [5, 0.7, 0.3]);
+    panel(0x38bdf8, 2.0, [-10, 1.5, -4.8], [5, 0.7, 0.3]);
     // Soft front-right fill.
-    panel(0xdfe8ff, 2.2, [10, 2.8, 8.2], [3.2, 3.2, 0.3]);
+    panel(0xdfe8ff, 1.1, [10, 2.8, 8.2], [3.2, 3.2, 0.3]);
     // Dark floor bounce.
     panel(0x05070b, 1.0, [0, -0.4, 0], [70, 0.2, 70]);
     const tex = pmrem.fromScene(scene, 0.025).texture;
@@ -438,7 +463,11 @@ export function createNightEnvironmentTexture(renderer: THREE.WebGLRenderer): TH
     // teal accent low on the horizon
     panel(0x22d3ee, 1.8, [6, 6, 46], [36, 3, 2]);
     // overhead soft fill so roofs and bonnets are not pitch black
-    panel(0x334466, 1.2, [0, 48, 0], [50, 2, 50]);
+    panel(0x334466, 1.4, [0, 48, 0], [50, 2, 50]);
+    // Long cool/warm strips near the horizon so the car paint picks up a streak even at
+    // night; they are low gain so the wet road still stays dark.
+    panel(0xffe2b8, 2.2, [-34, 5, 0], [2, 1.4, 34]);
+    panel(0x8fb2ff, 2.0, [34, 6, 0], [2, 1.2, 34]);
     const tex = pmrem.fromScene(scene, 0.04).texture;
     pmrem.dispose();
     return tex;

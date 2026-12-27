@@ -45,13 +45,13 @@ interface RacerVisual {
 /** Grade used for the showroom / garage studio. */
 const SHOWROOM_POST: PostSettings = {
   ...DEFAULT_POST,
-  bloomStrength: 0.12,
-  bloomRadius: 0.4,
+  bloomStrength: 0.14,
+  bloomRadius: 0.42,
   bloomThreshold: 2.4,
-  vignette: 0.32,
-  grain: 0.016,
-  saturation: 1.06,
-  contrast: 1.05,
+  vignette: 0.26,
+  grain: 0.012,
+  saturation: 1.08,
+  contrast: 1.09,
 };
 
 const SHADOW_EXTENT = 85;
@@ -62,7 +62,9 @@ function postFromEnvironment(env: EnvironmentPreset): PostSettings {
     bloomRadius: env.bloomRadius,
     bloomThreshold: env.bloomThreshold,
     vignette: env.vignette,
-    grain: env.grain,
+    // Film grain is nice on the skyline but it turns the small chase-view car into
+    // speckle; keep a light touch.
+    grain: Math.min(env.grain, 0.022),
     saturation: env.saturation,
     contrast: env.contrast,
   };
@@ -97,6 +99,9 @@ export class WorldRenderer {
   private roadblockVisuals: Map<number, CarVisual> = new Map();
   private headlight: THREE.SpotLight | null = null;
   private headlightTarget: THREE.Object3D | null = null;
+  /** Two cheap shadowless follow lights that lift the player car out of the night scene. */
+  private playerKey: THREE.PointLight | null = null;
+  private playerRim: THREE.PointLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
   private sunDir = new THREE.Vector3(0, 1, 0);
   private skyDome: SkyDome | null = null;
@@ -179,8 +184,8 @@ export class WorldRenderer {
     this.camera.updateProjectionMatrix();
     this.showroom.camera.aspect = w / h;
     this.showroom.camera.updateProjectionMatrix();
-    const resizable = this.showroom as unknown as { setSize?: (width: number, height: number) => void };
-    resizable.setSize?.(w, h);
+    const resizable = this.showroom as unknown as { setSize?: (width: number, height: number, pixelRatio?: number) => void };
+    resizable.setSize?.(w, h, this.renderer.getPixelRatio());
   }
 
   private environmentMapFor(env: EnvironmentPreset, districtId: string): THREE.Texture | null {
@@ -201,7 +206,7 @@ export class WorldRenderer {
     if (this.viewMode !== "showroom") this.endRace();
     this.viewMode = "showroom";
     this.showroomCar = car;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.08;
     await this.showroom.setCar(car, custom);
   }
 
@@ -237,7 +242,7 @@ export class WorldRenderer {
       const raceEnv = this.environmentMapFor(env, track.config.district) ?? this.nightEnvTexture ?? this.envTexture;
       if (raceEnv) {
         scene.environment = raceEnv;
-        scene.environmentIntensity = env.envIntensity;
+        scene.environmentIntensity = env.envIntensity * 1.15;
       }
     }
     this.raceScene = scene;
@@ -322,6 +327,16 @@ export class WorldRenderer {
     scene.add(this.headlightTarget);
     this.headlight.target = this.headlightTarget;
 
+    // Player follow lights: a warm key from behind-left/above and a cool rim from
+    // front-right/above. They are small-radius point lights so the skyline keeps its
+    // night mood and only the car (and the road right under it) picks them up.
+    this.playerKey = new THREE.PointLight(0xffe6c8, 22, 11, 2);
+    this.playerKey.name = "PlayerKeyLight";
+    scene.add(this.playerKey);
+    this.playerRim = new THREE.PointLight(0x9ec2ff, 14, 10, 2);
+    this.playerRim.name = "PlayerRimLight";
+    scene.add(this.playerRim);
+
     // Effects
     this.effects = new RaceEffects();
     this.effects.configure({ particles: opts.particles, rain: env.rain, quality });
@@ -394,6 +409,8 @@ export class WorldRenderer {
       if (this.trackScene) this.trackScene.dispose();
       if (this.effects) this.effects.dispose();
       if (this.headlight) this.headlight.dispose();
+      if (this.playerKey) this.playerKey.dispose();
+      if (this.playerRim) this.playerRim.dispose();
       if (this.sunLight) {
         this.sunLight.dispose();
         this.sunLight.shadow.map?.dispose();
@@ -408,6 +425,8 @@ export class WorldRenderer {
     this.effects = null;
     this.headlight = null;
     this.headlightTarget = null;
+    this.playerKey = null;
+    this.playerRim = null;
     this.sunLight = null;
     this.skyDome = null;
     this.raceOptions = null;
@@ -543,6 +562,21 @@ export class WorldRenderer {
       this.headlight.position.set(pst.x + fx * 2.25, pElev + 0.68, pst.z + fz * 2.25);
       this.headlightTarget.position.set(pst.x + fx * 28, pElev + 0.15, pst.z + fz * 28);
       this.headlight.intensity = 125 * env.lampIntensity + 25;
+    }
+    // Player car key/rim follow lights (also catch the road and nearby racers).
+    if (this.playerKey || this.playerRim) {
+      const fx = Math.sin(pst.yaw);
+      const fz = Math.cos(pst.yaw);
+      const rx = Math.cos(pst.yaw);
+      const rz = -Math.sin(pst.yaw);
+      if (this.playerKey) {
+        this.playerKey.position.set(pst.x - fx * 2.4 - rx * 2.8, pElev + 3.1, pst.z - fz * 2.4 - rz * 2.8);
+        this.playerKey.intensity = 22 * (0.75 + 0.25 * env.lampIntensity);
+      }
+      if (this.playerRim) {
+        this.playerRim.position.set(pst.x + fx * 2.6 + rx * 2.4, pElev + 2.3, pst.z + fz * 2.6 + rz * 2.4);
+        this.playerRim.intensity = 14 * (0.75 + 0.25 * env.lampIntensity);
+      }
     }
 
     // Effects
