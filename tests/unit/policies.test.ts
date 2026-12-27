@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CARS_BY_ID, EVENTS_BY_ID, TRACKS_BY_ID } from "../../src/data/index";
 import { effectiveCameraShake, eventLayoutLabel, tyreSlipLevel } from "../../src/game/policies";
 import { lapPhrase } from "../../src/ui/format";
-import { resultsScreen } from "../../src/ui/screens";
+import { briefingScreen, resultsScreen } from "../../src/ui/screens";
 import { createNewCareer } from "../../src/persistence/save";
 import { RaceSession } from "../../src/race/race";
 import { buildTrack } from "../../src/race/track";
@@ -84,5 +84,98 @@ describe("results car row", () => {
     const html = resultsScreen(snap, {} as never);
     expect(html).toContain('<span class="stat-line__label">Car</span><span class="stat-line__value">Fennec R19</span>');
     expect(html).not.toContain('<span class="stat-line__label">Car</span><span class="stat-line__value">Ardoise Rive</span>');
+  });
+});
+
+describe("personal best feedback", () => {
+  function timeAttackSession(): RaceSession {
+    const ev = EVENTS_BY_ID["ch1-05"];
+    return new RaceSession({
+      event: ev,
+      track: buildTrack(TRACKS_BY_ID[ev.trackId]),
+      playerCar: CARS_BY_ID["ardoise-rive"],
+      difficulty: "casual",
+      trafficEnabled: true,
+      autopilot: false,
+    });
+  }
+
+  it("marks a new best time, best lap and saved ghost on the results screen", () => {
+    const session = timeAttackSession();
+    session.forceFinish(true, "Time attack complete");
+    const snap = {
+      screen: "results",
+      save: createNewCareer("Test"),
+      currentEventId: "ch1-05",
+      session,
+      result: { ...session.result!, bestLap: 61.2, totalTime: 61.2 },
+      settle: null,
+      records: {
+        firstClear: true,
+        newBestTime: true,
+        newBestLap: true,
+        newBestDrift: false,
+        ghostSaved: true,
+        previousBestTime: 63.4,
+        previousBestLap: 63.4,
+        previousBestDrift: null,
+      },
+      unlockedAchievements: [],
+    } as unknown as GameSnapshot;
+    const html = resultsScreen(snap, {} as never);
+    expect(html).toContain('data-testid="result-new-best-time"');
+    expect(html).toContain('data-testid="result-new-best-lap"');
+    expect(html).toContain('data-testid="result-ghost-saved"');
+    expect(html).toContain("Previous 01:03.400");
+    expect(html).not.toContain('data-testid="result-new-best-drift"');
+  });
+
+  it("shows no new-best chips on a plain run and no ghost note when none was saved", () => {
+    const session = timeAttackSession();
+    session.forceFinish(true, "Time attack complete");
+    const snap = {
+      screen: "results",
+      save: createNewCareer("Test"),
+      currentEventId: "ch1-05",
+      session,
+      result: session.result,
+      settle: null,
+      records: {
+        firstClear: false,
+        newBestTime: false,
+        newBestLap: false,
+        newBestDrift: false,
+        ghostSaved: false,
+        previousBestTime: 60,
+        previousBestLap: 60,
+        previousBestDrift: null,
+      },
+      unlockedAchievements: [],
+    } as unknown as GameSnapshot;
+    const html = resultsScreen(snap, {} as never);
+    expect(html).not.toContain("result-new-best-time");
+    expect(html).not.toContain("result-new-best-lap");
+    expect(html).not.toContain("result-ghost-saved");
+  });
+
+  it("shows the personal best lap and ghost note on the briefing", () => {
+    const save = createNewCareer("Test");
+    save.eventRecords["ch1-05"] = {
+      eventId: "ch1-05",
+      completed: true,
+      bestPosition: 1,
+      bestTimeSeconds: 61.2,
+      bestDriftScore: null,
+      medal: "silver",
+      attempts: 2,
+      timesCompleted: 1,
+      bestLapSeconds: 61.2,
+      ghost: { time: 61.2, carId: "ardoise-rive", frames: Array.from({ length: 10 }, (_, i) => ({ t: i * 0.5, x: i, y: 0, z: i * 2, yaw: 0 })) },
+    };
+    const snap = { screen: "briefing", save, hasSave: true, currentEventId: null, result: null, settle: null, records: null, unlockedAchievements: [] } as unknown as GameSnapshot;
+    const html = briefingScreen(snap, { selectedEventId: "ch1-05", starting: false } as never);
+    expect(html).toContain('data-testid="briefing-ghost"');
+    expect(html).toContain("best lap 01:01.200");
+    expect(html).toContain("Ghost on: your 01:01.200 lap will pace this run.");
   });
 });

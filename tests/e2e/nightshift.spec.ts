@@ -356,6 +356,46 @@ test.describe("NIGHTSHIFT: PORT MERIDIAN", () => {
     expect(errors).toEqual([]);
   });
 
+  test("time attack saves a ghost and replays it on the next attempt", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile-chromium", "long simulation runs on desktop only");
+    const errors = await boot(page);
+    await createCareerViaUi(page);
+    await page.evaluate(async () => {
+      await window.__NIGHTSHIFT__.startEvent("ch1-05", { autopilot: true, skipCountdown: true, noEntryFee: true });
+    });
+    await page.waitForSelector('[data-testid="screen-race"]');
+    expect(await page.evaluate(() => window.__NIGHTSHIFT__.game.renderer.hasGhost())).toBe(false);
+    await page.evaluate(() => window.__NIGHTSHIFT__.advanceRace(180));
+    await page.waitForSelector('[data-testid="screen-results"]', { timeout: 30_000 });
+    await expect(page.getByTestId("result-new-best-lap")).toBeVisible();
+    await expect(page.getByTestId("result-ghost-saved")).toBeVisible();
+    const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("nightshift.save.v3") || "null")?.eventRecords?.["ch1-05"]);
+    expect(rec.bestLapSeconds).toBeGreaterThan(20);
+    expect(rec.ghost.frames.length).toBeGreaterThan(100);
+    expect(rec.ghost.carId).toBe("ardoise-rive");
+
+    // The map now lists the cleared event; its briefing advertises the ghost, and the
+    // next start loads the hologram into the new race scene.
+    await page.evaluate(() => window.__NIGHTSHIFT__.go("map"));
+    await page.waitForSelector('[data-testid="screen-map"]');
+    await page.getByTestId("map-event-ch1-05").click();
+    await page.waitForSelector('[data-testid="screen-briefing"]');
+    await expect(page.getByTestId("briefing-ghost")).toContainText("Ghost on");
+    await page.getByTestId("btn-start-event").click();
+    await page.waitForSelector('[data-testid="screen-race"]');
+    await waitForRacing(page);
+    await page.waitForFunction(() => window.__NIGHTSHIFT__.game.renderer.hasGhost(), undefined, { timeout: WAIT(30_000) });
+    // Let the render loop place the hologram on the saved line.
+    await page.waitForFunction(() => window.__NIGHTSHIFT__.game.renderer.ghostVisual?.group.visible === true, undefined, { timeout: WAIT(20_000) });
+    const ghost = await page.evaluate(() => {
+      const rv = window.__NIGHTSHIFT__.game.renderer.ghostVisual;
+      return { x: rv.group.position.x, y: rv.group.position.y, z: rv.group.position.z, frames: window.__NIGHTSHIFT__.game.renderer.ghostRun?.frames.length ?? 0 };
+    });
+    expect(ghost.frames).toBeGreaterThan(100);
+    expect(Number.isFinite(ghost.x) && Number.isFinite(ghost.y) && Number.isFinite(ghost.z)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test("garage: buys an upgrade with cost confirmation and resets to stock", async ({ page }) => {
     test.skip(test.info().project.name === "mobile-chromium", "desktop garage interaction");
     const errors = await boot(page);

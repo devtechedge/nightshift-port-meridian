@@ -42,6 +42,7 @@ import { themeActionLabel, themeToggleInner, type ThemeName } from "./theme";
 import { cap, carName, cash, crewColour, cssVar, esc, lapPhrase, modeGlyph, modeLabel, num, pct, speedStr, timeStr, timeOfDayLabel, weatherLabel } from "./format";
 import { eventLayoutLabel } from "../game/policies";
 import { raceLapsTotal } from "../race/race";
+import { isValidGhost } from "../race/ghost";
 
 export interface ToastMsg {
   id: number;
@@ -271,6 +272,8 @@ export function careerScreen(snap: GameSnapshot, ui: UIState): string {
                           <span>${esc(crew?.name ?? ev.crewId)}</span>
                           ${rec && rec.bestPosition < 99 ? `<span>Best <b>P${rec.bestPosition}</b></span>` : ""}
                           ${rec && rec.bestTimeSeconds ? `<span>Best time <b>${timeStr(rec.bestTimeSeconds)}</b></span>` : ""}
+                          ${rec && rec.bestLapSeconds != null && (rec.bestTimeSeconds == null || Math.abs(rec.bestLapSeconds - rec.bestTimeSeconds) > 0.005) ? `<span>Best lap <b>${timeStr(rec.bestLapSeconds)}</b></span>` : ""}
+                          ${rec?.ghost && isValidGhost(rec.ghost) ? `<span>Ghost <b>${timeStr(rec.ghost.time)}</b></span>` : ""}
                           ${status === "locked" ? `<span class="red">${esc(lockReason(save, ev) ?? "Locked")}</span>` : ""}
                         </span>
                       </span>
@@ -679,6 +682,8 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
   const effCar = effectiveCarForSave(save, save.currentCarId);
   const canStart = status !== "locked" && save.cash >= ev.entryCost && !ui.starting;
   const rec = save.eventRecords[ev.id];
+  const bestLap = rec?.bestLapSeconds ?? null;
+  const ghost = rec?.ghost && isValidGhost(rec.ghost) ? rec.ghost : null;
   const opponentNames = crew && ev.opponents > 0 ? crew.driverNames.slice(0, ev.opponents) : [];
   const circuitLaps = raceLapsTotal("circuit", ev.laps, trackCfg.laps);
   const taLaps = raceLapsTotal("time-attack", ev.laps, trackCfg.laps);
@@ -761,7 +766,8 @@ export function briefingScreen(snap: GameSnapshot, ui: UIState): string {
               ${status === "locked" ? `<div class="badge badge--red" style="margin-bottom:10px">${esc(lockReason(save, ev) ?? "Locked")}</div>` : ""}
               ${save.cash < ev.entryCost ? `<div class="badge badge--red" style="margin-bottom:10px">Not enough cash for the entry fee</div>` : ""}
               <button class="btn btn--primary btn--lg btn--block" data-action="start-event" data-event="${ev.id}" data-testid="btn-start-event" ${canStart ? "" : "disabled"}>${ui.starting ? "Starting..." : "Start Event"}</button>
-              ${rec ? `<div class="hint-line" style="margin-top:10px">Best: P${rec.bestPosition < 99 ? rec.bestPosition : "-"}${rec.bestTimeSeconds ? ` · ${timeStr(rec.bestTimeSeconds)}` : ""}${rec.medal ? ` · ${cap(rec.medal)} medal` : ""} · ${rec.timesCompleted} clear${rec.timesCompleted === 1 ? "" : "s"}</div>` : `<div class="hint-line" style="margin-top:10px">No record yet.</div>`}
+              ${rec ? `<div class="hint-line" style="margin-top:10px">Best: P${rec.bestPosition < 99 ? rec.bestPosition : "-"}${rec.bestTimeSeconds ? ` · ${timeStr(rec.bestTimeSeconds)}` : ""}${bestLap !== null ? ` · best lap ${timeStr(bestLap)}` : ""}${rec.medal ? ` · ${cap(rec.medal)} medal` : ""} · ${rec.timesCompleted} clear${rec.timesCompleted === 1 ? "" : "s"}</div>` : `<div class="hint-line" style="margin-top:10px">No record yet.</div>`}
+              ${ghost ? `<div class="hint-line" data-testid="briefing-ghost" style="margin-top:6px">Ghost on: your ${timeStr(ghost.time)} lap will pace this run.</div>` : ""}
             </div>
             <div class="panel panel--pad">
               <div class="kicker kicker--muted">Crew dossier</div>
@@ -893,6 +899,13 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
   const racedCarId = snap.session?.player.sim.car.id ?? snap.save.currentCarId;
   const racedCar = CARS_BY_ID[racedCarId] ?? CARS_BY_ID[snap.save.currentCarId] ?? CARS_BY_ID["ardoise-rive"];
   const medals = res.medal ? `<span class="badge badge--${res.medal}">${cap(res.medal)} medal</span>` : "";
+  const recs = snap.records;
+  const newBestChip = (flag: boolean | undefined, testid: string): string =>
+    flag ? `<span class="badge badge--teal" data-testid="${testid}" style="margin-top:4px;align-self:flex-start">New best</span>` : "";
+  const previousBest = (prev: number | null | undefined, flag: boolean | undefined, unit: "time" | "drift"): string =>
+    flag && prev !== null && prev !== undefined
+      ? `<span class="hint-line" style="margin-top:2px">Previous ${unit === "time" ? timeStr(prev) : num(prev)}</span>`
+      : "";
   return `<div class="screen" data-testid="screen-results">
     <div class="scrim scrim--panel"></div>
     ${topbar(snap, ui)}
@@ -915,13 +928,14 @@ export function resultsScreen(snap: GameSnapshot, ui: UIState): string {
               <div class="row">${medals}<span class="badge">${esc(res.reason)}</span></div>
               <div class="results-payout">
                 <div class="payout"><span class="payout__label">Position</span><span class="payout__value" data-testid="result-position">P${res.position}<span style="font-size:20px;color:var(--muted)">/${res.totalRacers}</span></span></div>
-                <div class="payout"><span class="payout__label">Total time</span><span class="payout__value" data-testid="result-time" style="font-size:30px">${timeStr(res.totalTime)}</span></div>
-                <div class="payout"><span class="payout__label">Best lap</span><span class="payout__value" style="font-size:30px">${res.bestLap === null ? "--" : timeStr(res.bestLap)}</span></div>
+                <div class="payout"><span class="payout__label">Total time</span><span class="payout__value" data-testid="result-time" style="font-size:30px">${timeStr(res.totalTime)}</span>${newBestChip(recs?.newBestTime, "result-new-best-time")}${previousBest(recs?.previousBestTime, recs?.newBestTime, "time")}</div>
+                <div class="payout"><span class="payout__label">Best lap</span><span class="payout__value" style="font-size:30px">${res.bestLap === null ? "--" : timeStr(res.bestLap)}</span>${newBestChip(recs?.newBestLap, "result-new-best-lap")}${previousBest(recs?.previousBestLap, recs?.newBestLap, "time")}</div>
                 <div class="payout"><span class="payout__label">Top speed</span><span class="payout__value" data-testid="result-top-speed" style="font-size:30px">${speedStr(res.topSpeedKmh, snap.save.settings.units)}</span></div>
               </div>
+              ${recs?.ghostSaved ? `<div class="hint-line" data-testid="result-ghost-saved" style="margin-top:10px">Ghost saved: your ${timeStr(res.bestLap ?? res.totalTime)} lap will pace the next attempt.</div>` : ""}
               <hr class="rule" />
               <div class="grid-3">
-                <div class="stat-line"><span class="stat-line__label">Drift score</span><span class="stat-line__value teal" data-testid="result-drift">${num(res.driftScore)}${res.driftTarget ? ` / ${num(res.driftTarget)}` : ""}</span></div>
+                <div class="stat-line"><span class="stat-line__label">Drift score</span><span class="stat-line__value teal" data-testid="result-drift">${num(res.driftScore)}${res.driftTarget ? ` / ${num(res.driftTarget)}` : ""}${recs?.newBestDrift ? ` <span class="badge badge--teal" data-testid="result-new-best-drift">New best</span>` : ""}</span></div>
                 <div class="stat-line"><span class="stat-line__label">Clean run</span><span class="stat-line__value">${res.wallHits === 0 ? "Yes" : `No (${res.wallHits} wall hit${res.wallHits === 1 ? "" : "s"})`}</span></div>
                 <div class="stat-line"><span class="stat-line__label">Car</span><span class="stat-line__value">${esc(carName(racedCar))}</span></div>
                 ${res.launchQuality ? `<div class="stat-line"><span class="stat-line__label">Launch</span><span class="stat-line__value amber">${esc(cap(res.launchQuality))}</span></div>` : ""}
