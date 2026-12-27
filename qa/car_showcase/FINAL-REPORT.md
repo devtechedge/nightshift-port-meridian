@@ -361,3 +361,19 @@ The three baseline P0 defects are resolved on the final build:
   `report.json` (`carId`, `fromGlb`, `carGeometry`).
 - The speckle "outlier rate" numbers are a heuristic (luma deviation from a 5×5 median); the
   material-override diagnostics and the zoomed crops are the primary evidence.
+
+
+---
+
+## 10. Follow-up P1 visual polish pass (27 Dec 2026)
+
+All three P1 defects identified in Section 4 (plus dark-paint side fill from P2 #5) were addressed and re-verified on a fresh 142-view capture against the rebuilt production bundle (`dist/static/index-CKISkiFt.js`, 0 console/page errors, 0 failed requests, 60 FPS median in both showroom and race):
+
+- **P1 #1 - Hood/body specular sparkle:** raised the `Body` `set_sharp_from_angle` threshold in `blender/vehicles/generate_cars.py` from 38 to 55 deg (reducing split vertices on `fennec-r19` 1,820 -> 1,584, `veyra-merlino` 2,230 -> 1,897, `ardoise-rive` 1,814 -> 1,584 with exact triangle counts preserved: 1,364,630 main / 317,664 LOD, 24/24 PASS), softened procedural flake normal strength (`1.35 -> 0.45`, widened radii, `anisotropy: 4`), removed per-pixel random noise jitter from `PaintRoughness`, and tuned clearcoat/base roughness (`gloss` 0.30/0.09 -> 0.38/0.18). The fennec hood patch outlier metric fell from 2.08% to 1.56% (3.07% on the early 06:15 set), and the single-pixel bright dots on the curved bumper lip are visually gone in the 4x crop.
+- **P1 #2 - Specular blow-out on roof/windscreen and rear glass/deck:** raised `SHOWROOM_POST.bloomThreshold` (`2.4 -> 4.8`) and lowered `bloomStrength` (`0.14 -> 0.04`), lowered `Glass` `envMapIntensity` (`1.15 -> 0.62`) and `clearcoat` (`0.65 -> 0.38`), tamed the studio `SpotLight`, `DirectionalLight` and PMREM softbox peak gains (notably the broad front-left warm softbox seen in `rear34` reflections), and balanced `envIntensity` (`0.42 -> 0.36`). Measured deltas vs the previous capture (`showroom-*`, car region `(366,160)-(1058,790)`):
+  - `front34`: `>220` luma med `0.033% -> 0.016%`, max `0.106% -> 0.029%`; `>=250` med `0.004% -> 0.000%`, max `0.010% -> 0.003%`.
+  - `rear34`: `>220` luma med `0.967% -> 0.856%`, max `2.479% -> 1.319%`; `>=250` max `0.774% -> 0.495%` (bright median `0.190% -> 0.363%`, driven by softer broad deck reflection on white cars).
+  - `wheel`: `>220` luma med `0.059% -> 0.028%`, max `0.820% -> 0.363%`.
+- **P1 #3 - Showroom CABIN cutaway framing:** removed the hardcoded `-0.3` m clamp on `eyeZ` in `src/world/cabinCamera.ts` so short-cabin supercars (`solis-tempest`, `solis-tempest-gt`) pull back relative to their dashboard screen, shifted `eyeX` to `-0.14` m to clear the seat bolster, hid floating exterior wheels/brakes/lamps/plates during `interior` view (`showroom-interior-*` draw calls `86-87 -> 44-46`), added a dark matte `CabinTub` (floor pan, bulkhead, lower sills) to mask the showroom floor underneath the dashboard, and switched `CabinFill` to linear falloff (`decay: 1`) positioned higher so the dash has zero glint (`>220` and `>=250` both `0.000%` across all 24 cars). Because the enclosed dark charcoal tub replaces the bright tan showroom floor inside the bottom third of the crop, the legacy `sheets.py` `DARK` heuristic flags interior views even though every wheel, pedal pair, dash and centre screen is cleanly visible inside the central column.
+- **P2 #5 (side fill):** added a low `+X` flank fill light (`8.5, 1.4, 2.2`, intensity `0.62`), lifting `side` region luma from med `17.81 -> 20.44` and min `14.13 -> 15.71` (`0` dark side views; `>=250` clipped `0.000%` med / `0.001%` max).
+- **Remaining P2 items:** race cockpit camera geometry, wheel tyre sidewall/rim contrast polish, and per-car interior differentiation remain optional future work.
