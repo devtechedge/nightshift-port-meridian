@@ -213,3 +213,50 @@ describe("save model and persistence", () => {
     expect(loadSettings(storage, save.settings).units).toBe("kmh");
   });
 });
+
+describe("event record ghosts and best laps", () => {
+  const frames = Array.from({ length: 12 }, (_, i) => ({ t: i * 0.05, x: i * 3, y: 1, z: i * 5, yaw: 0.01 * i }));
+
+  it("round-trips a best lap and ghost through save and load", () => {
+    const storage = new MemoryStorage();
+    const save = createNewCareer("Dev");
+    save.eventRecords["ch1-05"] = {
+      eventId: "ch1-05",
+      completed: true,
+      bestPosition: 1,
+      bestTimeSeconds: 62.4,
+      bestDriftScore: null,
+      medal: "silver",
+      attempts: 2,
+      timesCompleted: 1,
+      bestLapSeconds: 62.4,
+      ghost: { time: 62.4, carId: "ardoise-rive", frames },
+    };
+    expect(saveCareer(save, storage)).toBe(true);
+    const loaded = loadCareer(storage);
+    expect(loaded.save?.eventRecords["ch1-05"].bestLapSeconds).toBe(62.4);
+    expect(loaded.save?.eventRecords["ch1-05"].ghost?.frames.length).toBe(12);
+    expect(loaded.save?.eventRecords["ch1-05"].ghost?.carId).toBe("ardoise-rive");
+  });
+
+  it("still accepts older records without ghost fields and rejects malformed ghosts", () => {
+    const storage = new MemoryStorage();
+    const save = createNewCareer("Dev");
+    save.eventRecords["ch1-05"] = {
+      eventId: "ch1-05",
+      completed: true,
+      bestPosition: 1,
+      bestTimeSeconds: 62.4,
+      bestDriftScore: null,
+      medal: null,
+      attempts: 1,
+      timesCompleted: 1,
+    };
+    expect(saveCareer(save, storage)).toBe(true);
+    expect(loadCareer(storage).save?.eventRecords["ch1-05"].bestLapSeconds).toBeUndefined();
+
+    const bad = createNewCareer("Dev");
+    bad.eventRecords["ch1-05"] = { ...save.eventRecords["ch1-05"], ghost: { time: 62, carId: "ardoise-rive", frames: [{ t: 0, x: 0, y: 0, z: 0, yaw: 0 }] } };
+    expect(saveCareer(bad, new MemoryStorage())).toBe(false);
+  });
+});

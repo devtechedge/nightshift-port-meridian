@@ -13,6 +13,7 @@ import {
   type ChapterConfig,
   type EventConfig,
   type EventRecord,
+  type GhostRun,
   type VehicleConfig,
 } from "../data/index";
 import { cloneSave, defaultOwnedCar } from "../persistence/save";
@@ -330,6 +331,8 @@ export function applyRaceResult(
     bestLap: number | null;
     lapTimes: number[];
     medal?: "gold" | "silver" | "bronze" | null;
+    /** Time-attack ghost line of this run; kept only when it beats the stored best lap. */
+    ghost?: GhostRun | null;
   },
 ): { save: CareerSave; settle: SettleResult } {
   const settle = computeRewards(event, {
@@ -356,14 +359,26 @@ export function applyRaceResult(
     medal: null,
     attempts: 0,
     timesCompleted: 0,
+    bestLapSeconds: null,
+    ghost: null,
   };
-  const rec: EventRecord = { ...prev, attempts: prev.attempts + 1 };
+  const prevBestLap = prev.bestLapSeconds ?? null;
+  const prevGhost = prev.ghost ?? null;
+  const rec: EventRecord = { ...prev, attempts: prev.attempts + 1, bestLapSeconds: prevBestLap, ghost: prevGhost };
   if (result.success) {
     rec.completed = true;
     rec.timesCompleted = prev.timesCompleted + 1;
     rec.bestPosition = Math.min(prev.bestPosition, result.position);
     if (result.totalTime > 0) rec.bestTimeSeconds = rec.bestTimeSeconds === null ? result.totalTime : Math.min(rec.bestTimeSeconds, result.totalTime);
     if (result.driftScore > 0) rec.bestDriftScore = rec.bestDriftScore === null ? result.driftScore : Math.max(rec.bestDriftScore, result.driftScore);
+    if (result.bestLap !== null && result.bestLap > 0) {
+      rec.bestLapSeconds = prevBestLap === null ? result.bestLap : Math.min(prevBestLap, result.bestLap);
+    }
+    if (result.ghost && result.ghost.frames.length > 0) {
+      // Keep the ghost that belongs to the fastest lap: a slower run must not overwrite it.
+      const faster = prevBestLap === null || (result.bestLap !== null && result.bestLap < prevBestLap - 1e-6);
+      if (faster || !prevGhost) rec.ghost = result.ghost;
+    }
     if (settle.medal) {
       const rank = { bronze: 1, silver: 2, gold: 3 } as const;
       if (!rec.medal || rank[settle.medal] > rank[rec.medal]) rec.medal = settle.medal;

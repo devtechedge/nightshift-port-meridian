@@ -10,6 +10,7 @@ import {
   type SettingsState,
 } from "../data/index";
 import { defaultCustomisation } from "../garage/upgrades";
+import { isValidGhost } from "../race/ghost";
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -121,7 +122,11 @@ export function isValidOwnedCar(raw: unknown): raw is OwnedCar {
 export function isValidEventRecord(raw: unknown): raw is EventRecord {
   if (!raw || typeof raw !== "object") return false;
   const o = raw as Record<string, unknown>;
-  return typeof o.eventId === "string" && typeof o.completed === "boolean" && typeof o.attempts === "number" && typeof o.timesCompleted === "number";
+  if (typeof o.eventId !== "string" || typeof o.completed !== "boolean" || typeof o.attempts !== "number" || typeof o.timesCompleted !== "number") return false;
+  // Optional fields added after the first v3 saves: absent is fine, malformed is not.
+  if (o.bestLapSeconds !== undefined && o.bestLapSeconds !== null && (typeof o.bestLapSeconds !== "number" || !isFinite(o.bestLapSeconds) || o.bestLapSeconds < 0)) return false;
+  if (o.ghost !== undefined && o.ghost !== null && !isValidGhost(o.ghost)) return false;
+  return true;
 }
 
 /** Strict schema validation for the v3 save shape. */

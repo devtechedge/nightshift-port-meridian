@@ -282,3 +282,43 @@ describe("career progression", () => {
     expect(achievementName("unknown-id")).toBe("unknown-id");
   });
 });
+
+describe("personal records and time-attack ghosts", () => {
+  const ghost = (time: number) => ({
+    time,
+    carId: "ardoise-rive",
+    frames: Array.from({ length: 10 }, (_, i) => ({ t: (i * time) / 10, x: i * 4, y: 0, z: i * 6, yaw: i * 0.1 })),
+  });
+
+  it("stores the best lap of a cleared run and ignores laps from uncleared runs", () => {
+    const ev = EVENTS_BY_ID["ch1-05"];
+    const first = applyRaceResult(createNewCareer("Dev"), ev, raceSuccess("ch1-05", { bestLap: 61.5, totalTime: 61.5 }));
+    expect(first.save.eventRecords["ch1-05"].bestLapSeconds).toBe(61.5);
+    const slower = applyRaceResult(first.save, ev, raceSuccess("ch1-05", { bestLap: 64, totalTime: 64 }));
+    expect(slower.save.eventRecords["ch1-05"].bestLapSeconds).toBe(61.5);
+    const failed = applyRaceResult(slower.save, ev, raceSuccess("ch1-05", { success: false, bestLap: 50, totalTime: 50 }));
+    expect(failed.save.eventRecords["ch1-05"].bestLapSeconds).toBe(61.5);
+    const faster = applyRaceResult(failed.save, ev, raceSuccess("ch1-05", { bestLap: 58.2, totalTime: 58.2 }));
+    expect(faster.save.eventRecords["ch1-05"].bestLapSeconds).toBe(58.2);
+  });
+
+  it("keeps the ghost that belongs to the fastest lap", () => {
+    const ev = EVENTS_BY_ID["ch1-05"];
+    const g60 = ghost(60);
+    const g64 = ghost(64);
+    const g55 = ghost(55);
+    const first = applyRaceResult(createNewCareer("Dev"), ev, raceSuccess("ch1-05", { bestLap: 60, totalTime: 60, ghost: g60 }));
+    expect(first.save.eventRecords["ch1-05"].ghost?.time).toBe(60);
+    // A slower run must not overwrite the faster ghost.
+    const slower = applyRaceResult(first.save, ev, raceSuccess("ch1-05", { bestLap: 64, totalTime: 64, ghost: g64 }));
+    expect(slower.save.eventRecords["ch1-05"].ghost?.time).toBe(60);
+    expect(slower.save.eventRecords["ch1-05"].ghost?.frames[9].x).toBe(g60.frames[9].x);
+    // A faster run replaces it.
+    const faster = applyRaceResult(slower.save, ev, raceSuccess("ch1-05", { bestLap: 55, totalTime: 55, ghost: g55 }));
+    expect(faster.save.eventRecords["ch1-05"].ghost?.time).toBe(55);
+    expect(faster.save.eventRecords["ch1-05"].ghost?.frames[9].x).toBe(g55.frames[9].x);
+    // A failed run stores no ghost.
+    const fresh = applyRaceResult(createNewCareer("Dev"), ev, raceSuccess("ch1-05", { success: false, bestLap: 50, totalTime: 50, ghost: g55 }));
+    expect(fresh.save.eventRecords["ch1-05"].ghost ?? null).toBeNull();
+  });
+});
