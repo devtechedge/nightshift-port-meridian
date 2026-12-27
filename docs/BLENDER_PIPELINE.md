@@ -10,7 +10,7 @@ All asset scripts are deterministic (no random module; variation is derived from
 
 | Output | Generator | Count | Totals |
 |---|---|---|---:|
-| `public/assets/cars/<id>.glb` + `<id>-lod.glb` | `blender/vehicles/generate_cars.py` + `car_shapes.py` | 24 cars (48 GLBs) | 1,364,630 main tris (49,846-67,302 per car), 317,664 LOD tris, 34,910,640 + 8,098,420 bytes |
+| `public/assets/cars/<id>.glb` + `<id>-lod.glb` | `blender/vehicles/generate_cars.py` + `car_shapes.py` | 24 cars (48 GLBs) | 1,384,310 main tris (50,666-68,122 per car), 323,737 LOD tris, 35,790,776 + 8,387,896 bytes |
 | `public/assets/cars/manifest.json` | same | 1 | 24 entries |
 | `project/nightshift_cars.blend` | same | 1 | 24 car collections + Studio |
 | `public/assets/city/<name>.glb` | `blender/world/generate_city.py` | 19 kit pieces | 84,164 tris, 4,502,752 bytes |
@@ -215,7 +215,7 @@ Body construction details:
 - LOD: same nodes/materials, under 30 % of main triangles, bounds within 5-6 cm, same wheel origins
 
 Result: **24 / 24 pass** (`qa/blender_cars_report.json`, `qa/blender_cars_report.md`):
-1,364,630 main triangles (49,846 `ardoise-rive` to 67,302 `marinelli-tessa-stradale`, mean 56,860).
+1,384,310 main triangles (50,666 `ardoise-rive` to 68,122 `marinelli-tessa-stradale`, mean 57,680).
 Six cars exceed the published `width` by 1-3 cm because their published `track/2 + wheelWidth/2`
 (tyre envelope) is wider than the published `width/2`; the body is built to the tyre envelope so the
 wheels stay inside the fenders: `okami-kaze` 1.800 m vs 1.790 m, `marinelli-tessa` 1.950 vs 1.940,
@@ -228,7 +228,7 @@ Every other car matches the published length, width and height exactly.
 For each car, copies of all 13 objects are made, a Collapse Decimate modifier is applied per node
 (Body 0.22, Glass 0.50, Interior 0.30, Wheels 0.20, BrakeDiscs/Calipers 0.35, Headlights/Taillights 0.45, Plates 0.40)
 and the decimated objects are exported with the same node and material names.
-Resulting LOD ratio: **22.8 % - 23.95 %** of main triangles (all < 30 %); 317,664 LOD triangles, 8,098,420 bytes.
+Resulting LOD ratio: **22.9 % - 24.05 %** of main triangles (all < 30 %); 323,737 LOD triangles, 8,387,896 bytes.
 The LOD keeps the wheel origins and node names so the same runtime code can load it
 (the player car uses the main GLB; AI racers, traffic and roadblocks use the LOD).
 
