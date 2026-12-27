@@ -4,22 +4,22 @@
   "blenderBuildHash": "6dba84d904e6",
   "architecture": "ARM64",
   "platform": "Windows-11-10.0.26300-SP0",
-  "generatedAt": "2026-12-27T12:08:20+00:00",
+  "generatedAt": "2026-12-27T19:51:04+00:00",
   "dataFile": "data/cars.json",
   "dataSha256": "f9e3fe7b9f091799d485ef296a765f1d915fccc055fe7da08fe916098a667c0c",
   "summary": {
     "carCount": 24,
     "passed": 24,
     "failed": 0,
-    "totalTriangles": 1364630,
-    "minTriangles": 49846,
-    "maxTriangles": 67302,
-    "meanTriangles": 56859.583333333336,
-    "totalLodTriangles": 317664,
-    "minLodRatio": 0.228,
-    "maxLodRatio": 0.2395,
-    "totalBytes": 34702544,
-    "totalLodBytes": 8022132,
+    "totalTriangles": 1384310,
+    "minTriangles": 50666,
+    "maxTriangles": 68122,
+    "meanTriangles": 57679.583333333336,
+    "totalLodTriangles": 323737,
+    "minLodRatio": 0.2289,
+    "maxLodRatio": 0.2405,
+    "totalBytes": 35790776,
+    "totalLodBytes": 8387896,
     "tolerance": {
       "length": "max(0.02 m, 1%)",
       "width": "0.035 m",
@@ -85,11 +85,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.78135, 0.58142, -1.83222], 'max': [0.78135, 1.2516, 0.7633]} Body={'min': [-0.9, 0.12671, -2.05], 'max': [0.9, 1.42, 2.13]}"
+          "detail": "Interior={'min': [-0.78135, 0.58005, -1.83222], 'max': [0.78135, 1.2516, 0.7533]} Body={'min': [-0.9, 0.12671, -2.05], 'max': [0.9, 1.42, 2.13]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=49846 (budget 30000-110000)"
+          "detail": "triangles=50666 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -101,7 +101,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=11726 main=49846 ratio=0.2352"
+          "detail": "lod=11981 main=50666 ratio=0.2365"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -139,15 +139,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 49846,
-      "vertices": 42939,
-      "bytes": 1261012,
-      "sha256": "bfa1e884d7927e24db620a343f27766598257c9dfc3636971aa1acac17a49a23",
+      "triangles": 50666,
+      "vertices": 44623,
+      "bytes": 1306356,
+      "sha256": "a0e3d3b78724ddec9c006cdb1cf2958c25c0aea6dde2ab3d9a0126bf48048a85",
       "file": "public/assets/cars/ardoise-rive.glb",
-      "lodTriangles": 11726,
-      "lodRatio": 0.2352,
-      "lodBytes": 299172,
-      "lodSha256": "59101125b33380737044713c141c5e5bf187e6605553e9402f031802f7f90d38",
+      "lodTriangles": 11981,
+      "lodRatio": 0.2365,
+      "lodBytes": 314660,
+      "lodSha256": "3556482e6bbcd7ea366a6c201a342e5b87ed778b9187e7562d48ce775cd3cf3d",
       "lodFile": "public/assets/cars/ardoise-rive-lod.glb",
       "bounds": {
         "min": [
@@ -194,7 +194,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 212,
@@ -267,13 +267,13 @@
         "Interior": {
           "min": [
             -0.78135,
-            0.58142,
+            0.58005,
             -1.83222
           ],
           "max": [
             0.78135,
             1.2516,
-            0.7633
+            0.7533
           ]
         },
         "Plate_Front": {
@@ -472,11 +472,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.78109, 0.50698, -1.73493], 'max': [0.78109, 1.13768, 0.6046]} Body={'min': [-0.91, 0.11528, -2.175], 'max': [0.91, 1.3, 2.145]}"
+          "detail": "Interior={'min': [-0.78109, 0.50561, -1.73493], 'max': [0.78109, 1.13768, 0.5946]} Body={'min': [-0.91, 0.11528, -2.175], 'max': [0.91, 1.3, 2.145]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=50640 (budget 30000-110000)"
+          "detail": "triangles=51460 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -488,7 +488,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=11897 main=50640 ratio=0.2349"
+          "detail": "lod=12143 main=51460 ratio=0.2360"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -526,15 +526,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 50640,
-      "vertices": 43510,
-      "bytes": 1278872,
-      "sha256": "be40b32daf64b545fc4b99045f92f2be9f943a79b8e6fe6aa1cb861743b87fbe",
+      "triangles": 51460,
+      "vertices": 45194,
+      "bytes": 1324220,
+      "sha256": "e867717d1446172da563d3b497882227b645af51507059a4dec1a8dc1d686bd6",
       "file": "public/assets/cars/fennec-r19.glb",
-      "lodTriangles": 11897,
-      "lodRatio": 0.2349,
-      "lodBytes": 299340,
-      "lodSha256": "363d2e4ee18cb70d7891b127fc45b88a4f2bb221528f406d4022cc16c8237807",
+      "lodTriangles": 12143,
+      "lodRatio": 0.236,
+      "lodBytes": 313696,
+      "lodSha256": "3335c1dbfe9253f580945fbbb6589e8c6d10e8725770a46d8ade0fc072022d00",
       "lodFile": "public/assets/cars/fennec-r19-lod.glb",
       "bounds": {
         "min": [
@@ -581,7 +581,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -654,13 +654,13 @@
         "Interior": {
           "min": [
             -0.78109,
-            0.50698,
+            0.50561,
             -1.73493
           ],
           "max": [
             0.78109,
             1.13768,
-            0.6046
+            0.5946
           ]
         },
         "Plate_Front": {
@@ -859,11 +859,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.78397, 0.51377, -1.83387], 'max': [0.78397, 1.15322, 0.7128]} Body={'min': [-0.89999, 0.10433, -2.27], 'max': [0.89999, 1.32, 2.19]}"
+          "detail": "Interior={'min': [-0.78397, 0.5124, -1.83387], 'max': [0.78397, 1.15322, 0.7028]} Body={'min': [-0.89999, 0.10433, -2.27], 'max': [0.89999, 1.32, 2.19]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=56566 (budget 30000-110000)"
+          "detail": "triangles=57386 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -875,7 +875,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13097 main=56566 ratio=0.2315"
+          "detail": "lod=13350 main=57386 ratio=0.2326"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -913,15 +913,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 56566,
-      "vertices": 50412,
-      "bytes": 1468576,
-      "sha256": "62e908e3e906495bd0ef0b2eb96951011dd24aed8d4cd01e0af8fa87a5720908",
+      "triangles": 57386,
+      "vertices": 52096,
+      "bytes": 1513924,
+      "sha256": "de1146489f4cf3cb54f852d76ff04bf06ade802e83558687aa1f588075fc09e9",
       "file": "public/assets/cars/okami-kaze.glb",
-      "lodTriangles": 13097,
-      "lodRatio": 0.2315,
-      "lodBytes": 334844,
-      "lodSha256": "51521caec6b25c0ea817836c6e062c5b318e22aea6b4ec8afa20e4370f4f160c",
+      "lodTriangles": 13350,
+      "lodRatio": 0.2326,
+      "lodBytes": 349972,
+      "lodSha256": "1053253ba377e7e628ebc67f8a491d12ad8cb44db88ced0ac3f4d75e3c77aaa3",
       "lodFile": "public/assets/cars/okami-kaze-lod.glb",
       "bounds": {
         "min": [
@@ -968,7 +968,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -1041,13 +1041,13 @@
         "Interior": {
           "min": [
             -0.78397,
-            0.51377,
+            0.5124,
             -1.83387
           ],
           "max": [
             0.78397,
             1.15322,
-            0.7128
+            0.7028
           ]
         },
         "Plate_Front": {
@@ -1246,11 +1246,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.85027, 0.57885, -1.71461], 'max': [0.85027, 1.21442, 0.356]} Body={'min': [-0.95998, 0.12557, -2.51], 'max': [0.95998, 1.38, 2.35]}"
+          "detail": "Interior={'min': [-0.85027, 0.57748, -1.71461], 'max': [0.85027, 1.21442, 0.346]} Body={'min': [-0.95998, 0.12557, -2.51], 'max': [0.95998, 1.38, 2.35]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=53356 (budget 30000-110000)"
+          "detail": "triangles=54176 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -1262,7 +1262,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12778 main=53356 ratio=0.2395"
+          "detail": "lod=13028 main=54176 ratio=0.2405"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -1300,15 +1300,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 53356,
-      "vertices": 46294,
-      "bytes": 1362656,
-      "sha256": "d072c2bc1c477c1d8c0d86e89312dafcc1821b75aba85007ebc945f0d78dfb6b",
+      "triangles": 54176,
+      "vertices": 47978,
+      "bytes": 1408000,
+      "sha256": "70c6b90d7194e3d2cd33731831bb36b5d0930d514d1166aa162d473774a14597",
       "file": "public/assets/cars/solis-tempest.glb",
-      "lodTriangles": 12778,
-      "lodRatio": 0.2395,
-      "lodBytes": 320444,
-      "lodSha256": "c13f70a6f514dbc4a91119134954505fa430f826fe4998e3be32503dadae62fb",
+      "lodTriangles": 13028,
+      "lodRatio": 0.2405,
+      "lodBytes": 335832,
+      "lodSha256": "851f2a9b0abac5945f52c958dc39afe9df2a3bb281f418c2567b704249f53698",
       "lodFile": "public/assets/cars/solis-tempest-lod.glb",
       "bounds": {
         "min": [
@@ -1355,7 +1355,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 1480,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 164,
@@ -1428,13 +1428,13 @@
         "Interior": {
           "min": [
             -0.85027,
-            0.57885,
+            0.57748,
             -1.71461
           ],
           "max": [
             0.85027,
             1.21442,
-            0.356
+            0.346
           ]
         },
         "Plate_Front": {
@@ -1633,11 +1633,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.8138, 0.59913, -1.80418], 'max': [0.8138, 1.26198, 0.7396]} Body={'min': [-0.93, 0.11497, -2.42], 'max': [0.93, 1.43, 2.3]}"
+          "detail": "Interior={'min': [-0.8138, 0.59776, -1.80418], 'max': [0.8138, 1.26198, 0.7296]} Body={'min': [-0.93, 0.11497, -2.42], 'max': [0.93, 1.43, 2.3]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=51312 (budget 30000-110000)"
+          "detail": "triangles=52132 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -1649,7 +1649,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12073 main=51312 ratio=0.2353"
+          "detail": "lod=12339 main=52132 ratio=0.2367"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -1687,15 +1687,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 51312,
-      "vertices": 44724,
-      "bytes": 1309304,
-      "sha256": "5b93c73b7bbb7a2bcd82aab57355697a85323886a2bdf37b2b7e1fc8242c9510",
+      "triangles": 52132,
+      "vertices": 46408,
+      "bytes": 1354644,
+      "sha256": "25aa5e0d0f24c94880c7a41ff5635096184b161691fd8b53df97b51ce016d4ae",
       "file": "public/assets/cars/halden-k4.glb",
-      "lodTriangles": 12073,
-      "lodRatio": 0.2353,
-      "lodBytes": 305204,
-      "lodSha256": "9ee16a8b6971bb41881c486001e083604c9ece765c5c41fe2946ef267832ebca",
+      "lodTriangles": 12339,
+      "lodRatio": 0.2367,
+      "lodBytes": 321256,
+      "lodSha256": "efc7ecc8aa29d5e0277905a5fadf974beb806b592b1cde51c268d47fb8fde348",
       "lodFile": "public/assets/cars/halden-k4-lod.glb",
       "bounds": {
         "min": [
@@ -1742,7 +1742,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -1815,13 +1815,13 @@
         "Interior": {
           "min": [
             -0.8138,
-            0.59913,
+            0.59776,
             -1.80418
           ],
           "max": [
             0.8138,
             1.26198,
-            0.7396
+            0.7296
           ]
         },
         "Plate_Front": {
@@ -2020,11 +2020,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.79028, 0.56746, -1.84829], 'max': [0.79028, 1.2319, 0.747]} Body={'min': [-0.91, 0.10433, -2.08], 'max': [0.91, 1.4, 2.12]}"
+          "detail": "Interior={'min': [-0.79028, 0.56609, -1.84829], 'max': [0.79028, 1.2319, 0.737]} Body={'min': [-0.91, 0.10433, -2.08], 'max': [0.91, 1.4, 2.12]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=51912 (budget 30000-110000)"
+          "detail": "triangles=52732 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -2036,7 +2036,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12219 main=51912 ratio=0.2354"
+          "detail": "lod=12471 main=52732 ratio=0.2365"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -2074,15 +2074,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 51912,
-      "vertices": 45234,
-      "bytes": 1328620,
-      "sha256": "eba61c507218116bbce0f678259287593747f63d95a97661cba8c18f29d39637",
+      "triangles": 52732,
+      "vertices": 46918,
+      "bytes": 1373960,
+      "sha256": "2014ac2d96a8e74eb16b86cade184e059f69e82d3a78f96ef45afe05cfaf8eac",
       "file": "public/assets/cars/ardoise-rive-cup.glb",
-      "lodTriangles": 12219,
-      "lodRatio": 0.2354,
-      "lodBytes": 314228,
-      "lodSha256": "99b70e813c1774add1ef03f8c79d40a5bc59204ffe621a03c81a982fe3cd6525",
+      "lodTriangles": 12471,
+      "lodRatio": 0.2365,
+      "lodBytes": 329144,
+      "lodSha256": "a3d2ba50e164e13cd6f9a5100393bd154daa54aba30b8133f73eeee7e52a4a4b",
       "lodFile": "public/assets/cars/ardoise-rive-cup-lod.glb",
       "bounds": {
         "min": [
@@ -2129,7 +2129,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 212,
@@ -2202,13 +2202,13 @@
         "Interior": {
           "min": [
             -0.79028,
-            0.56746,
+            0.56609,
             -1.84829
           ],
           "max": [
             0.79028,
             1.2319,
-            0.747
+            0.737
           ]
         },
         "Plate_Front": {
@@ -2407,11 +2407,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.78981, 0.4929, -1.72885], 'max': [0.78981, 1.11797, 0.5977]} Body={'min': [-0.91997, 0.09337, -2.195], 'max': [0.91997, 1.28, 2.145]}"
+          "detail": "Interior={'min': [-0.78981, 0.49153, -1.72885], 'max': [0.78981, 1.11797, 0.5877]} Body={'min': [-0.91997, 0.09337, -2.195], 'max': [0.91997, 1.28, 2.145]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=55914 (budget 30000-110000)"
+          "detail": "triangles=56734 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -2423,7 +2423,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13074 main=55914 ratio=0.2338"
+          "detail": "lod=13335 main=56734 ratio=0.2350"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -2461,15 +2461,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 55914,
-      "vertices": 48746,
-      "bytes": 1429132,
-      "sha256": "f00b3e7844df5a578b5ff379c5631df6007658b1b67bb43057931e2f9cf94f96",
+      "triangles": 56734,
+      "vertices": 50430,
+      "bytes": 1474484,
+      "sha256": "4f8919b65ced22658e29dde3ae63f50f37fee74936376b98aedc7af5c11cd2e8",
       "file": "public/assets/cars/fennec-r19-clubsport.glb",
-      "lodTriangles": 13074,
-      "lodRatio": 0.2338,
-      "lodBytes": 326056,
-      "lodSha256": "a22f3285c6540768618f9c788357a325a173c9fd7806a377f1e4be8cdf36af0f",
+      "lodTriangles": 13335,
+      "lodRatio": 0.235,
+      "lodBytes": 342108,
+      "lodSha256": "1b9f88592454901f42c9b1686ca88cf0ba7dfc14a1d0933bb16080a1ceb2c2fc",
       "lodFile": "public/assets/cars/fennec-r19-clubsport-lod.glb",
       "bounds": {
         "min": [
@@ -2516,7 +2516,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -2589,13 +2589,13 @@
         "Interior": {
           "min": [
             -0.78981,
-            0.4929,
+            0.49153,
             -1.72885
           ],
           "max": [
             0.78981,
             1.11797,
-            0.5977
+            0.5877
           ]
         },
         "Plate_Front": {
@@ -2794,11 +2794,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.81085, 0.52769, -1.88892], 'max': [0.81085, 1.17291, 0.7144]} Body={'min': [-0.93, 0.10393, -2.35], 'max': [0.93, 1.34, 2.23]}"
+          "detail": "Interior={'min': [-0.81085, 0.52632, -1.88892], 'max': [0.81085, 1.17291, 0.7044]} Body={'min': [-0.93, 0.10393, -2.35], 'max': [0.93, 1.34, 2.23]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=55830 (budget 30000-110000)"
+          "detail": "triangles=56650 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -2810,7 +2810,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13048 main=55830 ratio=0.2337"
+          "detail": "lod=13302 main=56650 ratio=0.2348"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -2848,15 +2848,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 55830,
-      "vertices": 49012,
-      "bytes": 1435076,
-      "sha256": "04a5ceab7c1fc34019667ef68d81e8321246942d7a06d2395497cb7e7b1c89fc",
+      "triangles": 56650,
+      "vertices": 50696,
+      "bytes": 1480420,
+      "sha256": "6a79ed6f58b9e78817530ebc536b7940c1c7fd9ec6d5c54494ea3fa16fdcebc5",
       "file": "public/assets/cars/okami-raijin.glb",
-      "lodTriangles": 13048,
-      "lodRatio": 0.2337,
-      "lodBytes": 329720,
-      "lodSha256": "db687a6186d747461ff2767f536342275945d84b3068d3cae4c7cb2d76dcda72",
+      "lodTriangles": 13302,
+      "lodRatio": 0.2348,
+      "lodBytes": 344928,
+      "lodSha256": "a3bc7aafa24a85d292f3075ab3cdcf4e0e3a835e479e0c89591b4794fbff2cd6",
       "lodFile": "public/assets/cars/okami-raijin-lod.glb",
       "bounds": {
         "min": [
@@ -2903,7 +2903,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -2976,13 +2976,13 @@
         "Interior": {
           "min": [
             -0.81085,
-            0.52769,
+            0.52632,
             -1.88892
           ],
           "max": [
             0.81085,
             1.17291,
-            0.7144
+            0.7044
           ]
         },
         "Plate_Front": {
@@ -3181,11 +3181,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.86338, 0.58026, -2.10595], 'max': [0.86338, 1.24014, 0.9354]} Body={'min': [-0.96999, 0.12507, -2.485], 'max': [0.96999, 1.4, 2.335]}"
+          "detail": "Interior={'min': [-0.86338, 0.57889, -2.10595], 'max': [0.86338, 1.24014, 0.9254]} Body={'min': [-0.96999, 0.12507, -2.485], 'max': [0.96999, 1.4, 2.335]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=55492 (budget 30000-110000)"
+          "detail": "triangles=56312 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -3197,7 +3197,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12836 main=55492 ratio=0.2313"
+          "detail": "lod=13096 main=56312 ratio=0.2326"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -3235,15 +3235,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 55492,
-      "vertices": 48540,
-      "bytes": 1414472,
-      "sha256": "3bd5defeb66ba77c59659ca8316f0bdf86dc8acf22ff580b08422c34e2643b1b",
+      "triangles": 56312,
+      "vertices": 50224,
+      "bytes": 1459804,
+      "sha256": "80e74ba73f08b02b43bd70bb7ec3a44d5d5752d0c7e9441c4e0c556c98241fbc",
       "file": "public/assets/cars/lumin-arc.glb",
-      "lodTriangles": 12836,
-      "lodRatio": 0.2313,
-      "lodBytes": 319864,
-      "lodSha256": "27f2a07b8cc948bf84507888d2c92af541347df75f034d2ae44e825d8aad5fe8",
+      "lodTriangles": 13096,
+      "lodRatio": 0.2326,
+      "lodBytes": 335828,
+      "lodSha256": "933e500131af15b9adee5a2115e50342143382702775fc79fc7721541ef0927d",
       "lodFile": "public/assets/cars/lumin-arc-lod.glb",
       "bounds": {
         "min": [
@@ -3290,7 +3290,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 84,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 224,
@@ -3363,13 +3363,13 @@
         "Interior": {
           "min": [
             -0.86338,
-            0.58026,
+            0.57889,
             -2.10595
           ],
           "max": [
             0.86338,
             1.24014,
-            0.9354
+            0.9254
           ]
         },
         "Plate_Front": {
@@ -3568,11 +3568,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.82273, 0.59285, -2.15355], 'max': [0.82273, 1.25217, 0.7268]} Body={'min': [-0.935, 0.11497, -2.46], 'max': [0.935, 1.42, 2.3]}"
+          "detail": "Interior={'min': [-0.82273, 0.59148, -2.15355], 'max': [0.82273, 1.25217, 0.7168]} Body={'min': [-0.935, 0.11497, -2.46], 'max': [0.935, 1.42, 2.3]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=55420 (budget 30000-110000)"
+          "detail": "triangles=56240 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -3584,7 +3584,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12919 main=55420 ratio=0.2331"
+          "detail": "lod=13175 main=56240 ratio=0.2343"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -3622,15 +3622,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 55420,
-      "vertices": 47725,
-      "bytes": 1398668,
-      "sha256": "ce0418231d08a1f65635674e24c5248ea71c6870c9a40dd3111ef2c54eb2cc71",
+      "triangles": 56240,
+      "vertices": 49409,
+      "bytes": 1444012,
+      "sha256": "4e7f4463e32f9f65398b030cb8e2c0fa0b20ad74896c045264aa0bfbc59aff1f",
       "file": "public/assets/cars/halden-k4-touring.glb",
-      "lodTriangles": 12919,
-      "lodRatio": 0.2331,
-      "lodBytes": 326640,
-      "lodSha256": "9304b12d41d5121dff7902d35f1f8199ad9a344b2bc3cf3a269a190e12ef615f",
+      "lodTriangles": 13175,
+      "lodRatio": 0.2343,
+      "lodBytes": 342252,
+      "lodSha256": "85739a12c6f3660e36b6ab502750d95c3826937a21b5e82976502ee4f3e0c5e1",
       "lodFile": "public/assets/cars/halden-k4-touring-lod.glb",
       "bounds": {
         "min": [
@@ -3677,7 +3677,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -3750,13 +3750,13 @@
         "Interior": {
           "min": [
             -0.82273,
-            0.59285,
+            0.59148,
             -2.15355
           ],
           "max": [
             0.82273,
             1.25217,
-            0.7268
+            0.7168
           ]
         },
         "Plate_Front": {
@@ -3955,11 +3955,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.8242, 0.51851, -1.83411], 'max': [0.8242, 1.15725, 0.5708]} Body={'min': [-0.95999, 0.10378, -2.4], 'max': [0.95999, 1.32, 2.32]}"
+          "detail": "Interior={'min': [-0.8242, 0.51713, -1.83411], 'max': [0.8242, 1.15725, 0.5608]} Body={'min': [-0.95999, 0.10378, -2.4], 'max': [0.95999, 1.32, 2.32]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=58120 (budget 30000-110000)"
+          "detail": "triangles=58940 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -3971,7 +3971,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13556 main=58120 ratio=0.2332"
+          "detail": "lod=13807 main=58940 ratio=0.2343"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -4009,15 +4009,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 58120,
-      "vertices": 50034,
-      "bytes": 1464796,
-      "sha256": "a3df455f40b0ea89a68c24d14bfe5e1e384ecf7da3d8e4fd0b8e20c9c7e7724b",
+      "triangles": 58940,
+      "vertices": 51718,
+      "bytes": 1510144,
+      "sha256": "bf722d872aabec9339052dd223fd14a28ad59a6a2a560e392bee93bc1a16c70a",
       "file": "public/assets/cars/kestrel-sable-gt.glb",
-      "lodTriangles": 13556,
-      "lodRatio": 0.2332,
-      "lodBytes": 344048,
-      "lodSha256": "87c74f14293e5f44fbc6b26402a4104c8989e86a97d63a9c92b2285ee8065246",
+      "lodTriangles": 13807,
+      "lodRatio": 0.2343,
+      "lodBytes": 359028,
+      "lodSha256": "05840b0deb01c5e461c6568f19b6b29a5dd99660889428ed6a3d550b37c45743",
       "lodFile": "public/assets/cars/kestrel-sable-gt-lod.glb",
       "bounds": {
         "min": [
@@ -4064,7 +4064,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 784,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -4137,13 +4137,13 @@
         "Interior": {
           "min": [
             -0.8242,
-            0.51851,
+            0.51713,
             -1.83411
           ],
           "max": [
             0.8242,
             1.15725,
-            0.5708
+            0.5608
           ]
         },
         "Plate_Front": {
@@ -4342,11 +4342,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.85965, 0.5646, -1.74159], 'max': [0.85965, 1.19471, 0.348]} Body={'min': [-0.97, 0.11467, -2.53], 'max': [0.97, 1.36, 2.35]}"
+          "detail": "Interior={'min': [-0.85965, 0.56323, -1.74159], 'max': [0.85965, 1.19471, 0.338]} Body={'min': [-0.97, 0.11467, -2.53], 'max': [0.97, 1.36, 2.35]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=55680 (budget 30000-110000)"
+          "detail": "triangles=56500 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -4358,7 +4358,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13240 main=55680 ratio=0.2378"
+          "detail": "lod=13497 main=56500 ratio=0.2389"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -4396,15 +4396,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 55680,
-      "vertices": 47483,
-      "bytes": 1400660,
-      "sha256": "93e26783491b657b2d22edb0b14cc147f22f2dead62f9a183db6a2dbc57d4fa3",
+      "triangles": 56500,
+      "vertices": 49167,
+      "bytes": 1446004,
+      "sha256": "9cb5034a79ab97a6a291951a182fc9058d1546e4192ee45a8886118dc56e1b56",
       "file": "public/assets/cars/solis-tempest-gt.glb",
-      "lodTriangles": 13240,
-      "lodRatio": 0.2378,
-      "lodBytes": 331380,
-      "lodSha256": "8649d8c23aab4b846aa266de618a7124e6a9b50de62d16eed160685ce9e6d57c",
+      "lodTriangles": 13497,
+      "lodRatio": 0.2389,
+      "lodBytes": 346928,
+      "lodSha256": "ab044f7850b8e18dbe46a94fd913e696397bd850dfecb1838ba05f98f6dfbeaf",
       "lodFile": "public/assets/cars/solis-tempest-gt-lod.glb",
       "bounds": {
         "min": [
@@ -4451,7 +4451,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 1480,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 164,
@@ -4524,13 +4524,13 @@
         "Interior": {
           "min": [
             -0.85965,
-            0.5646,
+            0.56323,
             -1.74159
           ],
           "max": [
             0.85965,
             1.19471,
-            0.348
+            0.338
           ]
         },
         "Plate_Front": {
@@ -4729,11 +4729,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.8258, 0.51726, -1.49851], 'max': [0.8258, 1.12777, 0.6528]} Body={'min': [-0.97498, 0.09243, -2.32], 'max': [0.97498, 1.2, 2.26]}"
+          "detail": "Interior={'min': [-0.8258, 0.51589, -1.49851], 'max': [0.8258, 1.12777, 0.6428]} Body={'min': [-0.97498, 0.09243, -2.32], 'max': [0.97498, 1.2, 2.26]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=57784 (budget 30000-110000)"
+          "detail": "triangles=58604 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -4745,7 +4745,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13312 main=57784 ratio=0.2304"
+          "detail": "lod=13563 main=58604 ratio=0.2314"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -4783,15 +4783,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 57784,
-      "vertices": 49941,
-      "bytes": 1463992,
-      "sha256": "53cf25118e6593d65df7ac1fe3947dc800b98098ea43fba46180c334adefade1",
+      "triangles": 58604,
+      "vertices": 51625,
+      "bytes": 1509340,
+      "sha256": "39d730c5c7b145be4787103f35d2febaf262b86b9fa02036c887c93c84c3c442",
       "file": "public/assets/cars/marinelli-tessa.glb",
-      "lodTriangles": 13312,
-      "lodRatio": 0.2304,
-      "lodBytes": 339112,
-      "lodSha256": "2fdf76d047f002614f36f7dac05cbe6a1df9e8ff2cc37a5e41ba5901baa456a4",
+      "lodTriangles": 13563,
+      "lodRatio": 0.2314,
+      "lodBytes": 354140,
+      "lodSha256": "1609b23c14f921c7b99c59ffdc6eb84448031dd59cf31b00af3376866792d2ff",
       "lodFile": "public/assets/cars/marinelli-tessa-lod.glb",
       "bounds": {
         "min": [
@@ -4838,7 +4838,7 @@
         "Calipers": 1456,
         "Glass": 1256,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 128,
@@ -4911,13 +4911,13 @@
         "Interior": {
           "min": [
             -0.8258,
-            0.51726,
+            0.51589,
             -1.49851
           ],
           "max": [
             0.8258,
             1.12777,
-            0.6528
+            0.6428
           ]
         },
         "Plate_Front": {
@@ -5116,11 +5116,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.83521, 0.49298, -1.92401], 'max': [0.83521, 1.11798, 0.5854]} Body={'min': [-0.96997, 0.09266, -2.43], 'max': [0.96997, 1.28, 2.25]}"
+          "detail": "Interior={'min': [-0.83521, 0.49161, -1.92401], 'max': [0.83521, 1.11798, 0.5754]} Body={'min': [-0.96997, 0.09266, -2.43], 'max': [0.96997, 1.28, 2.25]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=55562 (budget 30000-110000)"
+          "detail": "triangles=56382 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -5132,7 +5132,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12957 main=55562 ratio=0.2332"
+          "detail": "lod=13206 main=56382 ratio=0.2342"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -5170,15 +5170,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 55562,
-      "vertices": 47791,
-      "bytes": 1404168,
-      "sha256": "280d7755ac5e7dff15f0591e4d26441998df7348358b5e0775cf1a65a7112847",
+      "triangles": 56382,
+      "vertices": 49475,
+      "bytes": 1449508,
+      "sha256": "d51701c05702f6c7fffb03332af62573c62fe428b92fe97378e730fc5a279654",
       "file": "public/assets/cars/kestrel-sable-rs.glb",
-      "lodTriangles": 12957,
-      "lodRatio": 0.2332,
-      "lodBytes": 330064,
-      "lodSha256": "b87706e27e6cd1ac5160a8af40d9d386eba24a7898996d23112f927c314eb4dd",
+      "lodTriangles": 13206,
+      "lodRatio": 0.2342,
+      "lodBytes": 345084,
+      "lodSha256": "9fb5f034626c006154b72d35d74d2309424a3021c27d10ea08abcbaa13bba390",
       "lodFile": "public/assets/cars/kestrel-sable-rs-lod.glb",
       "bounds": {
         "min": [
@@ -5225,7 +5225,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -5298,13 +5298,13 @@
         "Interior": {
           "min": [
             -0.83521,
-            0.49298,
+            0.49161,
             -1.92401
           ],
           "max": [
             0.83521,
             1.11798,
-            0.5854
+            0.5754
           ]
         },
         "Plate_Front": {
@@ -5503,11 +5503,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.84323, 0.5325, -1.94929], 'max': [0.84323, 1.17695, 0.5388]} Body={'min': [-0.97998, 0.10343, -2.56], 'max': [0.97998, 1.34, 2.36]}"
+          "detail": "Interior={'min': [-0.84323, 0.53113, -1.94929], 'max': [0.84323, 1.17695, 0.5288]} Body={'min': [-0.97998, 0.10343, -2.56], 'max': [0.97998, 1.34, 2.36]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=54652 (budget 30000-110000)"
+          "detail": "triangles=55472 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -5519,7 +5519,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=12826 main=54652 ratio=0.2347"
+          "detail": "lod=13081 main=55472 ratio=0.2358"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -5557,15 +5557,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 54652,
-      "vertices": 46617,
-      "bytes": 1369956,
-      "sha256": "ce26df3f71626939a8b9362494ae4cfae0edb4c39153c42d4e3a6b695d029971",
+      "triangles": 55472,
+      "vertices": 48301,
+      "bytes": 1415296,
+      "sha256": "2566f74ca838e4674573e161e0e83cd1c04ef118c71028b70bf318a99e4a3893",
       "file": "public/assets/cars/blackwell-regent.glb",
-      "lodTriangles": 12826,
-      "lodRatio": 0.2347,
-      "lodBytes": 323700,
-      "lodSha256": "60db17346886e3e019249497aaa5a5ad97fa12e91cbfd426af6eb0c562e31f3b",
+      "lodTriangles": 13081,
+      "lodRatio": 0.2358,
+      "lodBytes": 338984,
+      "lodSha256": "1b71de000ec737b73ec0d1aa040150507c357afbad9c7cabc4d7c0ce559a550e",
       "lodFile": "public/assets/cars/blackwell-regent-lod.glb",
       "bounds": {
         "min": [
@@ -5612,7 +5612,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 784,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -5685,13 +5685,13 @@
         "Interior": {
           "min": [
             -0.84323,
-            0.5325,
+            0.53113,
             -1.94929
           ],
           "max": [
             0.84323,
             1.17695,
-            0.5388
+            0.5288
           ]
         },
         "Plate_Front": {
@@ -5890,11 +5890,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.87264, 0.55211, -2.13875], 'max': [0.87264, 1.20073, 0.9242]} Body={'min': [-0.97999, 0.1142, -2.525], 'max': [0.97999, 1.36, 2.335]}"
+          "detail": "Interior={'min': [-0.87264, 0.55074, -2.13875], 'max': [0.87264, 1.20073, 0.9142]} Body={'min': [-0.97999, 0.1142, -2.525], 'max': [0.97999, 1.36, 2.335]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=58376 (budget 30000-110000)"
+          "detail": "triangles=59196 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -5906,7 +5906,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13419 main=58376 ratio=0.2299"
+          "detail": "lod=13677 main=59196 ratio=0.2310"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -5944,15 +5944,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 58376,
-      "vertices": 50104,
-      "bytes": 1463872,
-      "sha256": "936e606b707863c945c33499a7c34184f4aec94ffd52af9cacbc045ee70e462d",
+      "triangles": 59196,
+      "vertices": 51788,
+      "bytes": 1509212,
+      "sha256": "6b3abc32d736d0418e3ee7f5d9c964133276cf2fff7b6607b1c040b99c8743d4",
       "file": "public/assets/cars/lumin-arc-apex.glb",
-      "lodTriangles": 13419,
-      "lodRatio": 0.2299,
-      "lodBytes": 331132,
-      "lodSha256": "0c04c9d6311be19fc4b54d25b8619765ce1646b621e6d1f44fff3c6d976dade8",
+      "lodTriangles": 13677,
+      "lodRatio": 0.231,
+      "lodBytes": 346748,
+      "lodSha256": "49ba1f1f7c0405efbdfdce7ec42f492ab93a6b9c27c069f875ea1231c0b2aae2",
       "lodFile": "public/assets/cars/lumin-arc-apex-lod.glb",
       "bounds": {
         "min": [
@@ -5999,7 +5999,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 84,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 224,
@@ -6072,13 +6072,13 @@
         "Interior": {
           "min": [
             -0.87264,
-            0.55211,
+            0.55074,
             -2.13875
           ],
           "max": [
             0.87264,
             1.20073,
-            0.9242
+            0.9142
           ]
         },
         "Plate_Front": {
@@ -6277,11 +6277,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.84825, 0.50212, -1.57786], 'max': [0.84825, 1.11263, 0.6424]} Body={'min': [-1.0, 0.0921, -2.37], 'max': [1.0, 1.18, 2.27]}"
+          "detail": "Interior={'min': [-0.84825, 0.50075, -1.57786], 'max': [0.84825, 1.11263, 0.6324]} Body={'min': [-1.0, 0.0921, -2.37], 'max': [1.0, 1.18, 2.27]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=61148 (budget 30000-110000)"
+          "detail": "triangles=61968 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -6293,7 +6293,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=14030 main=61148 ratio=0.2294"
+          "detail": "lod=14275 main=61968 ratio=0.2304"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -6331,15 +6331,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 61148,
-      "vertices": 53637,
-      "bytes": 1565508,
-      "sha256": "0aba5fc8289338f0f9397044c5f8c00eedf27d262a7418c1c6c130810672f478",
+      "triangles": 61968,
+      "vertices": 55321,
+      "bytes": 1610852,
+      "sha256": "66e0f184dc7700f5c31cba741fefbfb7fceaed4e1954f3a6341ca911b1288d16",
       "file": "public/assets/cars/veyra-corsa.glb",
-      "lodTriangles": 14030,
-      "lodRatio": 0.2294,
-      "lodBytes": 353168,
-      "lodSha256": "cea7a8db1230f84e57623bd31dd86fdcfc5efdd99308d0182ca8774b7f9fd80c",
+      "lodTriangles": 14275,
+      "lodRatio": 0.2304,
+      "lodBytes": 368104,
+      "lodSha256": "88b8eda8ebf1c8ea786b182f9a4a26bb8ef6bcc3a840af9b5afb7015bf27c6b3",
       "lodFile": "public/assets/cars/veyra-corsa-lod.glb",
       "bounds": {
         "min": [
@@ -6386,7 +6386,7 @@
         "Calipers": 1456,
         "Glass": 1256,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 128,
@@ -6459,13 +6459,13 @@
         "Interior": {
           "min": [
             -0.84825,
-            0.50212,
+            0.50075,
             -1.57786
           ],
           "max": [
             0.84825,
             1.11263,
-            0.6424
+            0.6324
           ]
         },
         "Plate_Front": {
@@ -6664,11 +6664,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.84353, 0.50201, -1.53584], 'max': [0.84353, 1.11251, 0.646]} Body={'min': [-0.99499, 0.08666, -2.34], 'max': [0.99499, 1.18, 2.26]}"
+          "detail": "Interior={'min': [-0.84353, 0.50064, -1.53584], 'max': [0.84353, 1.11251, 0.636]} Body={'min': [-0.99499, 0.08666, -2.34], 'max': [0.99499, 1.18, 2.26]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=67302 (budget 30000-110000)"
+          "detail": "triangles=68122 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -6680,7 +6680,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=15347 main=67302 ratio=0.2280"
+          "detail": "lod=15596 main=68122 ratio=0.2289"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -6718,15 +6718,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 67302,
-      "vertices": 59734,
-      "bytes": 1736688,
-      "sha256": "5933eff02b0a57dda72a6916c39f3516d332df7a87d3323b84b00eb083167a95",
+      "triangles": 68122,
+      "vertices": 61418,
+      "bytes": 1782032,
+      "sha256": "2350721dea5e5b1ac88b9841a15145697be40b256b6e93e9ae67d790649ea843",
       "file": "public/assets/cars/marinelli-tessa-stradale.glb",
-      "lodTriangles": 15347,
-      "lodRatio": 0.228,
-      "lodBytes": 388628,
-      "lodSha256": "32aa3b6a0a2684855f0ea464740023fd20cbe7c35a0755bca445d911d350e76d",
+      "lodTriangles": 15596,
+      "lodRatio": 0.2289,
+      "lodBytes": 403640,
+      "lodSha256": "de26077cc0bd65aa1b8f372bbce456244201b9d94439c539e752ef91142dee7e",
       "lodFile": "public/assets/cars/marinelli-tessa-stradale-lod.glb",
       "bounds": {
         "min": [
@@ -6773,7 +6773,7 @@
         "Calipers": 1456,
         "Glass": 1256,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 128,
@@ -6846,13 +6846,13 @@
         "Interior": {
           "min": [
             -0.84353,
-            0.50201,
+            0.50064,
             -1.53584
           ],
           "max": [
             0.84353,
             1.11251,
-            0.646
+            0.636
           ]
         },
         "Plate_Front": {
@@ -7051,11 +7051,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.8399, 0.46495, -1.85785], 'max': [0.8399, 1.07858, 0.5744]} Body={'min': [-0.975, 0.09266, -2.31], 'max': [0.975, 1.24, 2.17]}"
+          "detail": "Interior={'min': [-0.8399, 0.46358, -1.85785], 'max': [0.8399, 1.07858, 0.5644]} Body={'min': [-0.975, 0.09266, -2.31], 'max': [0.975, 1.24, 2.17]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=58482 (budget 30000-110000)"
+          "detail": "triangles=59302 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -7067,7 +7067,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13636 main=58482 ratio=0.2332"
+          "detail": "lod=13880 main=59302 ratio=0.2341"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -7105,15 +7105,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 58482,
-      "vertices": 50606,
-      "bytes": 1484216,
-      "sha256": "ed5d2291169f3c668683c6beb06846063b2c51d1bc31fd7511d444cd04725a4b",
+      "triangles": 59302,
+      "vertices": 52290,
+      "bytes": 1529560,
+      "sha256": "ebba5167afc5a2caad13d2a2ddeb1059d76b62f36e7b07ccb9388b839917c166",
       "file": "public/assets/cars/fennec-r19-gtp.glb",
-      "lodTriangles": 13636,
-      "lodRatio": 0.2332,
-      "lodBytes": 348432,
-      "lodSha256": "654471b4b06980a1f476042c59723f4f3fb2a73f93a68ededc7bcf0542d0136e",
+      "lodTriangles": 13880,
+      "lodRatio": 0.2341,
+      "lodBytes": 362676,
+      "lodSha256": "0b96a458f75e40d56c4712694c3134431cbfba2f26ddb467cfa8f8a57ec4ac85",
       "lodFile": "public/assets/cars/fennec-r19-gtp-lod.glb",
       "bounds": {
         "min": [
@@ -7160,7 +7160,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -7233,13 +7233,13 @@
         "Interior": {
           "min": [
             -0.8399,
-            0.46495,
+            0.46358,
             -1.85785
           ],
           "max": [
             0.8399,
             1.07858,
-            0.5744
+            0.5644
           ]
         },
         "Plate_Front": {
@@ -7438,11 +7438,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.88194, 0.52406, -2.12207], 'max': [0.88194, 1.16133, 0.9216]} Body={'min': [-0.98999, 0.10332, -2.47], 'max': [0.98999, 1.32, 2.31]}"
+          "detail": "Interior={'min': [-0.88194, 0.52269, -2.12207], 'max': [0.88194, 1.16133, 0.9116]} Body={'min': [-0.98999, 0.10332, -2.47], 'max': [0.98999, 1.32, 2.31]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=56852 (budget 30000-110000)"
+          "detail": "triangles=57672 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -7454,7 +7454,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13137 main=56852 ratio=0.2311"
+          "detail": "lod=13389 main=57672 ratio=0.2322"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -7492,15 +7492,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 56852,
-      "vertices": 49429,
-      "bytes": 1441608,
-      "sha256": "e3ea18fcf2343434a91447d10f44fad7d4c0a2ad896446c3df729efd170017a8",
+      "triangles": 57672,
+      "vertices": 51113,
+      "bytes": 1486948,
+      "sha256": "d0d2e74985e2e08197a382418c523cf8f8fc2246a0d6b78587c2bd45eb964f61",
       "file": "public/assets/cars/tarn-vind.glb",
-      "lodTriangles": 13137,
-      "lodRatio": 0.2311,
-      "lodBytes": 325812,
-      "lodSha256": "2a6ebd402eda6e6936c06711cfe86518ef175721a5e353d7ac6b4d3a7de44d7a",
+      "lodTriangles": 13389,
+      "lodRatio": 0.2322,
+      "lodBytes": 340956,
+      "lodSha256": "5914b55ede36d58185899ab8afec15265b42b79e1d248c059a877f49d8aeda96",
       "lodFile": "public/assets/cars/tarn-vind-lod.glb",
       "bounds": {
         "min": [
@@ -7547,7 +7547,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 84,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 224,
@@ -7620,13 +7620,13 @@
         "Interior": {
           "min": [
             -0.88194,
-            0.52406,
+            0.52269,
             -2.12207
           ],
           "max": [
             0.88194,
             1.16133,
-            0.9216
+            0.9116
           ]
         },
         "Plate_Front": {
@@ -7825,11 +7825,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.86195, 0.51861, -2.00202], 'max': [0.86195, 1.15726, 0.5316]} Body={'min': [-1.0, 0.09255, -2.58], 'max': [1.0, 1.32, 2.36]}"
+          "detail": "Interior={'min': [-0.86195, 0.51724, -2.00202], 'max': [0.86195, 1.15726, 0.5216]} Body={'min': [-1.0, 0.09255, -2.58], 'max': [1.0, 1.32, 2.36]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=60308 (budget 30000-110000)"
+          "detail": "triangles=61128 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -7841,7 +7841,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=14105 main=60308 ratio=0.2339"
+          "detail": "lod=14365 main=61128 ratio=0.2350"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -7879,15 +7879,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 60308,
-      "vertices": 52220,
-      "bytes": 1529032,
-      "sha256": "a5b5c46cb7009a438ea5d94e8552f2877c893525f614e88326e21c16aab54126",
+      "triangles": 61128,
+      "vertices": 53904,
+      "bytes": 1574376,
+      "sha256": "4de5458f7b88ecc79728aa14e4a1cc80491466bae8a92624fa735bc0a1199b23",
       "file": "public/assets/cars/blackwell-regent-speed.glb",
-      "lodTriangles": 14105,
-      "lodRatio": 0.2339,
-      "lodBytes": 355544,
-      "lodSha256": "f953396c2d318bde8be76ab9f9b82de3895aa5ddf3513566789a07cfa7407b87",
+      "lodTriangles": 14365,
+      "lodRatio": 0.235,
+      "lodBytes": 371512,
+      "lodSha256": "8c6a671fc0451b77e1046bfe81d6c2c27e6c69411bf56a279a5b9787b701c4e4",
       "lodFile": "public/assets/cars/blackwell-regent-speed-lod.glb",
       "bounds": {
         "min": [
@@ -7934,7 +7934,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 784,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 200,
@@ -8007,13 +8007,13 @@
         "Interior": {
           "min": [
             -0.86195,
-            0.51861,
+            0.51724,
             -2.00202
           ],
           "max": [
             0.86195,
             1.15726,
-            0.5316
+            0.5216
           ]
         },
         "Plate_Front": {
@@ -8212,11 +8212,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.85438, 0.48105, -1.48479], 'max': [0.85438, 1.09156, 0.5944]} Body={'min': [-1.02, 0.08093, -2.4], 'max': [1.02, 1.12, 2.32]}"
+          "detail": "Interior={'min': [-0.85438, 0.47968, -1.48479], 'max': [0.85438, 1.09156, 0.5844]} Body={'min': [-1.02, 0.08093, -2.4], 'max': [1.02, 1.12, 2.32]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=64202 (budget 30000-110000)"
+          "detail": "triangles=65022 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -8228,7 +8228,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=14712 main=64202 ratio=0.2292"
+          "detail": "lod=14961 main=65022 ratio=0.2301"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -8266,15 +8266,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 64202,
-      "vertices": 56153,
-      "bytes": 1638772,
-      "sha256": "d889b518448f341a4ea6033c3794e1f964d9305f414719c3bb8ab4ee2ba8f361",
+      "triangles": 65022,
+      "vertices": 57837,
+      "bytes": 1684112,
+      "sha256": "227854530c278926ef35e2e015dee3298c42f9991d5e7aa1719d11011ef59a83",
       "file": "public/assets/cars/aurelis-nerva.glb",
-      "lodTriangles": 14712,
-      "lodRatio": 0.2292,
-      "lodBytes": 372848,
-      "lodSha256": "93d7f76640287d618b12a4136e0e3e4f1f37963a0d6d76e6517d9fa10e71fc1b",
+      "lodTriangles": 14961,
+      "lodRatio": 0.2301,
+      "lodBytes": 387624,
+      "lodSha256": "4c65374d571f5b59a38cb44c98d24ead571205e28a9eefabdb5a8e50e8209a9d",
       "lodFile": "public/assets/cars/aurelis-nerva-lod.glb",
       "bounds": {
         "min": [
@@ -8321,7 +8321,7 @@
         "Calipers": 1456,
         "Glass": 1256,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 224,
@@ -8394,13 +8394,13 @@
         "Interior": {
           "min": [
             -0.85438,
-            0.48105,
+            0.47968,
             -1.48479
           ],
           "max": [
             0.85438,
             1.09156,
-            0.5944
+            0.5844
           ]
         },
         "Plate_Front": {
@@ -8599,11 +8599,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.9047, 0.48183, -2.15157], 'max': [0.9047, 1.10222, 0.9248]} Body={'min': [-1.01498, 0.09213, -2.51], 'max': [1.01498, 1.26, 2.33]}"
+          "detail": "Interior={'min': [-0.9047, 0.48046, -2.15157], 'max': [0.9047, 1.10222, 0.9148]} Body={'min': [-1.01498, 0.09213, -2.51], 'max': [1.01498, 1.26, 2.33]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=56780 (budget 30000-110000)"
+          "detail": "triangles=57600 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -8615,7 +8615,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=13173 main=56780 ratio=0.2320"
+          "detail": "lod=13423 main=57600 ratio=0.2330"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -8653,15 +8653,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 56780,
-      "vertices": 48846,
-      "bytes": 1431484,
-      "sha256": "18541fa4e3eedcea55868b6e67200a8d43d686e686fe4f56df9eb02b3541321d",
+      "triangles": 57600,
+      "vertices": 50530,
+      "bytes": 1476824,
+      "sha256": "5bd907c56b8ba447c53cd5cf89d6d911798e4d7fb05768c5f00d4b93c92b2ad2",
       "file": "public/assets/cars/tarn-storm.glb",
-      "lodTriangles": 13173,
-      "lodRatio": 0.232,
-      "lodBytes": 329720,
-      "lodSha256": "2d428265623f66124a815a581176cbeececc3804c4d85042bbd99d649f652413",
+      "lodTriangles": 13423,
+      "lodRatio": 0.233,
+      "lodBytes": 344672,
+      "lodSha256": "ad32ca800f9a8ebc8ad6cb4df70db15a1c61e4b01acc1f1b245b138f70e56939",
       "lodFile": "public/assets/cars/tarn-storm-lod.glb",
       "bounds": {
         "min": [
@@ -8708,7 +8708,7 @@
         "Calipers": 1456,
         "Glass": 1688,
         "Headlights": 84,
-        "Interior": 992,
+        "Interior": 1812,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 224,
@@ -8781,13 +8781,13 @@
         "Interior": {
           "min": [
             -0.9047,
-            0.48183,
+            0.48046,
             -2.15157
           ],
           "max": [
             0.9047,
             1.10222,
-            0.9248
+            0.9148
           ]
         },
         "Plate_Front": {
@@ -8986,11 +8986,11 @@
         },
         "interiorEnclosedByBody": {
           "ok": true,
-          "detail": "Interior={'min': [-0.86284, 0.46518, -1.47891], 'max': [0.86284, 1.07569, 0.5902]} Body={'min': [-1.02999, 0.08093, -2.43], 'max': [1.02999, 1.1, 2.33]}"
+          "detail": "Interior={'min': [-0.86284, 0.46381, -1.47891], 'max': [0.86284, 1.07569, 0.5802]} Body={'min': [-1.02999, 0.08093, -2.43], 'max': [1.02999, 1.1, 2.33]}"
         },
         "triangleBudget": {
           "ok": true,
-          "detail": "triangles=63094 (budget 30000-110000)"
+          "detail": "triangles=63914 (budget 30000-110000)"
         },
         "lodNodes": {
           "ok": true,
@@ -9002,7 +9002,7 @@
         },
         "lodTrianglesUnder30pct": {
           "ok": true,
-          "detail": "lod=14547 main=63094 ratio=0.2306"
+          "detail": "lod=14797 main=63914 ratio=0.2315"
         },
         "lodWheelOrigins": {
           "ok": true,
@@ -9040,15 +9040,15 @@
         "height": 0.0,
         "minY": 0.0
       },
-      "triangles": 63094,
-      "vertices": 55396,
-      "bytes": 1621404,
-      "sha256": "99e6b8e29352c4e7d961599d798f643356ded00071d60c7c6a2d2bb6db5d0de4",
+      "triangles": 63914,
+      "vertices": 57080,
+      "bytes": 1666744,
+      "sha256": "e7bb5c4257d89090824d1b0cd8dab97f135bb1e5cba1f8bcc50feacd04f323d1",
       "file": "public/assets/cars/veyra-merlino.glb",
-      "lodTriangles": 14547,
-      "lodRatio": 0.2306,
-      "lodBytes": 373032,
-      "lodSha256": "bcaa759ca95cd2f3fc9cd6c59a544537450bebf5fb0b58e347d299ad6192c4d0",
+      "lodTriangles": 14797,
+      "lodRatio": 0.2315,
+      "lodBytes": 388124,
+      "lodSha256": "a6dd20916bb5c7b11420b0097260a3ff2ada4f3a47a170242318045cd5a76593",
       "lodFile": "public/assets/cars/veyra-merlino-lod.glb",
       "bounds": {
         "min": [
@@ -9095,7 +9095,7 @@
         "Calipers": 1456,
         "Glass": 1256,
         "Headlights": 432,
-        "Interior": 968,
+        "Interior": 1788,
         "Plate_Front": 24,
         "Plate_Rear": 24,
         "Taillights": 224,
@@ -9168,13 +9168,13 @@
         "Interior": {
           "min": [
             -0.86284,
-            0.46518,
+            0.46381,
             -1.47891
           ],
           "max": [
             0.86284,
             1.07569,
-            0.5902
+            0.5802
           ]
         },
         "Plate_Front": {
@@ -9319,5 +9319,5 @@
       "generator": "Khronos glTF Blender I/O v5.3.43"
     }
   ],
-  "seconds": 23.59
+  "seconds": 11.59
 }

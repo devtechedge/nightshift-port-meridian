@@ -1892,28 +1892,57 @@ def build_interior(spec):
     z_bl = sh.top_at(s_ref)
     scale = sh.hw / 0.90
     x_drv = 0.36 * scale
+    vclass = str(spec.get("vehicleClass", "")).lower()
+    style = str(spec.get("bodyStyle", "")).lower()
+    is_sport = style in ("supercar", "hypercar", "sports", "gt", "tuner") or vclass in ("s+", "s", "a")
+    is_ev = style == "ev" or "ev" in vclass
 
-    # dashboard: main slab, brow, instrument binnacle, centre stack, screen, vents
+    # Dashboard slab. Its driver-facing fascia is the yb + 0.32 wall; every detail below
+    # sits a few millimetres proud of that wall. They used to be placed at yb + 0.10..0.15,
+    # inside the solid slab, so the cabin only ever showed a blank box.
+    y_face = yb + 0.32
     md.box((0.0, yb + 0.19, z_bl - 0.090), (1.34 * sh.hw, 0.26, 0.150), "Interior")
-    md.box((0.0, yb + 0.13, z_bl - 0.014), (1.30 * sh.hw, 0.16, 0.022), "Trim")
-    md.box((x_drv, yb + 0.14, z_bl - 0.020), (0.38, 0.15, 0.052), "Interior")
-    md.box((x_drv, yb + 0.10, z_bl - 0.040), (0.30, 0.030, 0.070), "Trim")
-    md.box((0.0, yb + 0.105, z_bl - 0.055), (0.30, 0.022, 0.115), "Screen", rx=math.radians(10))
-    md.box((0.0, yb + 0.15, z_bl - 0.165), (0.16, 0.050, 0.110), "Trim")
-    for sx in (-0.56, -0.44, 0.44, 0.56):
-        md.box((sx * sh.hw, yb + 0.10, z_bl - 0.070), (0.090, 0.030, 0.036), "Trim")
-    md.box((0.0, yb + 0.34, z_bl - 0.100), (1.24 * sh.hw, 0.022, 0.012), "Trim")
+    # Driver instrument binnacle: hood visor, side cheeks, dark bezel and glowing gauge display
+    bin_w = 0.34 if is_sport else 0.30
+    md.box((x_drv, y_face + 0.045, z_bl - 0.024), (bin_w, 0.090, 0.016), "Interior")
+    for bx in (-1, 1):
+        md.box((x_drv + bx * (bin_w / 2 - 0.008), y_face + 0.030, z_bl - 0.062), (0.016, 0.060, 0.064), "Interior")
+    md.box((x_drv, y_face + 0.001, z_bl - 0.068), (bin_w + 0.012, 0.008, 0.076), "Trim", rx=math.radians(6))
+    md.box((x_drv, y_face + 0.006, z_bl - 0.068), (bin_w - 0.07, 0.016, 0.060), "Screen", rx=math.radians(6))
+    # Centre infotainment display: wider panoramic bar on EV / hypercar / supercar
+    scr_w = 0.30 if is_ev else 0.26 if style in ("supercar", "hypercar") else 0.22
+    md.box((0.0, y_face + 0.006, z_bl - 0.080), (scr_w + 0.024, 0.010, 0.090), "Trim", rx=math.radians(8))
+    md.box((0.0, y_face + 0.010, z_bl - 0.080), (scr_w, 0.018, 0.076), "Screen", rx=math.radians(8))
+    # Ambient accent light strip and trim ledge across the lower fascia
+    strip_w = (1.10 if is_ev else 1.00 if is_sport else 0.86) * sh.hw
+    md.box((0.0, y_face + 0.005, z_bl - 0.126), (strip_w, 0.010, 0.012), "PaintAccent")
+    md.box((0.0, y_face + 0.010, z_bl - 0.140), (1.22 * sh.hw, 0.022, 0.012), "Trim")
 
-    # steering wheel: rim, three spokes, hub, column, paddles
-    sw_c = (x_drv, yb + 0.37, z_bl - 0.035)
-    md.torus(sw_c, (0.0, 0.93, 0.37), 0.165, 0.017, "Interior", seg_major=22, seg_minor=6)
-    md.cylinder((x_drv, yb + 0.35, z_bl - 0.042), (x_drv, yb + 0.40, z_bl - 0.020), 0.058, 0.048, 14,
+    # Smooth 40-segment steering wheel (sport flat-bottom styling on performance cars).
+    # The hub sits partway down the fascia, not level with its top edge: at the old height
+    # the rim rose above the dashboard and cut across the horizon in the cockpit view.
+    sw_z = z_bl - 0.140
+    sw_c = (x_drv, yb + 0.37, sw_z)
+    wheel_r = 0.158 if is_sport else 0.165
+    # Build steering rim with higher smoothness so cockpit & CABIN views never look octagonal
+    md.torus(sw_c, (0.0, 0.93, 0.37), wheel_r, 0.0185, "Interior", seg_major=40, seg_minor=12)
+    # 12-o'clock motorsport centring stripe on the upper steering rim
+    md.box((x_drv, yb + 0.37 - 0.37 * wheel_r * 0.95, sw_z + 0.93 * wheel_r),
+           (0.028, 0.024, 0.024), "PaintAccent", rx=math.radians(22))
+    # Sculpted airbag hub + outer trim ring
+    md.cylinder((x_drv, yb + 0.348, sw_z - 0.008), (x_drv, yb + 0.402, sw_z + 0.016), 0.056, 0.046, 20,
                  "Trim", cap0="Trim", cap1="Chrome")
-    md.box(sw_c, (0.30, 0.024, 0.024), "Chrome", rx=math.radians(22))
-    md.box(sw_c, (0.024, 0.024, 0.150), "Chrome", rx=math.radians(22))
-    md.box((x_drv, yb + 0.405, z_bl - 0.022), (0.34, 0.045, 0.022), "Trim", rx=math.radians(22))
-    for sx in (-0.12, 0.12):
-        md.box((x_drv + sx, yb + 0.43, z_bl - 0.020), (0.016, 0.070, 0.060), "Chrome",
+    md.cylinder((x_drv, yb + 0.345, sw_z - 0.009), (x_drv, yb + 0.352, sw_z - 0.006), 0.030, 0.028, 16,
+                 "PaintAccent", cap0="PaintAccent", cap1="PaintAccent")
+    # Three-spoke / twin-arm brushed metallic spokes
+    md.box(sw_c, (wheel_r * 1.84, 0.022, 0.022), "Chrome", rx=math.radians(22))
+    md.box((x_drv, yb + 0.37 + 0.025, sw_z - 0.068), (0.028, 0.022, wheel_r * 0.88), "Chrome",
+           rx=math.radians(22))
+    md.box((x_drv, yb + 0.405, sw_z + 0.013), (0.34, 0.045, 0.022), "Trim", rx=math.radians(22))
+    # Larger sculpted paddle shifters on sport/super/hyper cars
+    pad_h = 0.095 if is_sport else 0.070
+    for sx in (-0.118, 0.118):
+        md.box((x_drv + sx, yb + 0.43, sw_z + 0.017), (0.015, 0.062, pad_h), "Chrome",
                rx=math.radians(12))
 
     # front seats: cushion, bolsters, reclined backrest, accent insert, headrest
@@ -1963,19 +1992,22 @@ def build_interior(spec):
         md.box((sx * (x_card - 0.012), sh.y(s_card), z_bl - 0.10), (0.016, 0.62 * (rg - ws) * sh.L,
                0.035), "PaintAccent")
 
-    # centre console, armrest, shifter, cupholders
+    # centre console, armrest, shifter, cupholders + subtle accent rails
     y_c0 = yb + 0.30
     y_c1 = y_seat + 0.06
-    md.box((0.0, (y_c0 + y_c1) / 2.0, z_bl - 0.25), (0.20, max(0.2, y_c1 - y_c0), 0.16), "Trim")
+    c_len = max(0.2, y_c1 - y_c0)
+    md.box((0.0, (y_c0 + y_c1) / 2.0, z_bl - 0.25), (0.21, c_len, 0.16), "Trim")
+    for sx in (-0.106, 0.106):
+        md.box((sx, (y_c0 + y_c1) / 2.0, z_bl - 0.18), (0.012, c_len * 0.88, 0.016), "PaintAccent")
     md.box((0.0, y_seat + 0.12, z_bl - 0.145), (0.22, 0.40, 0.07), "Interior")
     md.box((0.0, yb + 0.52, z_bl - 0.135), (0.045, 0.12, 0.05), "Chrome")
     for cy in (yb + 0.62, yb + 0.72):
-        md.cylinder((0.0, cy, z_bl - 0.170), (0.0, cy, z_bl - 0.160), 0.036, 0.036, 12, "Trim",
+        md.cylinder((0.0, cy, z_bl - 0.170), (0.0, cy, z_bl - 0.160), 0.036, 0.036, 14, "Trim",
                      cap0="Trim", cap1="Trim")
 
-    # pedals
+    # pedals (brushed aluminium with twin ribs)
     for px in (x_drv - 0.07, x_drv + 0.04):
-        md.box((px, yb + 0.30, z_bl - 0.36), (0.055, 0.030, 0.085), "Chrome", rx=math.radians(24))
+        md.box((px, yb + 0.30, z_bl - 0.36), (0.056, 0.030, 0.088), "Chrome", rx=math.radians(24))
     return md
 
 
