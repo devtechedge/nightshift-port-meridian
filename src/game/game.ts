@@ -15,6 +15,7 @@ import { achievementName, applyRaceResult, buyCar, buyUpgrade, chargeEntryFee, e
 import { SAVE_BACKUP_KEY, SAVE_KEY, SETTINGS_KEY, createNewCareer, loadCareer, loadSettings, saveCareer, saveSettings, type StorageLike, type LoadResult } from "../persistence/save";
 import { buildTrack, type TrackModel } from "../race/track";
 import { RaceSession, type RaceOptions, type RaceResult } from "../race/race";
+import { isValidGhost } from "../race/ghost";
 import { WorldRenderer } from "../world/renderer";
 import { AssetManager } from "../world/assets";
 import { environmentFor } from "../world/environment";
@@ -53,12 +54,28 @@ export interface GameSnapshot {
   autopilot: boolean;
   result: RaceResult | null;
   settle: SettleResult | null;
+  /** What the race that just finished changed in the record book (results screen chips). */
+  records: RaceRecords | null;
   /** Achievements unlocked by the race that just finished (shown on the results screen). */
   unlockedAchievements: string[];
   telemetry: TelemetrySnapshot;
   audioUnlocked: boolean;
   session: RaceSession | null;
   track: TrackModel | null;
+}
+
+/** Personal-best flags for the results screen, computed against the record before the race. */
+export interface RaceRecords {
+  /** First time this event was cleared. */
+  firstClear: boolean;
+  newBestTime: boolean;
+  newBestLap: boolean;
+  newBestDrift: boolean;
+  /** A time-attack ghost of this run was stored (it beat the previous best lap). */
+  ghostSaved: boolean;
+  previousBestTime: number | null;
+  previousBestLap: number | null;
+  previousBestDrift: number | null;
 }
 
 export interface GameHooks {
@@ -82,6 +99,7 @@ export class Game {
   currentEvent: EventConfig | null = null;
   result: RaceResult | null = null;
   settle: SettleResult | null = null;
+  records: RaceRecords | null = null;
   unlockedAchievements: string[] = [];
   paused = false;
   autopilot = false;
@@ -527,6 +545,9 @@ export class Game {
       while (session.phase === "countdown" && guard++ < 1200) session.fixedStep(1 / 120, { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false });
     }
 
+    // A saved time-attack ghost paces the next attempt of the same event.
+    const savedGhost = event && event.mode === "time-attack" ? this.save.eventRecords[event.id]?.ghost ?? null : null;
+    const ghost = savedGhost && isValidGhost(savedGhost) ? savedGhost : null;
     try {
       await this.renderer.startRace({
         session,
@@ -537,6 +558,7 @@ export class Game {
         particles: this.save.settings.graphics.particles,
         reflections: this.save.settings.graphics.reflections,
         playerCustomisation: this.save.ownedCars.find((c) => c.carId === carId)?.customisation,
+        ghost,
       });
     } catch (err) {
       rollbackFee();
@@ -560,6 +582,7 @@ export class Game {
     this.currentEvent = event;
     this.result = null;
     this.settle = null;
+    this.records = null;
     this.unlockedAchievements = [];
     this.lastCollisionHits = 0;
     this.resultHandled = false;
@@ -585,11 +608,19 @@ export class Game {
     if (!this.session || !this.session.result) return;
     this.resultHandled = true;
     this.result = this.session.result;
+    this.records = null;
     this.audio.playFinish(this.result.success);
     if (this.result.success) this.audio.playReward();
     if (this.currentEvent) {
       const res = this.result;
       const previousAchievements = this.save.achievements;
+      const prevRec = this.save.eventRecords[this.currentEvent.id];
+      const previousBestTime = prevRec?.bestTimeSeconds ?? null;
+      const previousBestLap = prevRec?.bestLapSeconds ?? null;
+      const previousBestDrift = prevRec?.bestDriftScore ?? null;
+      // Only a successful time-attack run records a ghost, and the career layer keeps
+      // it only when it beats the stored best lap.
+      const ghost = res.mode === "time-attack" && res.success ? this.session.ghostRun() : null;
       const { save, settle } = applyRaceResult(this.save, this.currentEvent, {
         mode: res.mode,
         position: res.position,
@@ -601,9 +632,22 @@ export class Game {
         bestLap: res.bestLap,
         lapTimes: res.lapTimes,
         medal: res.medal,
+        ghost,
       });
       this.save = save;
       this.settle = settle;
+      const faster = (value: number, prev: number | null): boolean => prev === null || value < prev - 1e-6;
+      const ghostBeats = ghost !== null && (previousBestLap === null || (res.bestLap !== null && res.bestLap < previousBestLap - 1e-6) || !prevRec?.ghost);
+      this.records = {
+        firstClear: res.success && !(prevRec?.completed ?? false),
+        newBestTime: res.success && res.totalTime > 0 && faster(res.totalTime, previousBestTime),
+        newBestLap: res.success && res.bestLap !== null && faster(res.bestLap, previousBestLap),
+        newBestDrift: res.success && res.driftScore > 0 && (previousBestDrift === null || res.driftScore > previousBestDrift + 1e-6),
+        ghostSaved: ghostBeats,
+        previousBestTime,
+        previousBestLap,
+        previousBestDrift,
+      };
       this.unlockedAchievements = save.achievements.filter((a) => !previousAchievements.includes(a));
       saveCareer(this.save, this.storage);
       if (this.unlockedAchievements.length > 0) {
@@ -637,6 +681,7 @@ export class Game {
     this.currentEvent = null;
     this.result = null;
     this.settle = null;
+    this.records = null;
     this.entryFeePaidFor = null;
     this.screen = "menu";
     this.silenceRaceAudio();
@@ -656,6 +701,7 @@ export class Game {
     this.currentEvent = null;
     this.result = null;
     this.settle = null;
+    this.records = null;
     this.entryFeePaidFor = null;
     this.screen = "map";
     this.silenceRaceAudio();
@@ -826,6 +872,7 @@ export class Game {
       autopilot: this.autopilot,
       result: this.result,
       settle: this.settle,
+      records: this.records,
       unlockedAchievements: this.unlockedAchievements,
       telemetry: this.renderer.getMetrics(),
       audioUnlocked: this.audio.isUnlocked,

@@ -9,7 +9,7 @@
 // PMREM environment map for reflections.
 
 import * as THREE from "three";
-import { CARS_BY_ID, type CarCustomisation, type VehicleConfig } from "../data/index";
+import { CARS_BY_ID, type CarCustomisation, type GhostRun, type VehicleConfig } from "../data/index";
 import { AssetManager } from "./assets";
 import { createCarVisual, type CarVisual } from "./carModel";
 import { sunDirection, type EnvironmentPreset } from "./environment";
@@ -19,6 +19,7 @@ import { Showroom, createEnvironmentTexture, createNightEnvironmentTexture, type
 import { buildTrackScene, type TrackScene } from "./trackScene";
 import { ChaseCamera, type CameraMode } from "../vehicle/camera";
 import type { RaceSession } from "../race/race";
+import { sampleGhost } from "../race/ghost";
 import { sampleAt } from "../race/track";
 import { Telemetry, type TelemetrySnapshot } from "../telemetry/metrics";
 import { getGlowTexture } from "./textures";
@@ -34,6 +35,8 @@ export interface RaceViewOptions {
   particles: boolean;
   reflections: boolean;
   playerCustomisation?: Partial<CarCustomisation>;
+  /** Saved time-attack ghost of this event, replayed as a translucent hologram. */
+  ghost?: GhostRun | null;
 }
 
 interface RacerVisual {
@@ -97,6 +100,9 @@ export class WorldRenderer {
   private racerVisuals = new Map<string, RacerVisual>();
   private trafficVisuals: Map<string, CarVisual> = new Map();
   private roadblockVisuals: Map<number, CarVisual> = new Map();
+  private ghostVisual: CarVisual | null = null;
+  private ghostRun: GhostRun | null = null;
+  private ghostMaterial: THREE.Material | null = null;
   private headlight: THREE.SpotLight | null = null;
   private headlightTarget: THREE.Object3D | null = null;
   /** Two cheap shadowless follow lights that lift the player car out of the night scene. */
@@ -308,6 +314,36 @@ export class WorldRenderer {
       this.racerVisuals.set(r.id, { visual, brake: false, siren });
     }
 
+    // Time-attack ghost: the saved best lap replays as a translucent hologram of the
+    // recorded car, with no lights or shadows, so it reads as a reference rather than a rival.
+    this.ghostRun = opts.ghost && opts.ghost.frames.length > 1 ? opts.ghost : null;
+    if (this.ghostRun) {
+      const ghostCfg = CARS_BY_ID[this.ghostRun.carId] ?? session.player.sim.car;
+      const ghostAsset = await this.assets.loadCar(ghostCfg.id, true);
+      const ghostVisual = createCarVisual(ghostCfg, ghostAsset, { paint: "factory" }, { lod: true });
+      const ghostMat = new THREE.MeshBasicMaterial({
+        color: 0x4fc4ff,
+        transparent: true,
+        opacity: 0.2,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      ghostVisual.group.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.material = ghostMat;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        mesh.renderOrder = 2;
+      });
+      const ghostLights = ghostVisual.group.getObjectByName("CarLights");
+      if (ghostLights) ghostLights.visible = false;
+      ghostVisual.group.visible = false;
+      scene.add(ghostVisual.group);
+      this.ghostVisual = ghostVisual;
+      this.ghostMaterial = ghostMat;
+    }
+
     // Traffic visuals
     this.trafficVisuals.clear();
     for (const t of session.traffic) {
@@ -398,6 +434,11 @@ export class WorldRenderer {
     });
   }
 
+  /** True while a saved time-attack ghost is loaded in the active race scene. */
+  hasGhost(): boolean {
+    return this.ghostVisual !== null && this.ghostRun !== null;
+  }
+
   endRace(): void {
     if (this.raceScene) {
       for (const rv of this.racerVisuals.values()) {
@@ -406,6 +447,8 @@ export class WorldRenderer {
       }
       for (const tv of this.trafficVisuals.values()) tv.dispose();
       for (const rv of this.roadblockVisuals.values()) rv.dispose();
+      if (this.ghostVisual) this.ghostVisual.dispose();
+      if (this.ghostMaterial) this.ghostMaterial.dispose();
       if (this.trackScene) this.trackScene.dispose();
       if (this.effects) this.effects.dispose();
       if (this.headlight) this.headlight.dispose();
@@ -420,6 +463,9 @@ export class WorldRenderer {
     this.racerVisuals.clear();
     this.trafficVisuals.clear();
     this.roadblockVisuals.clear();
+    this.ghostVisual = null;
+    this.ghostRun = null;
+    this.ghostMaterial = null;
     this.raceScene = null;
     this.trackScene = null;
     this.effects = null;
@@ -497,6 +543,19 @@ export class WorldRenderer {
         const glowR = rv.siren.getObjectByName("sirenGlowR") as THREE.Sprite | undefined;
         if (glowL) glowL.visible = blink;
         if (glowR) glowR.visible = !blink;
+      }
+    }
+
+    // Time-attack ghost: sample the saved line at the current race time.
+    if (this.ghostVisual && this.ghostRun) {
+      const pose = session.phase === "racing" ? sampleGhost(this.ghostRun, session.raceTime) : null;
+      if (pose) {
+        this.ghostVisual.group.visible = true;
+        this.ghostVisual.group.position.set(pose.x, pose.y, pose.z);
+        this.ghostVisual.group.rotation.order = "YXZ";
+        this.ghostVisual.group.rotation.y = pose.yaw;
+      } else {
+        this.ghostVisual.group.visible = false;
       }
     }
 
