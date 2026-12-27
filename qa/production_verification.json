@@ -1,9 +1,9 @@
 {
-  "verifiedAt": "2026-12-27T02:38:47.793Z",
+  "verifiedAt": "2026-12-27T12:35:36.104Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "c8170c845af5e8f4dc2be60a2d74911b88308c8e",
-  "bootMs": 7173,
-  "raceStartMs": 1718,
+  "deployedCommit": "923feb405cb124d00a2dd8341b79b26fbf8d7a4a",
+  "bootMs": 6706,
+  "raceStartMs": 1320,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 72,
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-Cuh7wIZv.js"
+      "detail": "/static/index-fuHCvHe7.js"
     },
     {
       "name": "theme boot script loads before the module bundle",
@@ -129,12 +129,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "7173 ms"
+      "detail": "6706 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "c8170c845af5e8f4dc2be60a2d74911b88308c8e"
+      "detail": "923feb405cb124d00a2dd8341b79b26fbf8d7a4a"
     },
     {
       "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
@@ -181,7 +181,7 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "1718 ms to start"
+      "detail": "1320 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
@@ -305,11 +305,11 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "c8170c845af5e8f4dc2be60a2d74911b88308c8e"
+    "commit": "923feb405cb124d00a2dd8341b79b26fbf8d7a4a"
   },
   "race": {
     "start": {
-      "ms": 1718,
+      "ms": 1320,
       "screen": "race",
       "phase": "countdown"
     },
