@@ -42,7 +42,7 @@ All in `src/data/types.ts`, loaded from `/data/*.json` through `src/data/index.t
 | `VehicleConfig` | `id, manufacturer, model, country, year, vehicleClass, bodyStyle, handlingProfile, dimensions{length,width,height,wheelbase,trackFront,trackRear,wheelRadius,wheelWidth,groundClearance}, massKg, powerHp, torqueNm, redlineRpm, drivetrain, gears[], finalDrive, tyreGrip, brakeForce, aero{drag,downforce}, nitro{capacity,boost,drainRate,rechargeRate}, cost, unlock{type,eventId?}, paint, accent, caliper, rim, description` |
 | `TrackConfig` | `id, name, subtitle, district, districts[], layout, closed, laps, width, controlPoints[], elevation, surfaces[{from,to,surface}], timeOfDay, weather, recommendedClass, difficulty, reward, landmark, description` |
 | `EventConfig` | `id, chapter, order, title, mode, trackId, crewId, opponents, aiSkill, entryCost, rewards{cash,rep,car?}, prerequisites{events[],rep?}, recommendedClass, conditions{timeOfDay,weather,traffic}, laps?, driftTarget?, dragDistance?, pursuitSeconds?, medals?, description` |
-| `CareerSave` | `schemaVersion: 3, playerName, cash, rep, heat, ownedCars[{carId, upgrades[], customisation}], currentCarId, completedEvents[], eventRecords{}, achievements[], discoveredDistricts[], settings, createdAt, updatedAt` |
+| `CareerSave` | `schemaVersion: 3, playerName, cash, rep, heat, ownedCars[{carId, upgrades[], customisation}], currentCarId, completedEvents[], eventRecords{eventId, completed, bestPosition, bestTimeSeconds, bestDriftScore, bestLapSeconds, ghost{time, carId, frames[{t,x,y,z,yaw}]}, medal, attempts, timesCompleted}, achievements[], discoveredDistricts[], settings, createdAt, updatedAt` |
 | `SettingsState` | `units, camera, steeringSensitivity, cameraShake, trafficEnabled, difficulty, customAiSkill, audio{...}, graphics{...}, controls{...}` |
 
 Runtime validation: `validateDataset()` in `src/data/index.ts` checks uniqueness, references, ranges and required
@@ -157,6 +157,13 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
 - **Results**: `RaceResult` carries mode, position, total time, best lap, lap times, drift score, top speed,
   wall/traffic hits, near misses, launch quality (drag), medal and full standings. `buildResult` decides
   success per mode; `src/career/career.ts` turns it into cash/rep/medals/unlocks.
+- **Time-attack ghost**: while a time-attack run is racing, `RaceSession` samples the player's pose at 20 Hz
+  (`ghostFrames`, quantised to 1 cm and 1 ms) and closes the line on the finish line. `ghostRun()` returns the
+  recorded `GhostRun`; `src/race/ghost.ts` holds the pure sampling helpers (`sampleGhost` interpolates position
+  and shortest-arc yaw, returns the first frame before the start and `null` after the finish, `isValidGhost`
+  validates stored ghosts). The career layer stores the ghost only when it beats the stored best lap, and the
+  renderer replays it as a translucent additive hologram of the recorded car (`WorldRenderer.startRace` takes
+  `ghost`, `renderRace` places it at `sampleGhost(ghost, session.raceTime)`).
 
 ## 8. Career, garage and persistence
 
@@ -169,6 +176,11 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
   gearbox, clutch, differential, tyres, suspension, brakes, weight reduction, nitrous), 3 levels each,
   class-scaled prices, real effects on torque, power, redline, grip, brakes, mass and nitro. Customisation:
   paint, finish, rim colour, wheel style, tint, ride height, aero kit, underglow, livery.
+- Records and ghosts: `EventRecord` keeps `bestTimeSeconds`, `bestLapSeconds`, `bestDriftScore`, medal and
+  (time attack) the fastest `ghost`. `Game.handleRaceFinished` compares the finished run against the record
+  before applying it and exposes `RaceRecords` flags (`newBestTime`, `newBestLap`, `newBestDrift`, `ghostSaved`,
+  previous marks) on the snapshot for the results screen chips; the briefing and career cards read the records
+  back from the save.
 - Saves (`src/persistence/save.ts`): `localStorage` keys `nightshift.save.v3`,
   `nightshift.save.v3.backup`, `nightshift.settings.v1`. `migrateSave` upgrades v1 (`{version:1, cash, rep, carId, upgrades}`)
   and v2 (`{schemaVersion:2, ownedCars, currentCar, ...}`) to v3; corrupt primaries fall back to the backup;
