@@ -157,6 +157,16 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
 - **Results**: `RaceResult` carries mode, position, total time, best lap, lap times, drift score, top speed,
   wall/traffic hits, near misses, launch quality (drag), medal and full standings. `buildResult` decides
   success per mode; `src/career/career.ts` turns it into cash/rep/medals/unlocks.
+- **Medals**: all 34 events carry gold/silver/bronze thresholds in `data/career.json`. `src/career/medals.ts`
+  is the single resolver shared by `RaceSession.buildResult` and `computeRewards`: finish time for
+  circuit/sprint/drag (lower is better), best lap for time attack, drift points (higher is better), and
+  wall + traffic hits on a successful pursuit escape (lower is better). No medal is awarded for an uncleared run.
+- **Time-attack ghost and full-race replay**: `src/race/ghost.ts` samples the player's time-attack line at
+  20 Hz for the career save and replays it as a translucent hologram. `src/race/replay.ts` records all
+  racers at 10 Hz in session memory (`ReplayRecorder`, driven by `Game.tick` and `Game.advanceRace`) and
+  exposes `sampleReplay` with shortest-arc yaw interpolation; playback uses the live race scene with
+  `WorldRenderer.startReplay`, pause/speed/seek/camera controls and an orbit/zoom photo camera (`capturePhoto`
+  returns a PNG data URL). Replays are not persisted across reloads.
 - **Time-attack ghost**: while a time-attack run is racing, `RaceSession` samples the player's pose at 20 Hz
   (`ghostFrames`, quantised to 1 cm and 1 ms) and closes the line on the finish line. `ghostRun()` returns the
   recorded `GhostRun`; `src/race/ghost.ts` holds the pure sampling helpers (`sampleGhost` interpolates position
@@ -170,8 +180,10 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
 - `src/career/career.ts`: `eventStatus` (locked / available / completed), `lockReason`, chapter gating,
   `computeRewards`, `chargeEntryFee`, `applyRaceResult`, `buyCar`, `buyUpgrade`, `resetUpgrades`,
   `updateCustomisation`, `effectiveCarForSave`, `nextObjective`, `careerProgress`.
-- Economy: placement-scaled cash/rep, +5% clean-run bonus, medal bonuses, event-reward cars, 6% minor
-  bonus for bronze medals, 15% for gold. Entry fees are charged on start; retries from the results screen are free.
+- Economy: placement-scaled cash/rep, +5% clean-run bonus, medal bonuses (3% bronze / 8% silver / 15% gold
+  cash and 5% / 10% / 20% rep), event-reward cars and rebalanced car prices ($1,871,400 across the 19
+  purchasable cars versus roughly $0.7M one-pass career cash before medal bonuses), so the entire roster
+  is attainable within a career plus a few After Hours sweeps. Entry fees are charged on start; retries from the results screen are free.
 - Upgrades (`src/garage/upgrades.ts`): 13 categories (engine, intake, ECU, forced induction/inverter, exhaust/thermal,
   gearbox, clutch, differential, tyres, suspension, brakes, weight reduction, nitrous), 3 levels each,
   class-scaled prices, real effects on torque, power, redline, grip, brakes, mass and nitro. Customisation:
@@ -184,7 +196,8 @@ Wheel visuals use `Wheel_*` GLB nodes: `rotation.x = -spin`, front `rotation.y =
 - Saves (`src/persistence/save.ts`): `localStorage` keys `nightshift.save.v3`,
   `nightshift.save.v3.backup`, `nightshift.settings.v1`. `migrateSave` upgrades v1 (`{version:1, cash, rep, carId, upgrades}`)
   and v2 (`{schemaVersion:2, ownedCars, currentCar, ...}`) to v3; corrupt primaries fall back to the backup;
-  storage errors are returned, never thrown.
+  storage errors are returned, never thrown. `EventRecord` also carries `bestLapSeconds` and an optional
+  time-attack `ghost`; legacy records without them remain valid.
 
 ## 9. Rendering (`src/world/`)
 
@@ -233,7 +246,7 @@ gesture, safe no-ops when Web Audio is unavailable.
 
 ## 12. Testing and QA
 
-- Unit tests: `tests/unit/*.test.ts` (data, track, engine, physics, race, career, save, audio).
+- Unit tests: `tests/unit/*.test.ts` (data, track, engine, physics, race, career, medals, save, audio, ghost, replay, input, policies, game-flow, world, carModel).
 - Integration: `tests/integration/career-season.test.ts` (new career → race → reward → save → reload; full
   34-event season; garage flow; audio fallback).
 - E2E: `tests/e2e/nightshift.spec.ts` (desktop + mobile Chromium projects).
