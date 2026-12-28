@@ -28,7 +28,8 @@
     "blender:renders": "python blender/renders/render_hero.py",
     "qa:screenshots": "node scripts/capture-screenshots.mjs",
     "qa:perf": "node scripts/measure-perf.mjs",
-    "qa:verify-production": "node scripts/verify-production.mjs"
+    "qa:verify-production": "node scripts/verify-production.mjs",
+    "qa:verify-pages": "node scripts/verify-pages.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

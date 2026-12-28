@@ -1,0 +1,333 @@
+{
+  "verifiedAt": "2026-12-28T00:18:18.829Z",
+  "url": "https://devtechedge.github.io/nightshift-port-meridian/",
+  "deployedCommit": "0d5e573afe560e0d402a2499bc2114a11fa24968",
+  "bootMs": 7283,
+  "raceStartMs": 3977,
+  "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "chrome": "159.0.8154.113",
+  "requests": 72,
+  "checksTotal": 40,
+  "checksPassed": 40,
+  "checksFailed": 0,
+  "checks": [
+    {
+      "name": "GET / returns 200",
+      "ok": true,
+      "detail": "status 200, 2618 bytes"
+    },
+    {
+      "name": "index.html has the game title",
+      "ok": true,
+      "detail": "NIGHTSHIFT: PORT MERIDIAN"
+    },
+    {
+      "name": "index.html references hashed /static bundle",
+      "ok": true,
+      "detail": "/static/index-Dycs6gyS.js"
+    },
+    {
+      "name": "theme boot script loads before the module bundle",
+      "ok": true,
+      "detail": "theme-boot.js precedes the module bundle"
+    },
+    {
+      "name": "canonical and og:url point at the published origin",
+      "ok": true,
+      "detail": "https://devtechedge.github.io/nightshift-port-meridian/"
+    },
+    {
+      "name": "theme-boot.js served",
+      "ok": true,
+      "detail": "status 200, 894 bytes"
+    },
+    {
+      "name": "favicon.svg served",
+      "ok": true,
+      "detail": "status 200, 497 bytes"
+    },
+    {
+      "name": "sitemap.xml served with the published origin",
+      "ok": true,
+      "detail": "297 bytes"
+    },
+    {
+      "name": "robots.txt points at the sitemap",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "car manifest served with 24 cars",
+      "ok": true,
+      "detail": "76961 bytes"
+    },
+    {
+      "name": "city manifest served with 19 items",
+      "ok": true,
+      "detail": "23897 bytes"
+    },
+    {
+      "name": "player, AI and hypercar GLBs served as valid glTF",
+      "ok": true,
+      "detail": "5/5"
+    },
+    {
+      "name": "social preview served",
+      "ok": true,
+      "detail": "642881 bytes"
+    },
+    {
+      "name": "live social preview is byte-identical to both committed copies",
+      "ok": true,
+      "detail": "live 642881 bytes 06db752096cd"
+    },
+    {
+      "name": "missing GLB returns 404",
+      "ok": true,
+      "detail": "status 404"
+    },
+    {
+      "name": "browser boots to the main menu",
+      "ok": true,
+      "detail": "7283 ms"
+    },
+    {
+      "name": "deployed build commit is identified",
+      "ok": true,
+      "detail": "0d5e573afe560e0d402a2499bc2114a11fa24968"
+    },
+    {
+      "name": "deployed build commit matches EXPECTED_COMMIT",
+      "ok": true,
+      "detail": "0d5e573afe560e0d402a2499bc2114a11fa24968 vs 0d5e573afe560e0d402a2499bc2114a11fa24968"
+    },
+    {
+      "name": "theme toggle works on Pages (dark -> light, persisted, tokens switched)",
+      "ok": true,
+      "detail": {
+        "attr": "light",
+        "stored": "light",
+        "meta": "#dfe5ec",
+        "ink": "#dfe5ec"
+      }
+    },
+    {
+      "name": "boot screen is the menu",
+      "ok": true
+    },
+    {
+      "name": "all 19 city GLBs loaded",
+      "ok": true,
+      "detail": "19 loaded, 0 failed"
+    },
+    {
+      "name": "current car GLB loaded and shown in showroom",
+      "ok": true,
+      "detail": "carsLoaded 1"
+    },
+    {
+      "name": "no asset load errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "WebGL canvas has real dimensions",
+      "ok": true,
+      "detail": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "GPU renderer identified",
+      "ok": true,
+      "detail": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "event starts into the live race scene",
+      "ok": true,
+      "detail": "3977 ms to start"
+    },
+    {
+      "name": "autopilot car is accelerating in the race",
+      "ok": true,
+      "detail": {
+        "kmh": 30.01949667138882,
+        "progress": 22.785720707001023,
+        "fps": 60
+      }
+    },
+    {
+      "name": "3D race renders with buildings, chunks and opponents",
+      "ok": true,
+      "detail": {
+        "kmh": 51.53399671689023,
+        "progress": 40.07180705122795,
+        "pos": 1,
+        "fps": 60,
+        "draws": 291,
+        "chunks": 3
+      }
+    },
+    {
+      "name": "race completes and transitions to results",
+      "ok": true,
+      "detail": {
+        "success": true,
+        "position": 1,
+        "time": 64.92500000000061
+      }
+    },
+    {
+      "name": "race pays out cash and reputation",
+      "ok": true,
+      "detail": {
+        "cash": 14700,
+        "rep": 28,
+        "settle": {
+          "cash": 2700,
+          "rep": 28
+        }
+      }
+    },
+    {
+      "name": "event is recorded as completed",
+      "ok": true,
+      "detail": [
+        "pro-01"
+      ]
+    },
+    {
+      "name": "results screen rendered",
+      "ok": true
+    },
+    {
+      "name": "results verdict shown",
+      "ok": true,
+      "detail": "Victory"
+    },
+    {
+      "name": "save persists across a reload",
+      "ok": true,
+      "detail": {
+        "hasSave": true,
+        "cash": 14700,
+        "completed": [
+          "pro-01"
+        ],
+        "player": "Pages Check"
+      }
+    },
+    {
+      "name": "Continue Career is available after reload",
+      "ok": true
+    },
+    {
+      "name": "coastline free roam runs on the Pages build",
+      "ok": true,
+      "detail": {
+        "mode": "free-roam",
+        "district": "coastline",
+        "kmh": 64.16922371162805,
+        "fps": 60,
+        "draws": 496,
+        "chunks": 3
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no failed network requests",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no external runtime requests",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "bootInfo": {
+    "screen": "menu",
+    "carsLoaded": 1,
+    "carsFailed": 0,
+    "cityLoaded": 19,
+    "cityFailed": 0,
+    "assetsErrors": [],
+    "gpu": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "fromGlb": true,
+    "canvas": [
+      1440,
+      900
+    ],
+    "title": "NIGHTSHIFT: PORT MERIDIAN",
+    "commit": "0d5e573afe560e0d402a2499bc2114a11fa24968"
+  },
+  "race": {
+    "start": {
+      "ms": 3977,
+      "screen": "race",
+      "phase": "countdown"
+    },
+    "moving": {
+      "kmh": 30.01949667138882,
+      "progress": 22.785720707001023,
+      "fps": 60
+    },
+    "mid": {
+      "kmh": 51.53399671689023,
+      "progress": 40.07180705122795,
+      "pos": 1,
+      "fps": 60,
+      "draws": 291,
+      "chunks": 3
+    },
+    "finish": {
+      "screen": "results",
+      "cash": 14700,
+      "rep": 28,
+      "completed": [
+        "pro-01"
+      ],
+      "result": {
+        "success": true,
+        "position": 1,
+        "time": 64.92500000000061
+      },
+      "settle": {
+        "cash": 2700,
+        "rep": 28
+      }
+    },
+    "persisted": {
+      "hasSave": true,
+      "cash": 14700,
+      "completed": [
+        "pro-01"
+      ],
+      "player": "Pages Check"
+    },
+    "districtInfo": {
+      "mode": "free-roam",
+      "district": "coastline",
+      "kmh": 64.16922371162805,
+      "fps": 60,
+      "draws": 496,
+      "chunks": 3
+    }
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "externalRequests": []
+  }
+}

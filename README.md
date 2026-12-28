@@ -2,16 +2,19 @@
 
 An original browser street-racing game set in a five-district coastal night city: 24 fictional cars, 13 hand-authored routes, nitro, drift scoring, rival crews, police heat and a 34-event career across six chapters. Authored with Blender 5.3.1 assets, strict TypeScript, Three.js and WebGL2.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-nightshift--port--meridian.vercel.app-ffb347?style=for-the-badge&logo=vercel&logoColor=black)](https://nightshift-port-meridian.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-devtechedge.github.io%2Fnightshift--port--meridian-ffb347?style=for-the-badge&logo=githubpages&logoColor=black)](https://devtechedge.github.io/nightshift-port-meridian/)
 [![CI](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/ci.yml/badge.svg)](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/ci.yml)
+[![Deploy GitHub Pages](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/pages.yml/badge.svg)](https://github.com/devtechedge/nightshift-port-meridian/actions/workflows/pages.yml)
 [![Built with Blender 5.3.1](https://img.shields.io/badge/3D-Blender%205.3.1%20%C2%B7%20Cycles%20CPU-orange?style=for-the-badge&logo=blender&logoColor=white)](docs/BLENDER_PIPELINE.md)
 [![Stack](https://img.shields.io/badge/TypeScript%20%C2%B7%20Three.js%200.188%20%C2%B7%20WebGL2-0b1220?style=for-the-badge&logo=threedotjs&logoColor=white)](#tech-stack)
 [![License](https://img.shields.io/badge/License-MIT-35f0d0?style=for-the-badge)](LICENSE)
 
 ## Live Demo
 
-**Play it now: [https://nightshift-port-meridian.vercel.app](https://nightshift-port-meridian.vercel.app)**
+**Play it now: [https://devtechedge.github.io/nightshift-port-meridian/](https://devtechedge.github.io/nightshift-port-meridian/)**
 
+> GitHub Pages is the active host (deployed by [`.github/workflows/pages.yml`](.github/workflows/pages.yml), verified 40/40 checks by `scripts/verify-pages.mjs`, report in [`qa/pages_verification.json`](qa/pages_verification.json)). A Vercel mirror ([nightshift-port-meridian.vercel.app](https://nightshift-port-meridian.vercel.app)) is wired to the same `main` branch but is paused by Vercel's Hobby fair-use soft block (HTTP 402 since 2026-12-27; see [docs/QA_REPORT.md §6](docs/QA_REPORT.md)). Both hosts serve the same static `dist/` build; the Pages build only differs in its base path and canonical origin.
+>
 > The production URL serves the complete playable game, not a landing page. It is a fully client-side build: no accounts, no backend, no paid services. Your career is saved in this browser's `localStorage` (schema v3). Progress is local to the device and browser. All 24 vehicles and 12 marques are original fiction; see [Asset provenance](#asset-provenance-and-licensing).
 
 Release: [v1.0.0](https://github.com/devtechedge/nightshift-port-meridian/releases/tag/v1.0.0).
@@ -183,7 +186,7 @@ Progression: events unlock through prerequisites and reputation; chapters unlock
 | State / persistence | explicit `CareerSave` schema v3 in `localStorage` with validation, migration and backup |
 | Tests | Vitest 4.1.12 (unit + integration), Playwright 1.66.1 (E2E, desktop + mobile projects) |
 | 3D authoring | Blender 5.3.1 (native Windows ARM64), bpy procedural modelling, Cycles CPU + OpenImageDenoise |
-| Hosting | Vercel (static Vite build, git-linked to `main`) |
+| Hosting | GitHub Pages (static Vite build under `/nightshift-port-meridian/`, `.github/workflows/pages.yml`, active) and Vercel (root build, git-linked to `main`, paused by the Hobby fair-use soft block until 2027-01-26) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
 ## Blender 5.3.1 pipeline
@@ -251,6 +254,7 @@ bun run test:e2e           # Playwright E2E (desktop + mobile) against the previ
 bun run qa:screenshots     # recapture qa/screenshots/*.png from the running build
 bun run qa:perf            # measure FPS / frame time / draw calls -> qa/performance_report.json
 bun run qa:verify-production -- https://nightshift-port-meridian.vercel.app
+bun run qa:verify-pages      # end-to-end check of the GitHub Pages site (HTTP + Chrome)
 ```
 
 The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the problem instead of showing a blank page.
@@ -259,7 +263,8 @@ The game needs WebGL2. If WebGL2 is unavailable the boot screen explains the pro
 
 - **Unit + integration (Vitest)**: 21 test files, **274 tests, 274 passed**, including 49 audio tests, 43 race-session tests, 21 career tests (including best-lap records and ghost replacement), 17 physics tests, 15 car-extra surface/geometry tests, 13 theme helper tests, 12 dataset tests, 16 save/migration tests (including ghost round-trip and malformed-ghost rejection), 9 track tests, 8 engine tests, 8 ghost tests, 8 ghost-replay tests (10 Hz full-race recording, pose interpolation and validation), 7 input tests, 7 cabin-camera tests, 5 medal and economy tests (all 34 events, every mode, roster attainability), 1 speed-format test, 15 world tests, 4 car-model tests, 7 game-flow tests, 8 policy tests and 4 integration tests. The integration suite includes the full 34-event season simulation on the default Casual difficulty (34/34 events won), new-career-to-reload persistence, garage purchase/upgrade flow, and audio fallback.
 - **E2E (Playwright, real Chrome on the Adreno X1-45)**: 44 tests in 2 projects - desktop 20 passed + 2 skipped (mobile-only scenarios); mobile 6 passed + 16 skipped (desktop-only scenarios); 26 passed, 18 skipped, 0 failed (1.8 min). Covers boot, new career, reload persistence, theme toggle on every screen with persistence across reload, double-launch fee guard and blocked navigation during launch, keyboard driving, nitro, camera, pause/resume and paused-key dropping, autopilot race payout and results teardown, the time-attack ghost (new-best chips, ghost saved to the save, briefing note, hologram loaded on the next start), garage upgrade with cost confirmation and reset, collection purchase and collection-to-garage preview, map routes/events/filter and district buttons, settings persistence, free roam + traffic + auto-pause on a hidden tab + exit, GLB load-failure fallback, HUD setting and reserved H, career erase resetting live settings, unreadable-save notice, the 390 px phone layout and menu scroll in both themes, the touch controls (including light-theme contrast and two-finger holds), keyboard modals, focus retention, free roam heat and countdown reset handling, pre-career settings leaving no save and Space/arrow keys working on menus, and the results screen showing the car actually driven with non-finishers ranked below the units on a bust, and full-race replay with playback controls plus the orbit/zoom photo camera with PNG export.
-- **Production verification**: `scripts/verify-production.mjs` - last verified 48/48 checks on https://nightshift-port-meridian.vercel.app at 2026-12-27T20:28:24Z (deployed commit a0325b6df31d9c836c67ac2e38615f65b4d0a082, bundle `/static/index-B1II7259.js`, Adreno X1-45, 60 FPS in live checks, 0 console/page errors, 0 failed requests, 0 external requests, live social preview byte-identical to both committed copies). Later commits through `ebace5a` are pushed and CI-green but not yet live: on 2026-12-27T20:55:10Z Vercel soft-blocked the Hobby team for fair-use CPU overage (`fluidCpuDuration`), so every deployment on it returns HTTP 402 `DEPLOYMENT_DISABLED` until 2027-01-26T20:55:10Z unless the team is upgraded. Report: [`qa/production_verification.json`](qa/production_verification.json).
+- **GitHub Pages verification (active host)**: `bun run qa:verify-pages` (`scripts/verify-pages.mjs`) - **40/40 checks passed** on https://devtechedge.github.io/nightshift-port-meridian/ at 2026-12-28T00:18:18Z (deployed commit 0d5e573afe560e0d402a2499bc2114a11fa24968, Pages workflow run 52193667808, boot 7.3 s, race start 4.0 s, all 19 city GLBs + current car GLB loaded, autopilot sprint completes and pays out, save survives reload, coastline free roam at 60 FPS, 0 console/page errors, 0 failed requests, 0 external requests, canonical/OG/sitemap/social preview all match the Pages origin). Report: [`qa/pages_verification.json`](qa/pages_verification.json).
+- **Vercel verification (paused mirror)**: `scripts/verify-production.mjs` - last verified 48/48 checks on https://nightshift-port-meridian.vercel.app at 2026-12-27T20:28:24Z (deployed commit a0325b6df31d9c836c67ac2e38615f65b4d0a082, Adreno X1-45, 60 FPS, live social preview byte-identical to both committed copies). Since 2026-12-27T20:55:10Z Vercel has soft-blocked the Hobby team for fair-use CPU overage (`fluidCpuDuration`), so every deployment on it returns HTTP 402 `DEPLOYMENT_DISABLED` until 2027-01-26T20:55:10Z unless the team is upgraded; the GitHub Pages deployment is the live site in the meantime. Report: [`qa/production_verification.json`](qa/production_verification.json).
 - **Track validation**: all 13 routes checked for length, curvature radius, self-clearance and checkpoint ordering (`bun run validate:data`), and every route is driven in the season simulation.
 - **Visual QA**: five explicit critique/refinement cycles for the real-time look (see [docs/QA_REPORT.md §4](docs/QA_REPORT.md)) and two for Blender renders (`qa/blender_visual_critique.md`). The 27 Dec car overhaul was re-captured across 142 browser views (24 cars x 5 showroom views, menus, themes, 7 race/camera states, 6 free-roam districts) with a baseline-vs-after harness; contact sheets and the comparison are in [`qa/car_showcase/`](qa/car_showcase/).
 - **AA-3D v2 matrix**: self-review across Form, Animation, Simulation, Behaviour, Look, Interaction and Grounding in [docs/QA_REPORT.md §8](docs/QA_REPORT.md). This is a quality lens only; the game has not been evaluated by Artificial Analysis and no AA-3D score or Elo is claimed.
@@ -289,7 +294,8 @@ Stated plainly:
 - **Difficulty balance** was calibrated with scripted autopilot runs on the default Casual preset (the bot won 34/34 events, 26 on its first attempt, using 96 attempts in total with other owned cars, affordable upgrades and fresh seeds); human win rates have not been measured in a formal playtest.
 - **Light theme scope.** The light theme restyles the interface (panels, text, controls, map event list and cards). The district chart stays a dark nautical map, the 3D stage stays a night scene in both themes, and the race HUD and pause overlay are fixed dark surfaces.
 - **Social preview** must be uploaded manually in GitHub repository Settings (GitHub has no API for it); the 1280×640 PNG is committed at `docs/screenshots/social-preview.png` and `public/social-preview.png`.
-- **No native Windows build.** The browser game on Vercel is the deliverable.
+- **Hosting.** GitHub Pages is the active host; the Vercel mirror is paused by a Hobby fair-use soft block (HTTP 402) until 2027-01-26 unless the team is upgraded or Vercel support lifts it early. GitHub Pages cannot set custom response headers, so the CSP / HSTS / Permissions-Policy headers from `vercel.json` apply only on the Vercel mirror (the Pages build keeps the same self-hosted assets and makes no external requests).
+- **No native Windows build.** The browser game (GitHub Pages build) is the deliverable.
 
 ## Documentation
 
