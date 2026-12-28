@@ -287,6 +287,13 @@ export function buildFallbackCar(paintHex: string, accentHex: string): THREE.Gro
   return group;
 }
 
+/**
+ * Vite's configured base: "/" on Vercel / the dev server and "/<repo>/" on a GitHub Pages
+ * project site. Read through a local cast so the test tsconfig (node types only) typechecks
+ * this file without pulling in vite/client.
+ */
+const BASE: string = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/";
+
 export class AssetManager {
   private loader = new GLTFLoader();
   private carTemplates = new Map<string, CarAsset>();
@@ -306,7 +313,7 @@ export class AssetManager {
     if (cached) return cached;
     const pending = this.carPromises.get(key);
     if (pending) return pending;
-    const url = `/assets/cars/${carId}${lod ? "-lod" : ""}.glb`;
+    const url = `${BASE}assets/cars/${carId}${lod ? "-lod" : ""}.glb`;
     const promise = this.loader
       .loadAsync(url)
       .then((gltf) => {
@@ -342,7 +349,7 @@ export class AssetManager {
     if (this.cityFailed.has(name)) return null;
     const pending = this.cityPromises.get(name);
     if (pending) return pending;
-    const url = `/assets/city/${name}.glb`;
+    const url = `${BASE}assets/city/${name}.glb`;
     const promise = this.loader
       .loadAsync(url)
       .then((gltf) => {
