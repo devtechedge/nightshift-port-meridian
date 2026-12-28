@@ -1,9 +1,9 @@
 {
-  "verifiedAt": "2026-12-28T00:52:12.106Z",
+  "verifiedAt": "2026-12-28T00:54:33.935Z",
   "url": "https://nightshift-port-meridian.vercel.app/",
-  "deployedCommit": "46a20d7ad7f2b706385436b9039a359530daf436",
-  "bootMs": 6656,
-  "raceStartMs": 1554,
+  "deployedCommit": "299696fe49bf2096d031bf87c5c2357640f781d9",
+  "bootMs": 6716,
+  "raceStartMs": 3751,
   "gpuRenderer": "ANGLE (Qualcomm, Qualcomm(R) Adreno(TM) X1-45 GPU (0x37314430) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "chrome": "159.0.8154.113",
   "requests": 72,
@@ -24,7 +24,7 @@
     {
       "name": "index.html references hashed /static bundle",
       "ok": true,
-      "detail": "/static/index-_HtBH-BV.js"
+      "detail": "/static/index-zuwDIe14.js"
     },
     {
       "name": "theme boot script loads before the module bundle",
@@ -94,7 +94,7 @@
     {
       "name": "car manifest served with 24 cars",
       "ok": true,
-      "detail": "76957 bytes"
+      "detail": "76961 bytes"
     },
     {
       "name": "city manifest served with 19 items",
@@ -129,12 +129,12 @@
     {
       "name": "browser boots to the main menu",
       "ok": true,
-      "detail": "6656 ms"
+      "detail": "6716 ms"
     },
     {
       "name": "deployed build commit is identified",
       "ok": true,
-      "detail": "46a20d7ad7f2b706385436b9039a359530daf436"
+      "detail": "299696fe49bf2096d031bf87c5c2357640f781d9"
     },
     {
       "name": "theme toggle works on production (dark -> light, persisted, tokens switched)",
@@ -181,14 +181,14 @@
     {
       "name": "event starts into the live race scene",
       "ok": true,
-      "detail": "1554 ms to start"
+      "detail": "3751 ms to start"
     },
     {
       "name": "autopilot car is accelerating in the race",
       "ok": true,
       "detail": {
-        "kmh": 30.25443169506814,
-        "progress": 22.923325293181605,
+        "kmh": 30.01949667138882,
+        "progress": 22.785720707001023,
         "fps": 60
       }
     },
@@ -196,8 +196,8 @@
       "name": "3D race renders with buildings, chunks and opponents",
       "ok": true,
       "detail": {
-        "kmh": 51.650936434895335,
-        "progress": 40.191329613094126,
+        "kmh": 51.53399671689023,
+        "progress": 40.07180705122795,
         "pos": 1,
         "fps": 60,
         "draws": 291,
@@ -218,11 +218,11 @@
       "name": "race pays out cash and reputation",
       "ok": true,
       "detail": {
-        "cash": 14500,
-        "rep": 25,
+        "cash": 14700,
+        "rep": 28,
         "settle": {
-          "cash": 2500,
-          "rep": 25
+          "cash": 2700,
+          "rep": 28
         }
       }
     },
@@ -247,7 +247,7 @@
       "ok": true,
       "detail": {
         "hasSave": true,
-        "cash": 14500,
+        "cash": 14700,
         "completed": [
           "pro-01"
         ],
@@ -264,9 +264,9 @@
       "detail": {
         "mode": "free-roam",
         "district": "coastline",
-        "kmh": 65.45190412477676,
+        "kmh": 64.16922371162805,
         "fps": 60,
-        "draws": 494,
+        "draws": 496,
         "chunks": 3
       }
     },
@@ -305,22 +305,22 @@
       900
     ],
     "title": "NIGHTSHIFT: PORT MERIDIAN",
-    "commit": "46a20d7ad7f2b706385436b9039a359530daf436"
+    "commit": "299696fe49bf2096d031bf87c5c2357640f781d9"
   },
   "race": {
     "start": {
-      "ms": 1554,
+      "ms": 3751,
       "screen": "race",
       "phase": "countdown"
     },
     "moving": {
-      "kmh": 30.25443169506814,
-      "progress": 22.923325293181605,
+      "kmh": 30.01949667138882,
+      "progress": 22.785720707001023,
       "fps": 60
     },
     "mid": {
-      "kmh": 51.650936434895335,
-      "progress": 40.191329613094126,
+      "kmh": 51.53399671689023,
+      "progress": 40.07180705122795,
       "pos": 1,
       "fps": 60,
       "draws": 291,
@@ -328,8 +328,8 @@
     },
     "finish": {
       "screen": "results",
-      "cash": 14500,
-      "rep": 25,
+      "cash": 14700,
+      "rep": 28,
       "completed": [
         "pro-01"
       ],
@@ -340,17 +340,17 @@
         "reason": "Sprint complete"
       },
       "settle": {
-        "cash": 2500,
-        "rep": 25,
+        "cash": 2700,
+        "rep": 28,
         "cleanBonus": 0,
-        "medal": null,
+        "medal": "silver",
         "success": true,
         "summary": "Victory"
       }
     },
     "persisted": {
       "hasSave": true,
-      "cash": 14500,
+      "cash": 14700,
       "completed": [
         "pro-01"
       ],
@@ -359,9 +359,9 @@
     "districtInfo": {
       "mode": "free-roam",
       "district": "coastline",
-      "kmh": 65.45190412477676,
+      "kmh": 64.16922371162805,
       "fps": 60,
-      "draws": 494,
+      "draws": 496,
       "chunks": 3
     }
   },
